@@ -289,13 +289,14 @@
   const SUPABASE_URL = 'https://kvsnluhesrwyloxmlrkt.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_AG6xNnRdIJVZXvvbH8_-3A_u58srwWe';
   
-  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  // Создаем клиент (переменная объявлена только один раз)
+  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   // Функция регистрации
   async function signUp() {
     const email = document.getElementById('email').value;
     const password = document.getElementById('password').value;
-    const { data, error } = await supabase.auth.signUp({ email, password });
+    const { data, error } = await supabaseClient.auth.signUp({ email, password });
     if (error) {
       document.getElementById('auth-msg').innerText = error.message;
     } else {
@@ -308,7 +309,7 @@
   async function signIn() {
     const email = document.getElementById('email').value;
     const password = document.getElementById('password').value;
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
     if (error) {
       document.getElementById('auth-msg').innerText = error.message;
     } else {
@@ -320,7 +321,7 @@
 
   // Функция выхода
   async function signOut() {
-    await supabase.auth.signOut();
+    await supabaseClient.auth.signOut();
     document.getElementById('auth-section').innerHTML = `<button class="auth-btn" onclick="document.getElementById('auth-modal').style.display='flex'">Войти</button>`;
   }
 
@@ -335,7 +336,7 @@
   }
 
   // Проверка сессии при загрузке страницы
-  supabase.auth.getSession().then(({ data: { session } }) => {
+  supabaseClient.auth.getSession().then(({ data: { session } }) => {
     if (session) updateUI(session.user);
   });
 </script>
