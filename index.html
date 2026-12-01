@@ -14,7 +14,7 @@
   }
   header {
     background: linear-gradient(135deg, #1a1d26, #2a0e0e);
-    padding: 60px 20px;
+    padding: 40px 20px 20px 20px;
     text-align: center;
     border-bottom: 3px solid #b8860b;
   }
@@ -28,6 +28,13 @@
     margin-top: 10px;
     font-size: 1.2em;
     color: #aaa;
+    margin-bottom: 20px;
+  }
+  .banner-img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.5);
   }
   nav {
     background: #14171f;
@@ -102,6 +109,8 @@
 <header>
   <h1>GANGSQUAD</h1>
   <p>Scryde x50 · Клан · Набор открыт</p>
+  <!-- Если картинка называется иначе (например banner.png), поменяй имя тут -->
+  <img src="banner.jpg" alt="GangSquad" class="banner-img">
 </header>
 
 <nav>
@@ -113,58 +122,67 @@
 
 <section id="about">
   <h2>О клане</h2>
-  <p>GangSquad — активный клан на Scryde x50. Играем в КП, ходим на осады и эпиков, помогаем новичкам освоиться. Без токсичности, с дисциплиной на мероприятиях и живым общением вне игры.</p>
+  <p>⚔️ <strong>GANG SQUAD открывает набор!</strong> ⚔️</p>
+  <p style="margin-top: 10px;">Только начинаешь свой путь в Scryde или хочешь играть в дружной компании? Тогда тебе к нам! Мы набираем не только готовые паки, но и новичков, которые хотят развиваться, учиться и участвовать в жизни клана.</p>
   <div class="cards">
     <div class="card">
-      <h3>Осады</h3>
-      <p>Воскресенье — обязательно. Явка по списку, разбор после.</p>
+      <h3>Что тебя ждет</h3>
+      <p>Помощь с освоением игры и развитием персонажа. Совместные походы на PvE и PvP.</p>
     </div>
     <div class="card">
-      <h3>Прайм</h3>
-      <p>Пн / Вт / Чт — сборы, остальные дни свободная игра.</p>
+      <h3>События</h3>
+      <p>Участие в осадах, эпиках и других клановых событиях.</p>
     </div>
     <div class="card">
-      <h3>Атмосфера</h3>
-      <p>Адекватность и микрофон — приветствуется. Драмы — нет.</p>
+      <h3>Общение</h3>
+      <p>Активное общение в Mumble, поддержка и командная игра.</p>
     </div>
   </div>
+  <p style="margin-top: 20px;">Неважно, есть ли у тебя большой опыт или ты только начал играть — главное, желание развиваться и играть вместе с командой.</p>
 </section>
 
 <section id="prime">
-  <h2>Прайм и мероприятия</h2>
+  <h2>Наш прайм</h2>
   <ul>
-    <li><strong>Понедельник, вторник, четверг</strong> — сборы КП, фарм, подготовка</li>
-    <li><strong>Воскресенье</strong> — осады (явка обязательна)</li>
-    <li><strong>Эпики</strong> — по расписанию сервера, оповещение в Telegram</li>
+    <li><strong>Понедельник:</strong> 20:00–23:00</li>
+    <li><strong>Вторник:</strong> 20:00–23:00</li>
+    <li><strong>Четверг:</strong> 20:00–23:00</li>
+    <li style="color: #d4af37; font-weight: bold; margin-top: 10px;">Воскресенье:</li>
+    <li style="margin-left: 20px;">• 18:00 – 19:00 — Temple War</li>
+    <li style="margin-left: 20px;">• 20:00–22:00 — Осада замка</li>
   </ul>
 </section>
 
 <section id="recruit">
   <h2>Кого ищем</h2>
+  <p>Мы ждем:</p>
   <ul>
-    <li>Паки 6/9 и 9/9 — с сыгранным составом</li>
-    <li>Соло-игроки в КП — с желанием играть в команде</li>
-    <li>Классы: DD, хил, саппорт — приоритет, но рассматриваем всех</li>
-    <li>Уровень: 76+, готовность к контенту эндгейма</li>
+    <li>Готовые паки (6/9, 9/9)</li>
+    <li>Соло-игроков, желающих играть в команде</li>
+    <li>Новичков, которые хотят учиться и развиваться</li>
   </ul>
-  <p style="margin-top:15px;">Не подходишь по уровню, но хочешь играть с нами — пиши, обсудим.</p>
+  <p style="margin-top: 20px;">Если хочешь стать частью активного клана, найти друзей и получать удовольствие от игры — <strong>GANG SQUAD ждет тебя!</strong></p>
 </section>
 
 <section id="apply">
   <h2>Подать заявку</h2>
   <p>Заполни форму — заявка придёт офицеру в Telegram. Отвечаем в течение суток.</p>
   
-  <!-- ВАЖНО: Вставь свою ссылку на Google Форму вместо https://forms.google.com в строке ниже -->
+  <!-- ВАЖНО: Замени https://forms.google.com на ссылку твоей Google Формы -->
   <a class="btn" href="https://forms.google.com" target="_blank">Заполнить форму</a>
   
-  <p style="margin-top: 25px;">Или напиши напрямую главе клана:</p>
-  <a class="btn" style="background: #0088cc; color: #fff;" href="https://t.me/Major4ik2024" target="_blank">Написать в Telegram</a>
+  <p style="margin-top: 25px;">Или напиши напрямую:</p>
+  <p style="font-size: 0.9em; color: #aaa; margin-bottom: 10px;">Клан-лидер: <strong>Чемодан</strong><br>ПЛ (Pack Leader): <strong>AMG-POWER</strong></p>
+  <a class="btn" style="background: #0088cc; color: #fff;" href="https://t.me/Major4ik2024" target="_blank">Написать ПЛ (AMG-POWER)</a>
 </section>
 
 <footer>
   <p>GangSquad · Scryde x50 · 2026</p>
   <p style="margin-top: 10px;">
-    <a href="https://t.me/Major4ik2024" target="_blank" style="color: #0088cc; text-decoration: none; font-weight: bold;">Telegram: @Major4ik2024</a>
+    Клан-лидер: <strong>Чемодан</strong> · ПЛ: <strong>AMG-POWER</strong>
+  </p>
+  <p style="margin-top: 10px;">
+    <a href="https://t.me/Major4ik2024" target="_blank" style="color: #0088cc; text-decoration: none; font-weight: bold;">Telegram ПЛ: @Major4ik2024</a>
   </p>
 </footer>
 
