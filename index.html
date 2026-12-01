@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GangSquad — Scryde x50</title>
+<!-- Подключаем библиотеку Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
@@ -17,6 +19,7 @@
     padding: 40px 20px 20px 20px;
     text-align: center;
     border-bottom: 3px solid #b8860b;
+    position: relative;
   }
   header h1 {
     font-size: 3em;
@@ -36,6 +39,20 @@
     border-radius: 8px;
     box-shadow: 0 5px 15px rgba(0,0,0,0.5);
   }
+  .auth-btn {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: #0088cc;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 1em;
+  }
+  .auth-btn:hover { background: #00a0eb; }
   nav {
     background: #14171f;
     padding: 15px;
@@ -95,13 +112,8 @@
     margin-right: 10px;
   }
   .btn:hover { background: #d4af37; }
-  .btn-group {
-    background: #2AABEE;
-    color: #fff;
-  }
-  .btn-group:hover {
-    background: #229ED9;
-  }
+  .btn-group { background: #2AABEE; color: #fff; }
+  .btn-group:hover { background: #229ED9; }
   footer {
     text-align: center;
     padding: 30px;
@@ -110,14 +122,70 @@
   }
   ul { margin-left: 20px; margin-top: 10px; }
   li { margin-bottom: 8px; color: #ccc; }
+  
+  /* Стили для модального окна */
+  .modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.8);
+    z-index: 100;
+    justify-content: center;
+    align-items: center;
+  }
+  .modal-content {
+    background: #1a1d26;
+    padding: 30px;
+    border-radius: 8px;
+    width: 100%;
+    max-width: 400px;
+    border: 1px solid #b8860b;
+  }
+  .modal-content h3 { color: #d4af37; margin-bottom: 15px; }
+  .modal-content input {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 10px;
+    background: #0d0f14;
+    border: 1px solid #333;
+    color: white;
+    border-radius: 4px;
+  }
+  .modal-content button {
+    width: 100%;
+    padding: 10px;
+    background: #b8860b;
+    color: black;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    margin-top: 10px;
+  }
+  .modal-content .close-btn {
+    background: #555;
+    color: white;
+    margin-top: 5px;
+  }
+  #user-info { color: #d4af37; font-weight: bold; margin-right: 10px; }
+  #auth-section {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    display: flex;
+    align-items: center;
+  }
 </style>
 </head>
 <body>
 
 <header>
+  <div id="auth-section">
+    <button id="login-btn" class="auth-btn" onclick="document.getElementById('auth-modal').style.display='flex'">Войти</button>
+  </div>
+  
   <h1>GANGSQUAD</h1>
   <p>Scryde x50 · Клан · Набор открыт</p>
-  <!-- Картинка, которую ты загрузил в репозиторий -->
   <img src="banner.jpg" alt="GangSquad" class="banner-img">
 </header>
 
@@ -176,12 +244,8 @@
 <section id="apply">
   <h2>Подать заявку</h2>
   <p>Заполни форму — заявка придёт офицеру в Telegram. Отвечаем в течение суток.</p>
-  
-  <!-- ВАЖНО: Замени https://forms.google.com на ссылку твоей Google Формы -->
   <a class="btn" href="https://forms.google.com" target="_blank">Заполнить форму</a>
-  
   <p style="margin-top: 30px; font-weight: bold; color: #d4af37;">Или свяжись с нами напрямую:</p>
-  
   <p style="margin-top: 10px;">
     <a class="btn btn-group" href="https://t.me/GSrecruit" target="_blank">Группа набора в Telegram</a>
   </p>
@@ -206,6 +270,75 @@
     <a href="https://t.me/Major4ik2024" target="_blank" style="color: #0088cc; text-decoration: none; font-weight: bold;">ТГ ПЛ: @Major4ik2024</a>
   </p>
 </footer>
+
+<!-- Модальное окно авторизации -->
+<div id="auth-modal" class="modal">
+  <div class="modal-content">
+    <h3>Вход в кабинет</h3>
+    <input type="email" id="email" placeholder="Email" />
+    <input type="password" id="password" placeholder="Пароль" />
+    <button onclick="signIn()">Войти</button>
+    <button onclick="signUp()" style="background: #555; color: white;">Зарегистрироваться</button>
+    <button class="close-btn" onclick="document.getElementById('auth-modal').style.display='none'">Закрыть</button>
+    <p id="auth-msg" style="color: red; margin-top: 10px; font-size: 0.9em;"></p>
+  </div>
+</div>
+
+<script>
+  // Твои ключи из Supabase
+  const SUPABASE_URL = 'https://kvsnluhesrwyloxmlrkt.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_AG6xNnRdIJVZXvvbH8_-3A_u58srwWe';
+  
+  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  // Функция регистрации
+  async function signUp() {
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+    const { data, error } = await supabase.auth.signUp({ email, password });
+    if (error) {
+      document.getElementById('auth-msg').innerText = error.message;
+    } else {
+      document.getElementById('auth-msg').style.color = 'green';
+      document.getElementById('auth-msg').innerText = 'Успешно! Проверь почту для подтверждения.';
+    }
+  }
+
+  // Функция входа
+  async function signIn() {
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) {
+      document.getElementById('auth-msg').innerText = error.message;
+    } else {
+      document.getElementById('auth-modal').style.display = 'none';
+      document.getElementById('auth-msg').innerText = '';
+      updateUI(data.user);
+    }
+  }
+
+  // Функция выхода
+  async function signOut() {
+    await supabase.auth.signOut();
+    document.getElementById('auth-section').innerHTML = `<button class="auth-btn" onclick="document.getElementById('auth-modal').style.display='flex'">Войти</button>`;
+  }
+
+  // Обновление интерфейса после входа
+  function updateUI(user) {
+    if (user) {
+      document.getElementById('auth-section').innerHTML = `
+        <span id="user-info">${user.email}</span>
+        <button class="auth-btn" style="background:#b8860b; color:black;" onclick="signOut()">Выйти</button>
+      `;
+    }
+  }
+
+  // Проверка сессии при загрузке страницы
+  supabase.auth.getSession().then(({ data: { session } }) => {
+    if (session) updateUI(session.user);
+  });
+</script>
 
 </body>
 </html>
