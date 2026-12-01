@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Личный кабинет — GangSquad</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #0d0f14; color: #e6e6e6; margin: 0; padding: 20px; }
+  .container { max-width: 800px; margin: 0 auto; background: #1a1d26; padding: 30px; border-radius: 8px; border: 1px solid #b8860b; }
+  h1 { color: #d4af37; margin-bottom: 10px; }
+  h2 { color: #d4af37; margin-top: 30px; margin-bottom: 15px; border-bottom: 1px solid #333; padding-bottom: 10px; }
+  .twink-card { background: #14171f; padding: 15px; margin-bottom: 10px; border-radius: 5px; border-left: 4px solid #b8860b; display: flex; justify-content: space-between; align-items: center; }
+  .twink-card strong { color: #fff; font-size: 1.1em; }
+  .twink-card span { color: #aaa; font-size: 0.9em; }
+  .btn { display: inline-block; background: #b8860b; color: #0d0f14; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold; border: none; cursor: pointer; margin-top: 10px; }
+  .btn:hover { background: #d4af37; }
+  .btn-danger { background: #c0392b; color: white; padding: 5px 10px; font-size: 0.8em; margin-top: 0; }
+  .btn-danger:hover { background: #e74c3c; }
+  input, select { width: 100%; padding: 10px; margin: 5px 0 15px 0; background: #0d0f14; border: 1px solid #333; color: white; border-radius: 4px; box-sizing: border-box; }
+  .form-row { display: flex; gap: 10px; }
+  .form-row > div { flex: 1; }
+  .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  #user-email { color: #d4af37; font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header-bar">
+    <h1>Личный кабинет</h1>
+    <div>
+      <span id="user-email"></span>
+      <a href="index.html" class="btn" style="margin-left: 15px; padding: 5px 10px;">На главную</a>
+      <button class="btn" onclick="signOut()" style="background: #555; color: white; padding: 5px 10px; margin-left: 5px;">Выйти</button>
+    </div>
+  </div>
+  
+  <h2>Мои твины</h2>
+  <div id="twinks-list">Загрузка...</div>
+
+  <h2>Добавить твина</h2>
+  <form id="add-twink-form" onsubmit="addTwink(event)">
+    <div class="form-row">
+      <div>
+        <input type="text" id="twink-nickname" placeholder="Ник твина" required>
+      </div>
+      <div>
+        <input type="text" id="twink-class" placeholder="Класс (например, Hawkeye)">
+      </div>
+      <div>
+        <input type="number" id="twink-level" placeholder="Уровень (например, 80)">
+      </div>
+    </div>
+    <button type="submit" class="btn">Добавить</button>
+  </form>
+</div>
+
+<script>
+  const SUPABASE_URL = 'https://kvsnluhesrwyloxmlrkt.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_AG6xNnRdIJVZXvvbH8_-3A_u58srwWe';
+  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  let currentUser = null;
+
+  async function checkUser() {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    if (!session) {
+      window.location.href = 'index.html';
+      return;
+    }
+    currentUser = session.user;
+    document.getElementById('user-email').innerText = currentUser.email;
+    loadTwinks();
+  }
+
+  async function loadTwinks() {
+    const { data, error } = await supabaseClient.from('twinks').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: true });
+    const list = document.getElementById('twinks-list');
+    if (error) { list.innerHTML = 'Ошибка загрузки: ' + error.message; return; }
+    if (data.length === 0) { list.innerHTML = 'У тебя пока нет твинов. Добавь первого!'; return; }
+    
+    list.innerHTML = '';
+    data.forEach(twink => {
+      list.innerHTML += `
+        <div class="twink-card">
+          <div>
+            <strong>${twink.nickname}</strong><br>
+            <span>${twink.class || 'Класс не указан'} · Ур. ${twink.level || '?'}</span>
+          </div>
+          <button class="btn btn-danger" onclick="deleteTwink(${twink.id})">Удалить</button>
+        </div>
+      `;
+    });
+  }
+
+  async function addTwink(e) {
+    e.preventDefault();
+    const nickname = document.getElementById('twink-nickname').value;
+    const cls = document.getElementById('twink-class').value;
+    const level = parseInt(document.getElementById('twink-level').value) || null;
+    
+    const { error } = await supabaseClient.from('twinks').insert([
+      { user_id: currentUser.id, nickname: nickname, class: cls, level: level }
+    ]);
+    
+    if (error) { alert('Ошибка: ' + error.message); return; }
+    document.getElementById('add-twink-form').reset();
+    loadTwinks();
+  }
+
+  async function deleteTwink(id) {
+    if (!confirm('Удалить твина?')) return;
+    await supabaseClient.from('twinks').delete().eq('id', id);
+    loadTwinks();
+  }
+
+  async function signOut() {
+    await supabaseClient.auth.signOut();
+    window.location.href = 'index.html';
+  }
+
+  checkUser();
+</script>
+</body>
+</html>
