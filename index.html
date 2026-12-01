@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GangSquad — Scryde x50</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #0d0f14;
+    color: #e6e6e6;
+    line-height: 1.6;
+  }
+  header {
+    background: linear-gradient(135deg, #1a1d26, #2a0e0e);
+    padding: 60px 20px;
+    text-align: center;
+    border-bottom: 3px solid #b8860b;
+  }
+  header h1 {
+    font-size: 3em;
+    color: #d4af37;
+    letter-spacing: 3px;
+    text-shadow: 0 0 20px rgba(212,175,55,0.4);
+  }
+  header p {
+    margin-top: 10px;
+    font-size: 1.2em;
+    color: #aaa;
+  }
+  nav {
+    background: #14171f;
+    padding: 15px;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    border-bottom: 1px solid #333;
+  }
+  nav a {
+    color: #d4af37;
+    text-decoration: none;
+    margin: 0 15px;
+    font-weight: bold;
+  }
+  nav a:hover { color: #fff; }
+  section {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 50px 20px;
+    border-bottom: 1px solid #222;
+  }
+  section h2 {
+    color: #d4af37;
+    font-size: 1.8em;
+    margin-bottom: 20px;
+    border-left: 4px solid #b8860b;
+    padding-left: 12px;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+  }
+  .card {
+    background: #1a1d26;
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px solid #2a2d36;
+  }
+  .card h3 { color: #d4af37; margin-bottom: 8px; font-size: 1.1em; }
+  .card p { color: #aaa; font-size: 0.95em; }
+  .btn {
+    display: inline-block;
+    background: #b8860b;
+    color: #0d0f14;
+    padding: 14px 30px;
+    text-decoration: none;
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 1.1em;
+    margin-top: 15px;
+    transition: 0.2s;
+  }
+  .btn:hover { background: #d4af37; }
+  footer {
+    text-align: center;
+    padding: 30px;
+    color: #666;
+    font-size: 0.9em;
+  }
+  ul { margin-left: 20px; margin-top: 10px; }
+  li { margin-bottom: 8px; color: #ccc; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>GANGSQUAD</h1>
+  <p>Scryde x50 · Клан · Набор открыт</p>
+</header>
+
+<nav>
+  <a href="#about">О клане</a>
+  <a href="#prime">Прайм</a>
+  <a href="#recruit">Набор</a>
+  <a href="#apply">Заявка</a>
+</nav>
+
+<section id="about">
+  <h2>О клане</h2>
+  <p>GangSquad — активный клан на Scryde x50. Играем в КП, ходим на осады и эпиков, помогаем новичкам освоиться. Без токсичности, с дисциплиной на мероприятиях и живым общением вне игры.</p>
+  <div class="cards">
+    <div class="card">
+      <h3>Осады</h3>
+      <p>Воскресенье — обязательно. Явка по списку, разбор после.</p>
+    </div>
+    <div class="card">
+      <h3>Прайм</h3>
+      <p>Пн / Вт / Чт — сборы, остальные дни свободная игра.</p>
+    </div>
+    <div class="card">
+      <h3>Атмосфера</h3>
+      <p>Адекватность и микрофон — приветствуется. Драмы — нет.</p>
+    </div>
+  </div>
+</section>
+
+<section id="prime">
+  <h2>Прайм и мероприятия</h2>
+  <ul>
+    <li><strong>Понедельник, вторник, четверг</strong> — сборы КП, фарм, подготовка</li>
+    <li><strong>Воскресенье</strong> — осады (явка обязательна)</li>
+    <li><strong>Эпики</strong> — по расписанию сервера, оповещение в Telegram</li>
+  </ul>
+</section>
+
+<section id="recruit">
+  <h2>Кого ищем</h2>
+  <ul>
+    <li>Паки 6/9 и 9/9 — с сыгранным составом</li>
+    <li>Соло-игроки в КП — с желанием играть в команде</li>
+    <li>Классы: DD, хил, саппорт — приоритет, но рассматриваем всех</li>
+    <li>Уровень: 76+, готовность к контенту эндгейма</li>
+  </ul>
+  <p style="margin-top:15px;">Не подходишь по уровню, но хочешь играть с нами — пиши, обсудим.</p>
+</section>
+
+<section id="apply">
+  <h2>Подать заявку</h2>
+  <p>Заполни форму — заявка придёт офицеру в Telegram. Отвечаем в течение суток.</p>
+  <a class="btn" href="ССЫЛКА_НА_GOOGLE_ФОРМУ" target="_blank">Подать заявку</a>
+</section>
+
+<footer>
+  GangSquad · Scryde x50 · 2026
+</footer>
+
+</body>
+</html>
