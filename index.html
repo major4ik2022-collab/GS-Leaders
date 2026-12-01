@@ -4,177 +4,40 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GangSquad — Scryde x50</title>
-<!-- Подключаем библиотеку Supabase -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    font-family: 'Segoe UI', Arial, sans-serif;
-    background: #0d0f14;
-    color: #e6e6e6;
-    line-height: 1.6;
-  }
-  header {
-    background: linear-gradient(135deg, #1a1d26, #2a0e0e);
-    padding: 40px 20px 20px 20px;
-    text-align: center;
-    border-bottom: 3px solid #b8860b;
-    position: relative;
-  }
-  header h1 {
-    font-size: 3em;
-    color: #d4af37;
-    letter-spacing: 3px;
-    text-shadow: 0 0 20px rgba(212,175,55,0.4);
-  }
-  header p {
-    margin-top: 10px;
-    font-size: 1.2em;
-    color: #aaa;
-    margin-bottom: 20px;
-  }
-  .banner-img {
-    max-width: 100%;
-    height: auto;
-    border-radius: 8px;
-    box-shadow: 0 5px 15px rgba(0,0,0,0.5);
-  }
-  .auth-btn {
-    position: absolute;
-    top: 20px;
-    right: 20px;
-    background: #0088cc;
-    color: white;
-    border: none;
-    padding: 10px 20px;
-    border-radius: 5px;
-    cursor: pointer;
-    font-weight: bold;
-    font-size: 1em;
-  }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #0d0f14; color: #e6e6e6; line-height: 1.6; }
+  header { background: linear-gradient(135deg, #1a1d26, #2a0e0e); padding: 40px 20px 20px 20px; text-align: center; border-bottom: 3px solid #b8860b; position: relative; }
+  header h1 { font-size: 3em; color: #d4af37; letter-spacing: 3px; text-shadow: 0 0 20px rgba(212,175,55,0.4); }
+  header p { margin-top: 10px; font-size: 1.2em; color: #aaa; margin-bottom: 20px; }
+  .banner-img { max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
+  .auth-btn { background: #0088cc; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 1em; text-decoration: none; display: inline-block; }
   .auth-btn:hover { background: #00a0eb; }
-  nav {
-    background: #14171f;
-    padding: 15px;
-    text-align: center;
-    position: sticky;
-    top: 0;
-    z-index: 10;
-    border-bottom: 1px solid #333;
-  }
-  nav a {
-    color: #d4af37;
-    text-decoration: none;
-    margin: 0 15px;
-    font-weight: bold;
-  }
+  nav { background: #14171f; padding: 15px; text-align: center; position: sticky; top: 0; z-index: 10; border-bottom: 1px solid #333; }
+  nav a { color: #d4af37; text-decoration: none; margin: 0 15px; font-weight: bold; }
   nav a:hover { color: #fff; }
-  section {
-    max-width: 900px;
-    margin: 0 auto;
-    padding: 50px 20px;
-    border-bottom: 1px solid #222;
-  }
-  section h2 {
-    color: #d4af37;
-    font-size: 1.8em;
-    margin-bottom: 20px;
-    border-left: 4px solid #b8860b;
-    padding-left: 12px;
-  }
-  .cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 15px;
-    margin-top: 20px;
-  }
-  .card {
-    background: #1a1d26;
-    padding: 20px;
-    border-radius: 8px;
-    border: 1px solid #2a2d36;
-  }
+  section { max-width: 900px; margin: 0 auto; padding: 50px 20px; border-bottom: 1px solid #222; }
+  section h2 { color: #d4af37; font-size: 1.8em; margin-bottom: 20px; border-left: 4px solid #b8860b; padding-left: 12px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 20px; }
+  .card { background: #1a1d26; padding: 20px; border-radius: 8px; border: 1px solid #2a2d36; }
   .card h3 { color: #d4af37; margin-bottom: 8px; font-size: 1.1em; }
   .card p { color: #aaa; font-size: 0.95em; }
-  .btn {
-    display: inline-block;
-    background: #b8860b;
-    color: #0d0f14;
-    padding: 14px 30px;
-    text-decoration: none;
-    border-radius: 6px;
-    font-weight: bold;
-    font-size: 1.1em;
-    margin-top: 15px;
-    transition: 0.2s;
-    border: none;
-    cursor: pointer;
-    margin-right: 10px;
-  }
+  .btn { display: inline-block; background: #b8860b; color: #0d0f14; padding: 14px 30px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 1.1em; margin-top: 15px; transition: 0.2s; border: none; cursor: pointer; margin-right: 10px; }
   .btn:hover { background: #d4af37; }
   .btn-group { background: #2AABEE; color: #fff; }
   .btn-group:hover { background: #229ED9; }
-  footer {
-    text-align: center;
-    padding: 30px;
-    color: #666;
-    font-size: 0.9em;
-  }
+  footer { text-align: center; padding: 30px; color: #666; font-size: 0.9em; }
   ul { margin-left: 20px; margin-top: 10px; }
   li { margin-bottom: 8px; color: #ccc; }
-  
-  /* Стили для модального окна */
-  .modal {
-    display: none;
-    position: fixed;
-    top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(0,0,0,0.8);
-    z-index: 100;
-    justify-content: center;
-    align-items: center;
-  }
-  .modal-content {
-    background: #1a1d26;
-    padding: 30px;
-    border-radius: 8px;
-    width: 100%;
-    max-width: 400px;
-    border: 1px solid #b8860b;
-  }
+  .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 100; justify-content: center; align-items: center; }
+  .modal-content { background: #1a1d26; padding: 30px; border-radius: 8px; width: 100%; max-width: 400px; border: 1px solid #b8860b; }
   .modal-content h3 { color: #d4af37; margin-bottom: 15px; }
-  .modal-content input {
-    width: 100%;
-    padding: 10px;
-    margin-bottom: 10px;
-    background: #0d0f14;
-    border: 1px solid #333;
-    color: white;
-    border-radius: 4px;
-  }
-  .modal-content button {
-    width: 100%;
-    padding: 10px;
-    background: #b8860b;
-    color: black;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    font-weight: bold;
-    margin-top: 10px;
-  }
-  .modal-content .close-btn {
-    background: #555;
-    color: white;
-    margin-top: 5px;
-  }
+  .modal-content input { width: 100%; padding: 10px; margin-bottom: 10px; background: #0d0f14; border: 1px solid #333; color: white; border-radius: 4px; }
+  .modal-content button { width: 100%; padding: 10px; background: #b8860b; color: black; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; margin-top: 10px; }
+  .modal-content .close-btn { background: #555; color: white; margin-top: 5px; }
   #user-info { color: #d4af37; font-weight: bold; margin-right: 10px; }
-  #auth-section {
-    position: absolute;
-    top: 20px;
-    right: 20px;
-    display: flex;
-    align-items: center;
-  }
+  #auth-section { position: absolute; top: 20px; right: 20px; display: flex; align-items: center; }
 </style>
 </head>
 <body>
@@ -183,7 +46,6 @@
   <div id="auth-section">
     <button id="login-btn" class="auth-btn" onclick="document.getElementById('auth-modal').style.display='flex'">Войти</button>
   </div>
-  
   <h1>GANGSQUAD</h1>
   <p>Scryde x50 · Клан · Набор открыт</p>
   <img src="banner.jpg" alt="GangSquad" class="banner-img">
@@ -201,18 +63,9 @@
   <p>⚔️ <strong>GANG SQUAD открывает набор!</strong> ⚔️</p>
   <p style="margin-top: 10px;">Только начинаешь свой путь в Scryde или хочешь играть в дружной компании? Тогда тебе к нам! Мы набираем не только готовые паки, но и новичков, которые хотят развиваться, учиться и участвовать в жизни клана.</p>
   <div class="cards">
-    <div class="card">
-      <h3>Что тебя ждет</h3>
-      <p>Помощь с освоением игры и развитием персонажа. Совместные походы на PvE и PvP.</p>
-    </div>
-    <div class="card">
-      <h3>События</h3>
-      <p>Участие в осадах, эпиках и других клановых событиях.</p>
-    </div>
-    <div class="card">
-      <h3>Общение</h3>
-      <p>Активное общение в Mumble, поддержка и командная игра.</p>
-    </div>
+    <div class="card"><h3>Что тебя ждет</h3><p>Помощь с освоением игры и развитием персонажа. Совместные походы на PvE и PvP.</p></div>
+    <div class="card"><h3>События</h3><p>Участие в осадах, эпиках и других клановых событиях.</p></div>
+    <div class="card"><h3>Общение</h3><p>Активное общение в Mumble, поддержка и командная игра.</p></div>
   </div>
   <p style="margin-top: 20px;">Неважно, есть ли у тебя большой опыт или ты только начал играть — главное, желание развиваться и играть вместе с командой.</p>
 </section>
@@ -246,32 +99,22 @@
   <p>Заполни форму — заявка придёт офицеру в Telegram. Отвечаем в течение суток.</p>
   <a class="btn" href="https://forms.google.com" target="_blank">Заполнить форму</a>
   <p style="margin-top: 30px; font-weight: bold; color: #d4af37;">Или свяжись с нами напрямую:</p>
-  <p style="margin-top: 10px;">
-    <a class="btn btn-group" href="https://t.me/GSrecruit" target="_blank">Группа набора в Telegram</a>
-  </p>
-  <p style="margin-top: 10px;">
-    <a class="btn" style="background: #0088cc; color: #fff;" href="https://t.me/Salutan4ik" target="_blank">Написать Лидеру (Чемодан)</a>
-  </p>
-  <p style="margin-top: 10px;">
-    <a class="btn" style="background: #0088cc; color: #fff;" href="https://t.me/Major4ik2024" target="_blank">Написать ПЛ (AMG-POWER)</a>
-  </p>
+  <p style="margin-top: 10px;"><a class="btn btn-group" href="https://t.me/GSrecruit" target="_blank">Группа набора в Telegram</a></p>
+  <p style="margin-top: 10px;"><a class="btn" style="background: #0088cc; color: #fff;" href="https://t.me/Salutan4ik" target="_blank">Написать Лидеру (Чемодан)</a></p>
+  <p style="margin-top: 10px;"><a class="btn" style="background: #0088cc; color: #fff;" href="https://t.me/Major4ik2024" target="_blank">Написать ПЛ (AMG-POWER)</a></p>
 </section>
 
 <footer>
   <p>GangSquad · Scryde x50 · 2026</p>
+  <p style="margin-top: 10px;">Клан-лидер: <strong>Чемодан</strong> · ПЛ: <strong>AMG-POWER</strong></p>
   <p style="margin-top: 10px;">
-    Клан-лидер: <strong>Чемодан</strong> · ПЛ: <strong>AMG-POWER</strong>
-  </p>
-  <p style="margin-top: 10px;">
-    <a href="https://t.me/GSrecruit" target="_blank" style="color: #2AABEE; text-decoration: none; font-weight: bold;">Группа набора: @GSrecruit</a>
-    <br>
+    <a href="https://t.me/GSrecruit" target="_blank" style="color: #2AABEE; text-decoration: none; font-weight: bold;">Группа набора: @GSrecruit</a><br>
     <a href="https://t.me/Salutan4ik" target="_blank" style="color: #0088cc; text-decoration: none; font-weight: bold;">ТГ Лидера: @Salutan4ik</a> 
     <span style="margin: 0 5px; color: #444;">|</span> 
     <a href="https://t.me/Major4ik2024" target="_blank" style="color: #0088cc; text-decoration: none; font-weight: bold;">ТГ ПЛ: @Major4ik2024</a>
   </p>
 </footer>
 
-<!-- Модальное окно авторизации -->
 <div id="auth-modal" class="modal">
   <div class="modal-content">
     <h3>Вход в кабинет</h3>
@@ -285,61 +128,42 @@
 </div>
 
 <script>
-  // Твои ключи из Supabase
   const SUPABASE_URL = 'https://kvsnluhesrwyloxmlrkt.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_AG6xNnRdIJVZXvvbH8_-3A_u58srwWe';
-  
-  // Создаем клиент (переменная объявлена только один раз)
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-  // Функция регистрации
   async function signUp() {
     const email = document.getElementById('email').value;
     const password = document.getElementById('password').value;
-    const { data, error } = await supabaseClient.auth.signUp({ email, password });
-    if (error) {
-      document.getElementById('auth-msg').innerText = error.message;
-    } else {
-      document.getElementById('auth-msg').style.color = 'green';
-      document.getElementById('auth-msg').innerText = 'Успешно! Проверь почту для подтверждения.';
-    }
+    const { error } = await supabaseClient.auth.signUp({ email, password });
+    if (error) document.getElementById('auth-msg').innerText = error.message;
+    else { document.getElementById('auth-msg').style.color = 'green'; document.getElementById('auth-msg').innerText = 'Успешно! Проверь почту.'; }
   }
 
-  // Функция входа
   async function signIn() {
     const email = document.getElementById('email').value;
     const password = document.getElementById('password').value;
     const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-    if (error) {
-      document.getElementById('auth-msg').innerText = error.message;
-    } else {
-      document.getElementById('auth-modal').style.display = 'none';
-      document.getElementById('auth-msg').innerText = '';
-      updateUI(data.user);
-    }
+    if (error) document.getElementById('auth-msg').innerText = error.message;
+    else { document.getElementById('auth-modal').style.display = 'none'; updateUI(data.user); }
   }
 
-  // Функция выхода
   async function signOut() {
     await supabaseClient.auth.signOut();
     document.getElementById('auth-section').innerHTML = `<button class="auth-btn" onclick="document.getElementById('auth-modal').style.display='flex'">Войти</button>`;
   }
 
-  // Обновление интерфейса после входа
   function updateUI(user) {
     if (user) {
       document.getElementById('auth-section').innerHTML = `
         <span id="user-info">${user.email}</span>
+        <a href="profile.html" class="auth-btn" style="background:#0088cc; margin-right:5px;">Кабинет</a>
         <button class="auth-btn" style="background:#b8860b; color:black;" onclick="signOut()">Выйти</button>
       `;
     }
   }
 
-  // Проверка сессии при загрузке страницы
-  supabaseClient.auth.getSession().then(({ data: { session } }) => {
-    if (session) updateUI(session.user);
-  });
+  supabaseClient.auth.getSession().then(({ data: { session } }) => { if (session) updateUI(session.user); });
 </script>
-
 </body>
 </html>
