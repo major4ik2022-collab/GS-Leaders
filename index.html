@@ -270,7 +270,6 @@
   </div>
 </section>
 
-<!-- СЕКЦИЯ НАБОРА -->
 <section id="recruit">
   <h2>Кого мы ищем</h2>
   <div class="cards">
@@ -309,7 +308,7 @@
   <p style="margin-top: 5px; font-size: 0.8rem; color: #4a6b56;">Mumble: s2.mumble-voip.com · Port 25886 · Pass 555333</p>
 </footer>
 
-<!-- МОДАЛКИ ДЛЯ ИНФО -->
+<!-- МОДАЛКИ -->
 <div id="info-help" class="modal"><div class="modal-content"><span class="close-x" onclick="closeInfo('info-help')">&times;</span><h3>🛡️ Помощь и развитие</h3><p>Мы не бросаем новичков на произвол судьбы. Если ты только начал или хочешь сменить класс:</p><ul><li>Подскажем актуальные билды под твой класс.</li><li>Поможем с выбором экипировки и камней.</li><li>Проведем по квестам на саб-классы и нубл.</li></ul></div></div>
 <div id="info-pvp" class="modal"><div class="modal-content"><span class="close-x" onclick="closeInfo('info-pvp')">&times;</span><h3>⚔️ PvE и PvP</h3><p>Наши активности:</p><ul><li><strong>Эпики:</strong> Анквин, Антарас (Пн); Баюм, Орфен (Вт); Белеф, Коре (Ср); Анквин, Валакас (Чт).</li><li><strong>Олимпиада:</strong> Помогаем с хиро-фармом и заливами.</li><li><strong>PvP:</strong> Постоянные стычки за споты и вар-зоны.</li></ul></div></div>
 <div id="info-siege" class="modal"><div class="modal-content"><span class="close-x" onclick="closeInfo('info-siege')">&times;</span><h3>🏰 Осады и события</h3><p>Для нас осады — это святое. Мы участвуем в:</p><ul><li>Осадах замков (Дион, Годдард и др.).</li><li>Territory War (борьба за территории).</li><li>Temple War (война храмов).</li></ul><p>Явка на осады строго обязательна.</p></div></div>
@@ -364,8 +363,8 @@
     document.getElementById('recruit-modal').style.display = 'flex';
   }
 
-  // Функция отправки заявки в Telegram
-  async function sendRecruitForm(e) {
+  // Функция отправки заявки
+  function sendRecruitForm(e) {
     e.preventDefault();
     const type = document.getElementById('modal-type-title').innerText;
     const nick = document.getElementById('form-nick').value;
@@ -373,36 +372,20 @@
     const cls = document.getElementById('form-class').value;
     const comment = document.getElementById('form-comment').value;
 
-    // ВСТАВЬ СЮДА СВОИ ДАННЫЕ ОТ БОТА
-    const BOT_TOKEN = 'ТВОЙ_ТОКЕН_БОТА'; 
-    const CHAT_ID = 'ТВОЙ_CHAT_ID';
+    // Формируем текст
+    const text = `Заявка в GangSquad!\n\nТип: ${type}\nНик: ${nick}\nТГ: ${tg}\nКласс: ${cls}\nКомментарий: ${comment}`;
+    
+    // Кодируем текст для ссылки
+    const encodedText = encodeURIComponent(text);
 
-    if (BOT_TOKEN === 'ТВОЙ_ТОКЕН_БОТА') {
-       alert('Заявка сформирована! (Внимание: Владелец сайта еще не настроил отправку в ТГ)');
-       document.getElementById('recruit-form').reset();
-       document.getElementById('recruit-modal').style.display = 'none';
-       return;
-    }
-
-    const text = `🔔 *Новая заявка!*\n\n*Тип:* ${type}\n*Ник:* ${nick}\n*ТГ:* ${tg}\n*Класс:* ${cls}\n*Комментарий:* ${comment}`;
-
-    try {
-      const response = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chat_id: CHAT_ID, text: text, parse_mode: 'Markdown' })
-      });
-      
-      if (response.ok) {
-        alert('Заявка успешно отправлена! Мы свяжемся с тобой.');
-        document.getElementById('recruit-form').reset();
-        document.getElementById('recruit-modal').style.display = 'none';
-      } else {
-        alert('Ошибка при отправке. Напиши нам напрямую в Telegram.');
-      }
-    } catch (error) {
-      alert('Ошибка сети. Напиши нам напрямую в Telegram.');
-    }
+    // Открываем Телеграм пользователя (ты или лидер)
+    // Твой ТГ: @Major4ik2024
+    // Лидер: @Salutan4ik
+    window.open(`https://t.me/Major4ik2024?text=${encodedText}`, '_blank');
+    
+    // Сброс формы и закрытие
+    document.getElementById('recruit-form').reset();
+    document.getElementById('recruit-modal').style.display = 'none';
   }
 
   function copyMumble() {
@@ -414,6 +397,7 @@
     });
   }
 
+  // Авторизация
   async function signUp() {
     const email = document.getElementById('email').value;
     const password = document.getElementById('password').value;
@@ -432,4 +416,12 @@
 
   async function signOut() {
     await supabaseClient.auth.signOut();
-    document.getElementById('auth-section').innerHTML = `<button id="login-btn" class="btn auth-btn-small" onclick="document.getElementById('auth-modal').style
+    document.getElementById('auth-section').innerHTML = `<button id="login-btn" class="btn auth-btn-small" onclick="document.getElementById('auth-modal').style.display='flex'">Войти</button>`;
+  }
+
+  function updateUI(user) {
+    if (user) {
+      document.getElementById('auth-section').innerHTML = `
+        <span class="user-email">${user.email}</span>
+        <a href="profile.html" class="btn auth-btn-small" style="background:#0088cc; border:none;">Кабинет</a>
+        <button class="btn auth-btn-small" style="background:#50c878; color:#000; border:n
