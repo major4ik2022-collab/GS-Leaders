@@ -44,8 +44,8 @@
   .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
   .tab-btn { 
     background: transparent; border: 1px solid rgba(80, 200, 120, 0.3); color: #a0c0a0; 
-    padding: 12px 25px; border-radius: 5px; cursor: pointer; font-weight: bold; 
-    transition: all 0.3s; font-size: 0.95rem; font-family: 'Cinzel', serif;
+    padding: 12px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; 
+    transition: all 0.3s; font-size: 0.9rem; font-family: 'Cinzel', serif;
   }
   .tab-btn:hover { background: rgba(80, 200, 120, 0.1); color: #fff; border-color: #50c878; }
   .tab-btn.active { 
@@ -145,6 +145,8 @@
     <button class="tab-btn" onclick="openTab('tab-party', this)">Мой Пак</button>
     <button class="tab-btn" onclick="openTab('tab-clan', this)">Сокланы</button>
     <button class="tab-btn" onclick="openTab('tab-rewards', this)">Награды</button>
+    <button class="tab-btn" onclick="openTab('tab-calendar', this)">Календарь</button>
+    <button class="tab-btn" onclick="openTab('tab-news', this)">Новости</button>
   </div>
 
   <div id="tab-profile" class="tab-content active">
@@ -184,6 +186,16 @@
     <h2 style="margin-top: 30px;">Мои зарплаты</h2>
     <div id="salaries-list">Загрузка...</div>
   </div>
+
+  <div id="tab-calendar" class="tab-content">
+    <h2>📅 Календарь событий и осад</h2>
+    <div id="events-list">Загрузка событий...</div>
+  </div>
+
+  <div id="tab-news" class="tab-content">
+    <h2>📢 Доска объявлений</h2>
+    <div id="news-list">Загрузка объявлений...</div>
+  </div>
 </div>
 
 <script>
@@ -221,6 +233,8 @@
     await loadClanMembers();
     await loadAchievements();
     await loadSalaries();
+    await loadEvents();
+    await loadNews();
   }
 
   async function loadTwinks() {
@@ -325,7 +339,7 @@
 
     membersList.innerHTML = '';
     members.forEach(m => {
-      const displayName = m.ingame_name && m.ingame_name.trim() !== '' ? m.ingame_name : 'Без ника';
+      const displayName = (m.ingame_name && m.ingame_name.trim() !== '') ? m.ingame_name : ((m.username && m.username.trim() !== '') ? m.username : 'Без ника');
       const roleText = m.role === 'leader' ? '<span class="badge badge-leader">ЛИДЕР</span>' : (m.role === 'pl' ? '<span class="badge badge-role">ПЛ</span>' : '');
       membersList.innerHTML += `<div class="list-item"><div><strong>${displayName}</strong> ${roleText}</div></div>`;
     });
@@ -342,7 +356,7 @@
 
     list.innerHTML = '';
     members.forEach(m => {
-      const displayName = m.ingame_name && m.ingame_name.trim() !== '' ? m.ingame_name : 'Без ника';
+      const displayName = (m.ingame_name && m.ingame_name.trim() !== '') ? m.ingame_name : ((m.username && m.username.trim() !== '') ? m.username : 'Без ника');
       let roleBadge = '';
       if (m.role === 'leader') roleBadge = '<span class="badge badge-leader">ЛИДЕР</span>';
       else if (m.role === 'pl') roleBadge = '<span class="badge badge-role">ПЛ</span>';
@@ -367,15 +381,4 @@
     if (error) { list.innerHTML = '<p class="empty-msg">Ошибка загрузки зарплат.</p>'; return; }
     if (!data || data.length === 0) { list.innerHTML = '<p class="empty-msg">Пока нет начислений.</p>'; return; }
     list.innerHTML = '';
-    data.forEach(s => { list.innerHTML += `<div class="salary-card"><h4>💰 ${s.amount} adena</h4><p>${s.month} · Статус: ${s.status}</p></div>`; });
-  }
-
-  async function signOut() {
-    await supabaseClient.auth.signOut();
-    window.location.href = 'index.html';
-  }
-
-  checkUser();
-</script>
-</body>
-</html>
+    data
