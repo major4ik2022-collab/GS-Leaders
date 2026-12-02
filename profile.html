@@ -206,7 +206,7 @@
   let currentUser = null;
   let currentProfile = null;
 
-  // Жестко закрепляем openTab в глобальной области видимости
+  // Глобально фиксируем функцию openTab
   window.openTab = function(tabId, btn) {
     document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
     document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
@@ -342,7 +342,7 @@
     members.forEach(m => {
       const displayName = (m.ingame_name && m.ingame_name.trim() !== '') ? m.ingame_name : ((m.username && m.username.trim() !== '') ? m.username : 'Без ника');
       const roleText = m.role === 'leader' ? '<span class="badge badge-leader">ЛИДЕР</span>' : (m.role === 'pl' ? '<span class="badge badge-role">ПЛ</span>' : '');
-      membersList.innerHTML += `<div class="list-item"><div><strong>${displayName}</strong>${roleText}</div></div>`;
+      membersList.innerHTML += `<div class="list-item"><div><strong>${displayName}</strong> ${roleText}</div></div>`;
     });
   }
 
@@ -398,4 +398,45 @@
         const dateFormatted = new Date(ev.event_date).toLocaleString('ru-RU', { dateStyle: 'medium', timeStyle: 'short' });
         list.innerHTML += `
           <div class="achievement-card" style="border-left-color: #f39c12; background: rgba(243, 156, 18, 0.05);">
-            <h4 style="color: #f39
+            <h4 style="color: #f39c12;">⚔️ ${ev.title} <span style="font-size: 0.8rem; color: #a0c0a0; float: right;">${dateFormatted}</span></h4>
+            <p>${ev.description || 'Описание отсутствует'}</p>
+          </div>
+        `;
+      });
+    } catch (e) {
+      list.innerHTML = '<p class="empty-msg">Ближайших событий пока нет.</p>';
+    }
+  }
+
+  async function loadNews() {
+    const list = document.getElementById('news-list');
+    try {
+      const { data, error } = await supabaseClient.from('announcements').select('*').order('created_at', { ascending: false });
+      if (error || !data || data.length === 0) {
+        list.innerHTML = '<p class="empty-msg">Новостей и объявлений пока нет.</p>';
+        return;
+      }
+      list.innerHTML = '';
+      data.forEach(item => {
+        const dateFormatted = new Date(item.created_at).toLocaleDateString('ru-RU');
+        list.innerHTML += `
+          <div class="achievement-card" style="border-left-color: #0088cc; background: rgba(0, 136, 204, 0.05);">
+            <h4 style="color: #00a0eb;">📌 ${item.title} <span style="font-size: 0.8rem; color: #a0c0a0; float: right;">${dateFormatted}</span></h4>
+            <p>${item.content}</p>
+          </div>
+        `;
+      });
+    } catch (e) {
+      list.innerHTML = '<p class="empty-msg">Новостей и объявлений пока нет.</p>';
+    }
+  }
+
+  async function signOut() {
+    await supabaseClient.auth.signOut();
+    window.location.href = 'index.html';
+  }
+
+  checkUser();
+</script>
+</body>
+</html>
