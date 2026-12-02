@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GANGSQUAD — Scryde x50</title>
+<title>GangSquad — Scryde x50</title>
 <link rel="icon" type="image/png" href="logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -16,7 +16,6 @@
     --border: rgba(0, 255, 100, 0.15);
     --border-strong: rgba(0, 255, 100, 0.4);
   }
-
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
@@ -27,7 +26,6 @@
     background-image: radial-gradient(circle at 50% 0%, rgba(0, 255, 100, 0.06) 0%, transparent 65%);
     min-height: 100vh;
   }
-
   h1, h2, h3, h4 {
     font-family: 'Cinzel', serif;
     letter-spacing: 0.05em;
@@ -36,188 +34,61 @@
     line-height: 1.3;
   }
   h1 { font-size: clamp(2rem, 6vw, 3.5rem); }
-  h2 {
-    font-size: clamp(1.4rem, 3.5vw, 2rem);
-    margin-bottom: 1.4rem;
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 0.5rem;
-  }
+  h2 { font-size: clamp(1.4rem, 3.5vw, 2rem); margin-bottom: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
   h3 { font-size: 1.1rem; margin-bottom: 0.5rem; }
-
   a { color: var(--accent); text-decoration: none; transition: color .2s; }
   a:hover { color: #b6ffcd; }
-
   .container { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
   section { padding: 4.5rem 0; }
 
-  /* Header */
   header {
     position: sticky; top: 0; z-index: 50;
     backdrop-filter: blur(12px);
     background: rgba(3, 5, 4, 0.85);
     border-bottom: 1px solid var(--border);
   }
-  header .container {
-    display: flex; align-items: center; justify-content: space-between;
-    padding-top: 1rem; padding-bottom: 1rem; gap: 1rem;
-  }
-  .brand {
-    display: flex; align-items: center; gap: 0.6rem;
-    font-family: 'Cinzel', serif; font-size: 1.15rem; color: var(--accent);
-    white-space: nowrap;
-  }
+  header .container { display: flex; align-items: center; justify-content: space-between; padding-top: 1rem; padding-bottom: 1rem; gap: 1rem; }
+  .brand { display: flex; align-items: center; gap: 0.6rem; font-family: 'Cinzel', serif; font-size: 1.15rem; color: var(--accent); white-space: nowrap; }
   .brand img { width: 34px; height: 34px; object-fit: contain; }
-
   nav { display: flex; gap: 1.2rem; flex-wrap: wrap; }
   nav a { font-size: 0.9rem; color: #b9d4c5; letter-spacing: 0.03em; }
   nav a:hover { color: var(--accent); }
 
   .btn {
-    display: inline-block;
-    font-family: 'Cinzel', serif;
-    padding: 0.65rem 1.5rem;
-    border: 1px solid var(--border-strong);
-    border-radius: 6px;
-    color: var(--accent);
-    background: transparent;
-    cursor: pointer;
-    transition: all .25s;
-    font-size: 0.9rem;
-    letter-spacing: 0.05em;
+    display: inline-block; font-family: 'Cinzel', serif; padding: 0.65rem 1.5rem;
+    border: 1px solid var(--border-strong); border-radius: 6px; color: var(--accent);
+    background: transparent; cursor: pointer; transition: all .25s; font-size: 0.9rem; letter-spacing: 0.05em;
   }
-  .btn:hover {
-    background: var(--accent-dim);
-    box-shadow: 0 0 24px rgba(0, 255, 100, 0.35);
-    transform: translateY(-1px);
-  }
+  .btn:hover { background: var(--accent-dim); box-shadow: 0 0 24px rgba(0, 255, 100, 0.35); transform: translateY(-1px); }
   .btn-primary { background: rgba(0, 255, 100, 0.08); }
 
-  /* Hero */
   #hero { text-align: center; padding: 7rem 0 5rem; }
-  .tagline {
-    font-family: 'Cinzel', serif;
-    color: var(--accent);
-    letter-spacing: 0.3em;
-    text-transform: uppercase;
-    font-size: 0.75rem;
-    margin-bottom: 1.2rem;
-  }
-  .sub {
-    max-width: 640px;
-    margin: 1.4rem auto 2.4rem;
-    color: #a7bcb0;
-    font-size: 1.05rem;
-  }
-  .server-badge {
-    display: inline-block;
-    padding: 0.35rem 1rem;
-    border: 1px solid rgba(0, 255, 100, 0.3);
-    border-radius: 999px;
-    font-size: 0.78rem;
-    letter-spacing: 0.1em;
-    color: #b9d4c5;
-    margin-bottom: 1.6rem;
-    background: rgba(0, 255, 100, 0.03);
-  }
+  .tagline { font-family: 'Cinzel', serif; color: var(--accent); letter-spacing: 0.3em; text-transform: uppercase; font-size: 0.75rem; margin-bottom: 1.2rem; }
+  .sub { max-width: 640px; margin: 1.4rem auto 2.4rem; color: #a7bcb0; font-size: 1.05rem; }
+  .server-badge { display: inline-block; padding: 0.35rem 1rem; border: 1px solid rgba(0, 255, 100, 0.3); border-radius: 999px; font-size: 0.78rem; letter-spacing: 0.1em; color: #b9d4c5; margin-bottom: 1.6rem; background: rgba(0, 255, 100, 0.03); }
 
-  /* Cards */
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 1.5rem;
-  }
-  .card {
-    background: linear-gradient(160deg, rgba(0, 255, 100, 0.05), rgba(0, 255, 100, 0.01));
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 1.7rem;
-    transition: border-color .25s, transform .25s, box-shadow .25s;
-  }
-  .card:hover {
-    border-color: var(--border-strong);
-    transform: translateY(-4px);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; }
+  .card { background: linear-gradient(160deg, rgba(0, 255, 100, 0.05), rgba(0, 255, 100, 0.01)); border: 1px solid var(--border); border-radius: 12px; padding: 1.7rem; transition: border-color .25s, transform .25s, box-shadow .25s; }
+  .card:hover { border-color: var(--border-strong); transform: translateY(-4px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4); }
   .card p { color: var(--muted); font-size: 0.93rem; }
 
-  /* Schedule */
-  .schedule-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 1.2rem;
-    margin-bottom: 2rem;
-  }
-  .day-card {
-    background: rgba(0, 255, 100, 0.03);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 1.3rem;
-  }
-  .day-card .day-name {
-    font-family: 'Cinzel', serif;
-    color: var(--accent);
-    font-size: 0.95rem;
-    margin-bottom: 0.4rem;
-  }
-  .day-card .time {
-    color: var(--text);
-    font-weight: 600;
-    font-size: 0.95rem;
-    margin-bottom: 0.3rem;
-  }
+  .schedule-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.2rem; margin-bottom: 2rem; }
+  .day-card { background: rgba(0, 255, 100, 0.03); border: 1px solid var(--border); border-radius: 10px; padding: 1.3rem; }
+  .day-card .day-name { font-family: 'Cinzel', serif; color: var(--accent); font-size: 0.95rem; margin-bottom: 0.4rem; }
+  .day-card .time { color: var(--text); font-weight: 600; font-size: 0.95rem; margin-bottom: 0.3rem; }
   .day-card .epics { color: var(--muted); font-size: 0.85rem; }
   .day-card.weekend { border-color: rgba(0, 255, 100, 0.35); }
 
-  /* Mumble block */
-  .mumble-block {
-    background: linear-gradient(135deg, rgba(0, 255, 100, 0.08), rgba(0, 255, 100, 0.02));
-    border: 1px solid var(--border-strong);
-    border-radius: 12px;
-    padding: 1.8rem;
-    margin-top: 2rem;
-  }
-  .mumble-block h3 { margin-bottom: 1rem; }
+  .mumble-block { background: linear-gradient(135deg, rgba(0, 255, 100, 0.08), rgba(0, 255, 100, 0.02)); border: 1px solid var(--border-strong); border-radius: 12px; padding: 1.8rem; margin-top: 2rem; }
   .mumble-line { margin-bottom: 0.5rem; font-size: 0.95rem; }
   .mumble-line strong { color: var(--accent); font-weight: 600; }
-  .copy-row {
-    display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;
-    margin-top: 1rem;
-  }
-  .copy-row .btn { padding: 0.5rem 1rem; font-size: 0.85rem; }
-  .toast {
-    display: none;
-    color: var(--accent);
-    font-size: 0.85rem;
-    animation: fadeIn .3s;
-  }
-  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-  /* Join types */
-  .join-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 1.4rem;
-  }
-  .join-card {
-    text-align: center;
-    padding: 2rem 1.5rem;
-  }
-  .join-card .icon {
-    font-size: 2rem;
-    margin-bottom: 0.8rem;
-    display: block;
-  }
+  .join-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.4rem; }
+  .join-card { text-align: center; padding: 2rem 1.5rem; }
+  .join-card .icon { font-size: 2rem; margin-bottom: 0.8rem; display: block; }
 
-  /* Footer */
-  footer {
-    border-top: 1px solid var(--border);
-    padding: 2.5rem 0;
-    text-align: center;
-    font-size: 0.82rem;
-    color: #7d8f84;
-  }
-  footer .disclaimer { margin-top: 0.5rem; font-size: 0.72rem; color: #5b6a61; }
-
+  footer { border-top: 1px solid var(--border); padding: 2.5rem 0; text-align: center; font-size: 0.82rem; color: #7d8f84; }
+  
   @media (max-width: 720px) {
     nav { display: none; }
     #hero { padding: 5rem 0 3.5rem; }
@@ -230,7 +101,7 @@
 <header>
   <div class="container">
     <a href="#hero" class="brand">
-      <img src="logo.png" alt="GANGSQUAD logo" onerror="this.style.display='none'">
+      <img src="logo.png" alt="GangSquad logo" onerror="this.style.display='none'">
       GANGSQUAD
     </a>
     <nav>
@@ -239,7 +110,10 @@
       <a href="#mumble">Mumble</a>
       <a href="#join">Набор</a>
     </nav>
-    <a href="#join" class="btn btn-primary">Вступить</a>
+    <div style="display: flex; gap: 10px;">
+      <a href="profile.html" class="btn" style="border-color: #fff; color: #fff;">Личный кабинет</a>
+      <a href="#join" class="btn btn-primary">Вступить</a>
+    </div>
   </div>
 </header>
 
@@ -247,7 +121,7 @@
   <section id="hero" class="container">
     <div class="server-badge">Scryde x50 · Активный клан · Набор открыт</div>
     <h1>GANGSQUAD</h1>
-    <p class="tagline">Играем вместе — побеждаем вместе</p>
+    <p class="tagline">Сила в единстве</p>
     <p class="sub">
       Организованный клан с чётким праймом, живым общением в Mumble и обязательным участием
       в осадах и эпиках. Помогаем новичкам и ценим командную игру.
@@ -279,9 +153,6 @@
 
   <section id="schedule" class="container">
     <h2>Наш прайм и эпики</h2>
-    <p style="color:var(--muted); margin-bottom:1.5rem;">
-      Собираемся в Mumble и играем вместе. Явка на осады и эпиков обязательна.
-    </p>
     <div class="schedule-grid">
       <div class="day-card">
         <div class="day-name">Понедельник</div>
@@ -318,10 +189,6 @@
       <div class="mumble-line"><strong>Адрес:</strong> s2.mumble-voip.com</div>
       <div class="mumble-line"><strong>Port:</strong> 25886</div>
       <div class="mumble-line"><strong>Пароль:</strong> 555333</div>
-      <div class="copy-row">
-        <button class="btn" onclick="copyMumble(this)">Скопировать данные</button>
-        <span class="toast" id="copy-toast">Данные скопированы!</span>
-      </div>
     </div>
   </section>
 
@@ -344,49 +211,20 @@
         <p>Сыгранный состав 6+ человек с амбициями и готовностью к КМам.</p>
       </div>
     </div>
-    <div style="text-align:center; margin-top:2.5rem;">
-      <a href="#mumble" class="btn btn-primary">Написать нам в Mumble</a>
-    </div>
   </section>
 </main>
 
 <footer>
   <div class="container">
     <div>© <span id="year"></span> GANGSQUAD · Scryde x50</div>
-    <div class="disclaimer">Фанатский сайт клана. Не связан с администрацией Scryde / Lineage 2.</div>
+    <div style="margin-top: 10px;">
+      <a href="https://t.me/ВАШ_ТЕЛЕГРАМ" target="_blank" class="btn btn-small">Telegram</a>
+    </div>
   </div>
 </footer>
 
 <script>
   document.getElementById('year').textContent = new Date().getFullYear();
-
-  function copyMumble(btn) {
-    const text = 's2.mumble-voip.com  Port: 25886  Пароль: 555333';
-    const toast = document.getElementById('copy-toast');
-
-    const done = () => {
-      toast.style.display = 'inline';
-      setTimeout(() => { toast.style.display = 'none'; }, 2000);
-    };
-
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done).catch(fallback);
-    } else {
-      fallback();
-    }
-
-    function fallback() {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); done(); }
-      catch (e) { alert('Не удалось скопировать. Данные: ' + text); }
-      document.body.removeChild(ta);
-    }
-  }
 </script>
 
 </body>
