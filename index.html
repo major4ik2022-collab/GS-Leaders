@@ -30,27 +30,39 @@
     content: '';
     position: absolute;
     top: 0; left: 0; right: 0; bottom: 0;
-    background: url('https://www.transparenttextures.com/patterns/carbon-fibre.png'); /* Легкая текстура */
+    background: url('https://www.transparenttextures.com/patterns/carbon-fibre.png');
     opacity: 0.1;
     z-index: 0;
   }
   .header-content { position: relative; z-index: 1; }
   
+  /* ГЛАВНЫЙ ЗАГОЛОВОК: Чёткий золотой с кровавой окантовкой */
   h1 {
-    font-size: 4rem;
+    font-size: 4.5rem;
     font-weight: 900;
-    color: #d4af37;
+    color: #ffd700; /* Яркое, четкое золото */
     letter-spacing: 4px;
     text-transform: uppercase;
-    text-shadow: 0 0 10px rgba(212, 175, 55, 0.5), 0 0 20px rgba(212, 175, 55, 0.3);
     margin-bottom: 10px;
     font-family: 'Impact', 'Arial Black', sans-serif;
+    
+    /* Кровавая окантовка: темно-красный контур и тень */
+    -webkit-text-stroke: 2px #4a0000; /* Темно-бордовый контур */
+    text-shadow: 
+      3px 3px 0px #8b0000, /* Багровая тень */
+      -1px -1px 0 #8b0000,  
+      1px -1px 0 #8b0000,
+      -1px 1px 0 #8b0000,
+      1px 1px 0 #8b0000,
+      0 0 25px rgba(139, 0, 0, 0.6); /* Легкое свечение крови */
   }
+  
   .subtitle {
     font-size: 1.2rem;
     color: #bbb;
     letter-spacing: 2px;
     margin-bottom: 30px;
+    text-shadow: 1px 1px 2px black;
   }
   .banner-container {
     max-width: 1000px;
