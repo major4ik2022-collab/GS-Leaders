@@ -163,10 +163,18 @@
       <a href="#join">Набор</a>
       <a href="#telegram">Telegram</a>
     </nav>
-    <div style="display: flex; gap: 10px;">
-      <!-- Кнопка входа/регистрации -->
-      <button onclick="openAuth('login')" class="btn" style="border-color: #fff; color: #fff;">Войти</button>
-      <a href="profile.html" class="btn" style="border-color: var(--accent); color: var(--accent);">Личный кабинет</a>
+    
+    <div style="display: flex; gap: 10px; align-items: center;">
+      <!-- Кнопки, которые видны, если НЕ авторизован -->
+      <div id="guest-buttons" style="display: flex; gap: 10px;">
+        <button onclick="openAuth('login')" class="btn" style="border-color: #fff; color: #fff;">Войти</button>
+      </div>
+      
+      <!-- Кнопки, которые видны, если АВТОРИЗОВАН -->
+      <div id="user-buttons" style="display: none; gap: 10px;">
+        <a href="profile.html" class="btn" style="border-color: var(--accent); color: var(--accent);">Личный кабинет</a>
+        <button onclick="doLogout()" class="btn" style="border-color: #e74c3c; color: #e74c3c;">Выйти</button>
+      </div>
     </div>
   </div>
 </header>
@@ -176,7 +184,6 @@
   <div class="auth-box">
     <span class="modal-close" onclick="closeAuth()">&times;</span>
     
-    <!-- Блок Входа -->
     <div id="login-form" style="display: block;">
       <h3>Вход в систему</h3>
       <div class="auth-input-group">
@@ -191,7 +198,6 @@
       <div class="auth-switch">Нет аккаунта? <a onclick="switchAuth('register')">Зарегистрироваться</a></div>
     </div>
 
-    <!-- Блок Регистрации -->
     <div id="register-form" style="display: none;">
       <h3>Регистрация</h3>
       <div class="auth-input-group">
@@ -205,7 +211,6 @@
       <button onclick="doRegister()" class="btn btn-primary" style="width: 100%;">Зарегистрироваться</button>
       <div class="auth-switch">Уже есть аккаунт? <a onclick="switchAuth('login')">Войти</a></div>
     </div>
-
   </div>
 </div>
 
@@ -289,7 +294,7 @@
     <div class="input-group"><label>Время онлайна</label><input type="text" id="input-online" placeholder="Например: 20:00 - 23:00"></div>
     <div class="input-group" id="group-size-container" style="display: none;"><label>Количество человек (включая вас)</label><input type="number" id="input-count" min="2" max="9" value="2"></div>
     <div class="send-options">
-      <p>Отправить в Telegram (Регистрация не нужна)</p>
+      <p>Отправить в Telegram (Без регистрации)</p>
       <a href="#" class="btn-send" onclick="sendToTG(event, 'pl')"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.27-.02-.11.02-1.93 1.23-5.46 3.62-.51.35-.98.52-1.4.51-.46-.01-1.35-.26-2.01-.48-.81-.27-1.46-.42-1.4-.88.03-.24.36-.49.99-.75 3.86-1.68 6.43-2.79 7.71-3.32 3.67-1.53 4.43-1.79 4.93-1.8.11 0 .36.03.52.15.13.1.17.24.19.34.02.1.06.36.05.56z"/></svg>Написать ПЛу (@major4ik2024)</a>
       <a href="#" class="btn-send" onclick="sendToTG(event, 'leader')"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.27-.02-.11.02-1.93 1.23-5.46 3.62-.51.35-.98.52-1.4.51-.46-.01-1.35-.26-2.01-.48-.81-.27-1.46-.42-1.4-.88.03-.24.36-.49.99-.75 3.86-1.68 6.43-2.79 7.71-3.32 3.67-1.53 4.43-1.79 4.93-1.8.11 0 .36.03.52.15.13.1.17.24.19.34.02.1.06.36.05.56z"/></svg>Написать Лидеру (@Salutan4ik)</a>
     </div>
@@ -301,83 +306,30 @@
 </footer>
 
 <script>
-  // Инициализация Supabase
   const SUPABASE_URL = 'https://kvsnluhesrwyloxmlrkt.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_AG6xNnRdIJVZXvvbH8_-3A_u58srwWe';
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   document.getElementById('year').textContent = new Date().getFullYear();
 
-  // --- ЛОГИКА АВТОРИЗАЦИИ ---
+  // --- ПРОВЕРКА АВТОРИЗАЦИИ ПРИ ЗАГРУЗКЕ ---
+  async function checkSession() {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    if (session) {
+      // Если вошел — показываем кнопки юзера, скрываем гостевые
+      document.getElementById('guest-buttons').style.display = 'none';
+      document.getElementById('user-buttons').style.display = 'flex';
+    } else {
+      // Если не вошел — наоборот
+      document.getElementById('guest-buttons').style.display = 'flex';
+      document.getElementById('user-buttons').style.display = 'none';
+    }
+  }
+  checkSession(); // Запускаем проверку
+
+  // --- ЛОГИКА ВХОДА/РЕГИСТРАЦИИ ---
   function openAuth(type) {
     document.getElementById('authModal').classList.add('active');
     switchAuth(type);
   }
-  function closeAuth() { document.getElementById('authModal').classList.remove('active'); }
-  
-  function switchAuth(type) {
-    if(type === 'login') {
-      document.getElementById('login-form').style.display = 'block';
-      document.getElementById('register-form').style.display = 'none';
-    } else {
-      document.getElementById('login-form').style.display = 'none';
-      document.getElementById('register-form').style.display = 'block';
-    }
-  }
-
-  async function doLogin() {
-    const email = document.getElementById('login-email').value;
-    const password = document.getElementById('login-pass').value;
-    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-    
-    if (error) {
-      alert('Ошибка входа: ' + error.message);
-    } else {
-      alert('Успешный вход! Теперь вы можете перейти в Личный кабинет.');
-      closeAuth();
-      window.location.href = 'profile.html'; // Автоматический переход
-    }
-  }
-
-  async function doRegister() {
-    const email = document.getElementById('reg-email').value;
-    const password = document.getElementById('reg-pass').value;
-    
-    // Создаем пользователя в Supabase
-    const { data, error } = await supabaseClient.auth.signUp({ email, password });
-    
-    if (error) {
-      alert('Ошибка регистрации: ' + error.message);
-    } else {
-      alert('Регистрация успешна! Проверьте вашу почту и подтвердите аккаунт по ссылке в письме.');
-      switchAuth('login');
-    }
-  }
-
-  // --- ЛОГИКА ЗАЯВОК В КЛАН (БЕЗ РЕГИСТРАЦИИ) ---
-  let currentApplicationType = '';
-  function openModal(type, showGroupSize) {
-    currentApplicationType = type;
-    document.getElementById('joinModal').classList.add('active');
-    document.getElementById('modal-type-text').innerText = type;
-    document.getElementById('group-size-container').style.display = showGroupSize ? 'block' : 'none';
-  }
-  function closeModal() { document.getElementById('joinModal').classList.remove('active'); }
-  
-  function sendToTG(event, target) {
-    event.preventDefault(); 
-    const nick = document.getElementById('input-nick').value.trim() || 'Не указан';
-    const cls = document.getElementById('input-class').value.trim() || 'Не указан';
-    const online = document.getElementById('input-online').value.trim() || 'Не указан';
-    let countText = '';
-    if (currentApplicationType !== 'Соло-игрок') { countText = `\nКоличество человек: ${document.getElementById('input-count').value}`; }
-    const message = `Привет! Хочу вступить в клан GangSquad.\nТип: ${currentApplicationType}${countText}\nНик: ${nick}\nКласс: ${cls}\nОнлайн: ${online}`;
-    const encodedText = encodeURIComponent(message);
-    const tgUsername = target === 'pl' ? 'major4ik2024' : 'Salutan4ik';
-    window.open(`https://t.me/${tgUsername}?text=${encodedText}`, '_blank');
-    closeModal();
-  }
-  document.getElementById('joinModal').addEventListener('click', function(e) { if (e.target === this) closeModal(); });
-</script>
-</body>
-</html>
+  function closeAuth
