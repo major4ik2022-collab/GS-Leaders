@@ -7,75 +7,124 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   body { font-family: 'Segoe UI', Arial, sans-serif; background: #0d0f14; color: #e6e6e6; margin: 0; padding: 20px; }
-  .container { max-width: 800px; margin: 0 auto; background: #1a1d26; padding: 30px; border-radius: 8px; border: 1px solid #b8860b; }
-  h1 { color: #d4af37; margin-bottom: 10px; }
-  h2 { color: #d4af37; margin-top: 30px; margin-bottom: 15px; border-bottom: 1px solid #333; padding-bottom: 10px; }
-  h3 { color: #aaa; margin-top: 15px; margin-bottom: 10px; font-size: 1.1em; }
+  .container { max-width: 900px; margin: 0 auto; }
   
-  .twink-card { background: #14171f; padding: 15px; margin-bottom: 10px; border-radius: 5px; border-left: 4px solid #b8860b; display: flex; justify-content: space-between; align-items: center; }
-  .twink-card.main { border-left-color: #e74c3c; background: #1e1414; }
-  .twink-card strong { color: #fff; font-size: 1.1em; }
-  .twink-card span { color: #aaa; font-size: 0.9em; }
+  /* Шапка */
+  .header-bar { display: flex; justify-content: space-between; align-items: center; background: #1a1d26; padding: 20px 30px; border-radius: 8px; border: 1px solid #b8860b; margin-bottom: 20px; }
+  .header-bar h1 { color: #d4af37; margin: 0; font-size: 1.8rem; }
+  .header-bar .user-info { display: flex; align-items: center; gap: 15px; }
+  #user-email { color: #d4af37; font-weight: bold; }
+  
+  /* Табы (вкладки) */
+  .tabs { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 1px solid #333; padding-bottom: 10px; flex-wrap: wrap; }
+  .tab-btn { background: transparent; border: 1px solid #333; color: #aaa; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+  .tab-btn:hover { background: #1a1d26; color: #fff; }
+  .tab-btn.active { background: #b8860b; color: #0d0f14; border-color: #b8860b; }
+  
+  /* Контент вкладок */
+  .tab-content { display: none; background: #1a1d26; padding: 30px; border-radius: 8px; border: 1px solid #2a2d36; }
+  .tab-content.active { display: block; animation: fadeIn 0.3s; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+  
+  h2 { color: #d4af37; margin-top: 0; margin-bottom: 20px; border-bottom: 1px solid #333; padding-bottom: 10px; }
+  h3 { color: #eee; margin-bottom: 15px; font-size: 1.1rem; }
+
+  /* Карточки персонажей */
+  .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 15px; }
+  .char-card { background: #14171f; padding: 15px; border-radius: 5px; border-left: 4px solid #b8860b; display: flex; justify-content: space-between; align-items: center; }
+  .char-card.main { border-left-color: #e74c3c; background: #1e1414; }
+  .char-card .info strong { color: #fff; font-size: 1.1em; display: block; }
+  .char-card .info span { color: #aaa; font-size: 0.9em; }
   .badge { display: inline-block; background: #e74c3c; color: white; font-size: 0.7em; padding: 2px 6px; border-radius: 3px; margin-left: 5px; vertical-align: middle; }
+  .badge-role { background: #0088cc; }
+  .badge-leader { background: #d4af37; color: #000; }
+
+  /* Списки (сокланы, пак) */
+  .list-item { background: #14171f; padding: 15px; border-radius: 5px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #222; }
+  .list-item strong { color: #fff; font-size: 1.1em; }
+  .list-item span { color: #aaa; }
   
-  .achievement-card { background: #1e281e; padding: 15px; margin-bottom: 10px; border-radius: 5px; border-left: 4px solid #2ecc71; }
-  .achievement-card h4 { color: #2ecc71; margin-bottom: 5px; }
-  .achievement-card p { color: #ccc; font-size: 0.9em; }
-  
-  .salary-card { background: #281e1e; padding: 15px; margin-bottom: 10px; border-radius: 5px; border-left: 4px solid #e74c3c; display: flex; justify-content: space-between; align-items: center; }
-  .salary-card h4 { color: #e74c3c; margin-bottom: 5px; }
-  
-  .btn { display: inline-block; background: #b8860b; color: #0d0f14; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold; border: none; cursor: pointer; margin-top: 10px; }
-  .btn:hover { background: #d4af37; }
-  .btn-danger { background: #c0392b; color: white; padding: 5px 10px; font-size: 0.8em; margin-top: 0; }
-  .btn-danger:hover { background: #e74c3c; }
-  
+  /* Формы и кнопки */
   input, select { width: 100%; padding: 10px; margin: 5px 0 15px 0; background: #0d0f14; border: 1px solid #333; color: white; border-radius: 4px; box-sizing: border-box; }
   .form-row { display: flex; gap: 10px; }
   .form-row > div { flex: 1; }
-  .checkbox-row { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; color: #ccc; }
-  .checkbox-row input { width: auto; margin: 0; }
-  
-  .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-  #user-email { color: #d4af37; font-weight: bold; }
-  .empty-msg { color: #777; font-style: italic; }
+  .btn { display: inline-block; background: #b8860b; color: #0d0f14; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold; border: none; cursor: pointer; font-size: 1rem; transition: 0.2s; }
+  .btn:hover { background: #d4af37; }
+  .btn-small { padding: 5px 10px; font-size: 0.8rem; }
+  .btn-danger { background: #c0392b; color: white; }
+  .btn-danger:hover { background: #e74c3c; }
+
+  .achievement-card { background: #1e281e; padding: 15px; margin-bottom: 10px; border-radius: 5px; border-left: 4px solid #2ecc71; }
+  .achievement-card h4 { color: #2ecc71; margin: 0 0 5px 0; }
+  .salary-card { background: #281e1e; padding: 15px; margin-bottom: 10px; border-radius: 5px; border-left: 4px solid #e74c3c; }
+  .salary-card h4 { color: #e74c3c; margin: 0 0 5px 0; }
+  .empty-msg { color: #777; font-style: italic; text-align: center; margin: 20px 0; }
 </style>
 </head>
 <body>
+
 <div class="container">
   <div class="header-bar">
     <h1>Личный кабинет</h1>
-    <div>
+    <div class="user-info">
       <span id="user-email"></span>
-      <a href="index.html" class="btn" style="margin-left: 15px; padding: 5px 10px;">На главную</a>
-      <button class="btn" onclick="signOut()" style="background: #555; color: white; padding: 5px 10px; margin-left: 5px;">Выйти</button>
+      <a href="index.html" class="btn btn-small" style="background: #555; color: white;">На главную</a>
+      <button class="btn btn-small" onclick="signOut()">Выйти</button>
     </div>
   </div>
   
-  <h2>Основы</h2>
-  <div id="mains-list">Загрузка...</div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="openTab('tab-profile')">Профиль и Персонажи</button>
+    <button class="tab-btn" onclick="openTab('tab-party')">Мой Пак</button>
+    <button class="tab-btn" onclick="openTab('tab-clan')">Сокланы</button>
+    <button class="tab-btn" onclick="openTab('tab-rewards')">Награды и Зарплата</button>
+  </div>
 
-  <h2>Твины</h2>
-  <div id="twinks-list">Загрузка...</div>
+  <!-- ВКЛАДКА 1: ПЕРСОНАЖИ -->
+  <div id="tab-profile" class="tab-content active">
+    <h2>Основы</h2>
+    <div id="mains-list" class="grid-cards">Загрузка...</div>
+    
+    <h2 style="margin-top: 30px;">Твины</h2>
+    <div id="twinks-list" class="grid-cards">Загрузка...</div>
 
-  <h2>Добавить персонажа</h2>
-  <form id="add-twink-form" onsubmit="addTwink(event)">
-    <div class="form-row">
-      <div><input type="text" id="twink-nickname" placeholder="Ник персонажа" required></div>
-      <div><input type="text" id="twink-class" placeholder="Класс (например, Hawkeye)"></div>
-    </div>
-    <div class="checkbox-row">
-      <input type="checkbox" id="twink-is-main">
-      <label for="twink-is-main">Это моя основа (Main)</label>
-    </div>
-    <button type="submit" class="btn">Добавить</button>
-  </form>
+    <h2 style="margin-top: 30px;">Добавить персонажа</h2>
+    <form id="add-twink-form" onsubmit="addTwink(event)">
+      <div class="form-row">
+        <div><input type="text" id="twink-nickname" placeholder="Ник персонажа" required></div>
+        <div><input type="text" id="twink-class" placeholder="Класс (например, Hawkeye)"></div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
+        <input type="checkbox" id="twink-is-main" style="width: auto; margin: 0;">
+        <label for="twink-is-main" style="color: #ccc;">Это моя основа (Main)</label>
+      </div>
+      <button type="submit" class="btn">Добавить персонажа</button>
+    </form>
+  </div>
 
-  <h2>Мои ачивки</h2>
-  <div id="achievements-list">Загрузка...</div>
+  <!-- ВКЛАДКА 2: МОЙ ПАК -->
+  <div id="tab-party" class="tab-content">
+    <h2>Мой Пак (КП)</h2>
+    <div id="my-party-info">Загрузка...</div>
+    
+    <h3 style="margin-top: 30px;">Список участников</h3>
+    <div id="party-members-list">Загрузка...</div>
+  </div>
 
-  <h2>Мои зарплаты</h2>
-  <div id="salaries-list">Загрузка...</div>
+  <!-- ВКЛАДКА 3: СОКЛАНЫ -->
+  <div id="tab-clan" class="tab-content">
+    <h2>Все сокланы</h2>
+    <div id="clan-members-list">Загрузка...</div>
+  </div>
+
+  <!-- ВКЛАДКА 4: АЧИВКИ И ЗАРПЛАТЫ -->
+  <div id="tab-rewards" class="tab-content">
+    <h2>Мои ачивки</h2>
+    <div id="achievements-list">Загрузка...</div>
+
+    <h2 style="margin-top: 30px;">Мои зарплаты</h2>
+    <div id="salaries-list">Загрузка...</div>
+  </div>
 </div>
 
 <script>
@@ -84,74 +133,54 @@
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   let currentUser = null;
+  let currentProfile = null;
+
+  // Переключение вкладок
+  function openTab(tabId) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    event.target.classList.add('active');
+  }
 
   async function checkUser() {
     const { data: { session } } = await supabaseClient.auth.getSession();
     if (!session) { window.location.href = 'index.html'; return; }
     currentUser = session.user;
     document.getElementById('user-email').innerText = currentUser.email;
+    
+    // Загружаем профиль
+    const { data: profile } = await supabaseClient.from('profiles').select('*').eq('id', currentUser.id).single();
+    currentProfile = profile;
+    
     loadAll();
   }
 
   async function loadAll() {
     await loadTwinks();
+    await loadParty();
+    await loadClanMembers();
     await loadAchievements();
     await loadSalaries();
   }
 
-  // --- ТВИНЫ И ОСНОВЫ ---
+  // --- ПЕРСОНАЖИ ---
   async function loadTwinks() {
     const { data, error } = await supabaseClient.from('twinks').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: true });
-    
     const mainsList = document.getElementById('mains-list');
     const twinksList = document.getElementById('twinks-list');
     
-    if (error) { 
-      mainsList.innerHTML = 'Ошибка: ' + error.message; 
-      twinksList.innerHTML = 'Ошибка: ' + error.message; 
-      return; 
-    }
-
-    // Очищаем списки
-    mainsList.innerHTML = '';
-    twinksList.innerHTML = '';
+    if (error) { mainsList.innerHTML = 'Ошибка: ' + error.message; return; }
     
+    mainsList.innerHTML = ''; twinksList.innerHTML = '';
     const mains = data.filter(t => t.is_main === true);
     const twinks = data.filter(t => t.is_main !== true);
 
-    // Выводим Основы
-    if (mains.length === 0) {
-      mainsList.innerHTML = '<p class="empty-msg">Основа не указана.</p>';
-    } else {
-      mains.forEach(twink => {
-        mainsList.innerHTML += `
-          <div class="twink-card main">
-            <div>
-              <strong>${twink.nickname}</strong><span class="badge">ОСНОВА</span><br>
-              <span>${twink.class || 'Класс не указан'}</span>
-            </div>
-            <button class="btn btn-danger" onclick="deleteTwink(${twink.id})">Удалить</button>
-          </div>
-        `;
-      });
-    }
+    if (mains.length === 0) mainsList.innerHTML = '<p class="empty-msg">Основа не указана.</p>';
+    else mains.forEach(t => { mainsList.innerHTML += `<div class="char-card main"><div class="info"><strong>${t.nickname}</strong><span class="badge">ОСНОВА</span><span>${t.class || 'Класс не указан'}</span></div><button class="btn btn-small btn-danger" onclick="deleteTwink(${t.id})">Удалить</button></div>`; });
 
-    // Выводим Твинов
-    if (twinks.length === 0) {
-      twinksList.innerHTML = '<p class="empty-msg">Твинов нет.</p>';
-    } else {
-      twinks.forEach(twink => {
-        twinksList.innerHTML += `
-          <div class="twink-card">
-            <div>
-              <strong>${twink.nickname}</strong><br>
-              <span>${twink.class || 'Класс не указан'}</span>
-            </div>
-            <button class="btn btn-danger" onclick="deleteTwink(${twink.id})">Удалить</button>
-          </div>
-        `;
-      });
-    }
+    if (twinks.length === 0) twinksList.innerHTML = '<p class="empty-msg">Твинов нет.</p>';
+    else twinks.forEach(t => { twinksList.innerHTML += `<div class="char-card"><div class="info"><strong>${t.nickname}</strong><span>${t.class || 'Класс не указан'}</span></div><button class="btn btn-small btn-danger" onclick="deleteTwink(${t.id})">Удалить</button></div>`; });
   }
 
   async function addTwink(e) {
@@ -159,11 +188,7 @@
     const nickname = document.getElementById('twink-nickname').value;
     const cls = document.getElementById('twink-class').value;
     const isMain = document.getElementById('twink-is-main').checked;
-    
-    const { error } = await supabaseClient.from('twinks').insert([
-      { user_id: currentUser.id, nickname: nickname, class: cls, is_main: isMain }
-    ]);
-    
+    const { error } = await supabaseClient.from('twinks').insert([{ user_id: currentUser.id, nickname, class: cls, is_main: isMain }]);
     if (error) { alert('Ошибка: ' + error.message); return; }
     document.getElementById('add-twink-form').reset();
     loadTwinks();
@@ -175,22 +200,62 @@
     loadTwinks();
   }
 
+  // --- МОЙ ПАК ---
+  async function loadParty() {
+    const partyInfo = document.getElementById('my-party-info');
+    const membersList = document.getElementById('party-members-list');
+    
+    if (!currentProfile || !currentProfile.party_id) {
+      partyInfo.innerHTML = '<p class="empty-msg">Ты пока не состоишь в паке. Обратись к ПЛу или Лидеру клана.</p>';
+      membersList.innerHTML = '';
+      return;
+    }
+
+    // Получаем инфу о паке
+    const { data: party } = await supabaseClient.from('parties').select('*').eq('id', currentProfile.party_id).single();
+    partyInfo.innerHTML = `<h3>Название: <span style="color:#d4af37;">${party.name}</span></h3>`;
+
+    // Получаем участников пака
+    const { data: members } = await supabaseClient.from('profiles').select('*').eq('party_id', currentProfile.party_id);
+    
+    membersList.innerHTML = '';
+    members.forEach(m => {
+      const roleText = m.role === 'leader' ? '<span class="badge badge-leader">ЛИДЕР</span>' : (m.role === 'pl' ? '<span class="badge badge-role">ПЛ</span>' : 'Участник');
+      membersList.innerHTML += `
+        <div class="list-item">
+          <div><strong>${m.username || 'Без имени'}</strong><br><span>${roleText}</span></div>
+        </div>
+      `;
+    });
+  }
+
+  // --- СОКЛАНЫ ---
+  async function loadClanMembers() {
+    const { data: members } = await supabaseClient.from('profiles').select('*').order('username', { ascending: true });
+    const list = document.getElementById('clan-members-list');
+    
+    list.innerHTML = '';
+    members.forEach(m => {
+      let roleBadge = '';
+      if (m.role === 'leader') roleBadge = '<span class="badge badge-leader">ЛИДЕР</span>';
+      else if (m.role === 'pl') roleBadge = '<span class="badge badge-role">ПЛ</span>';
+      
+      list.innerHTML += `
+        <div class="list-item">
+          <div><strong>${m.username || 'Без имени'}</strong> ${roleBadge}<br><span>${m.role === 'member' ? 'Рядовой' : ''}</span></div>
+        </div>
+      `;
+    });
+  }
+
   // --- АЧИВКИ ---
   async function loadAchievements() {
     const { data, error } = await supabaseClient.from('achievements').select('*').eq('user_id', currentUser.id).order('date_awarded', { ascending: false });
     const list = document.getElementById('achievements-list');
     if (error) { list.innerHTML = 'Ошибка: ' + error.message; return; }
-    if (data.length === 0) { list.innerHTML = '<p class="empty-msg">Пока нет ачивок. Прояви себя на осаде!</p>'; return; }
-    
+    if (data.length === 0) { list.innerHTML = '<p class="empty-msg">Пока нет ачивок.</p>'; return; }
     list.innerHTML = '';
-    data.forEach(ach => {
-      list.innerHTML += `
-        <div class="achievement-card">
-          <h4>🏆 ${ach.title}</h4>
-          <p>${ach.description || 'Описание отсутствует'}</p>
-        </div>
-      `;
-    });
+    data.forEach(a => { list.innerHTML += `<div class="achievement-card"><h4>🏆 ${a.title}</h4><p>${a.description || 'Описание отсутствует'}</p></div>`; });
   }
 
   // --- ЗАРПЛАТЫ ---
@@ -199,18 +264,8 @@
     const list = document.getElementById('salaries-list');
     if (error) { list.innerHTML = 'Ошибка: ' + error.message; return; }
     if (data.length === 0) { list.innerHTML = '<p class="empty-msg">Пока нет начислений.</p>'; return; }
-    
     list.innerHTML = '';
-    data.forEach(sal => {
-      list.innerHTML += `
-        <div class="salary-card">
-          <div>
-            <h4>💰 ${sal.amount} adena</h4>
-            <p>${sal.month} · Статус: ${sal.status}</p>
-          </div>
-        </div>
-      `;
-    });
+    data.forEach(s => { list.innerHTML += `<div class="salary-card"><h4>💰 ${s.amount} adena</h4><p>${s.month} · Статус: ${s.status}</p></div>`; });
   }
 
   async function signOut() {
