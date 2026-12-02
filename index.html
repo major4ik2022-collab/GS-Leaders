@@ -7,15 +7,18 @@
 <link rel="icon" type="image/png" href="logo.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  /* Базовые стили (Зеленая гамма) */
+  /* Базовые стили (Неоново-зеленая гамма на черном) */
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
     font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    background-color: #0a0f0d;
+    background-color: #030504; /* Почти черный фон */
     color: #d1e0d7;
     line-height: 1.7;
     overflow-x: hidden;
+    background-image: 
+      radial-gradient(circle at 15% 50%, rgba(0, 255, 100, 0.05) 0%, transparent 50%),
+      radial-gradient(circle at 85% 30%, rgba(0, 255, 100, 0.08) 0%, transparent 50%);
   }
 
   /* Шапка */
@@ -23,84 +26,90 @@
     position: relative;
     text-align: center;
     padding: 60px 20px 40px;
-    background: radial-gradient(circle at center, #14261c 0%, #0a0f0d 70%);
-    border-bottom: 2px solid #2e8b57;
+    background: radial-gradient(circle at center, #0a1f12 0%, #030504 70%);
+    border-bottom: 1px solid rgba(80, 200, 120, 0.3);
     overflow: hidden;
   }
+  /* Лучи света на фоне */
   header::before {
     content: '';
     position: absolute;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: url('https://www.transparenttextures.com/patterns/carbon-fibre.png');
-    opacity: 0.1;
+    top: -50%; left: -50%; width: 200%; height: 200%;
+    background: conic-gradient(from 0deg at 50% 50%, transparent 0deg, rgba(80, 200, 120, 0.1) 45deg, transparent 90deg);
+    animation: rotate 20s linear infinite;
     z-index: 0;
+    pointer-events: none;
   }
+  @keyframes rotate { 100% { transform: rotate(360deg); } }
+  
   .header-content { position: relative; z-index: 1; }
   
-  /* Контейнер для логотипа и названия */
   .logo-container {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 20px;
+    gap: 25px;
     margin-bottom: 20px;
     flex-wrap: wrap;
   }
 
   /* Твоя картинка значка */
   .clan-logo-img {
-    width: 180px; /* Увеличил размер, чтобы было видно */
+    width: 220px; /* Увеличил для мощи */
     height: auto;
     object-fit: contain;
-    filter: drop-shadow(0 0 25px rgba(80, 200, 120, 0.8)); /* Мощное зеленое свечение */
+    filter: drop-shadow(0 0 30px rgba(0, 255, 100, 0.6)); 
     flex-shrink: 0;
+    animation: pulse 3s infinite alternate;
+  }
+  @keyframes pulse {
+    0% { filter: drop-shadow(0 0 20px rgba(0, 255, 100, 0.4)); }
+    100% { filter: drop-shadow(0 0 40px rgba(0, 255, 100, 0.8)); }
   }
 
   h1 {
     font-size: 4.5rem;
     font-weight: 900;
-    color: #50c878;
-    letter-spacing: 4px;
+    color: #ffffff;
+    letter-spacing: 6px;
     text-transform: uppercase;
     margin: 0;
     font-family: 'Impact', 'Arial Black', sans-serif;
-    -webkit-text-stroke: 2px #0b3d1e;
+    /* Эффект неонового света */
     text-shadow: 
-      3px 3px 0px #1e5631,
-      -1px -1px 0 #1e5631,  
-      1px -1px 0 #1e5631,
-      -1px 1px 0 #1e5631,
-      1px 1px 0 #1e5631,
-      0 0 25px rgba(46, 139, 87, 0.6);
+      0 0 10px rgba(80, 200, 120, 0.8),
+      0 0 20px rgba(80, 200, 120, 0.5),
+      0 0 40px rgba(80, 200, 120, 0.3);
   }
   
   .subtitle {
     font-size: 1.2rem;
-    color: #8fbc8f;
-    letter-spacing: 2px;
-    margin-bottom: 30px;
-    text-shadow: 1px 1px 2px black;
+    color: #50c878;
+    letter-spacing: 3px;
+    margin-bottom: 40px;
+    text-transform: uppercase;
+    text-shadow: 0 0 10px rgba(80, 200, 120, 0.5);
   }
   .banner-container {
     max-width: 1000px;
     margin: 0 auto;
     border-radius: 12px;
     overflow: hidden;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), 0 0 15px rgba(46, 139, 87, 0.2);
-    border: 1px solid #1e5631;
+    box-shadow: 0 0 40px rgba(0, 255, 100, 0.2);
+    border: 1px solid rgba(80, 200, 120, 0.5);
   }
   .banner-img { width: 100%; display: block; }
 
+  /* Навигация */
   nav {
-    background: rgba(14, 26, 19, 0.95);
-    backdrop-filter: blur(5px);
+    background: rgba(3, 5, 4, 0.8);
+    backdrop-filter: blur(10px);
     padding: 15px;
     text-align: center;
     position: sticky;
     top: 0;
     z-index: 100;
-    border-bottom: 1px solid #1e5631;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+    border-bottom: 1px solid rgba(80, 200, 120, 0.2);
   }
   nav a {
     color: #50c878;
@@ -112,146 +121,179 @@
     letter-spacing: 1px;
     transition: color 0.3s, text-shadow 0.3s;
   }
-  nav a:hover { color: #fff; text-shadow: 0 0 8px #50c878; }
+  nav a:hover { color: #fff; text-shadow: 0 0 10px #50c878; }
 
   section { max-width: 1000px; margin: 0 auto; padding: 80px 20px; }
   section h2 {
-    font-size: 2.2rem;
-    color: #50c878;
+    font-size: 2.5rem;
+    color: #fff;
     margin-bottom: 40px;
     text-align: center;
     position: relative;
     text-transform: uppercase;
-    letter-spacing: 2px;
+    letter-spacing: 3px;
+    text-shadow: 0 0 15px rgba(80, 200, 120, 0.6);
   }
   section h2::after {
     content: '';
     display: block;
-    width: 60px;
-    height: 3px;
-    background: #2e8b57;
+    width: 80px;
+    height: 2px;
+    background: #50c878;
     margin: 15px auto 0;
-    border-radius: 2px;
+    box-shadow: 0 0 10px #50c878;
   }
 
+  /* Карточки (Стекло с неоном) */
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; }
   .card {
-    background: linear-gradient(145deg, #111a15, #0a0f0d);
+    background: rgba(10, 20, 15, 0.6);
+    backdrop-filter: blur(5px);
     padding: 30px;
-    border-radius: 10px;
-    border: 1px solid #1e5631;
-    transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+    border-radius: 15px;
+    border: 1px solid rgba(80, 200, 120, 0.2);
+    transition: all 0.3s ease;
     text-align: center;
     cursor: pointer;
+    position: relative;
+    overflow: hidden;
   }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%; width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(80, 200, 120, 0.1), transparent);
+    transition: left 0.5s;
+  }
+  .card:hover::before { left: 100%; }
   .card:hover {
-    transform: translateY(-5px);
+    transform: translateY(-8px);
     border-color: #50c878;
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5), 0 0 15px rgba(80, 200, 120, 0.2);
+    box-shadow: 0 10px 30px rgba(0, 255, 100, 0.15);
   }
-  .card .icon { font-size: 3rem; margin-bottom: 15px; display: block; }
-  .card h3 { color: #50c878; font-size: 1.3rem; margin-bottom: 15px; }
-  .card p { color: #8fbc8f; font-size: 1rem; }
+  .card .icon { font-size: 3rem; margin-bottom: 15px; display: block; filter: drop-shadow(0 0 10px #50c878); }
+  .card h3 { color: #50c878; font-size: 1.4rem; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px;}
+  .card p { color: #a0c0a0; font-size: 1rem; }
 
+  /* Прайм */
   .prime-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
   .prime-item {
-    background: #111a15;
+    background: rgba(10, 20, 15, 0.6);
+    backdrop-filter: blur(5px);
     padding: 20px;
     border-radius: 8px;
-    border-left: 4px solid #2e8b57;
+    border-left: 3px solid #50c878;
     text-align: center;
+    transition: 0.3s;
   }
-  .prime-item.highlight { border-left-color: #50c878; background: #14261c; }
+  .prime-item:hover { background: rgba(20, 40, 30, 0.8); box-shadow: 0 0 15px rgba(80, 200, 120, 0.2); }
+  .prime-item.highlight { border-left-color: #00ff55; background: rgba(0, 255, 85, 0.05); }
   .prime-item h4 { color: #fff; margin-bottom: 5px; font-size: 1.1rem; }
-  .prime-item p { color: #8fbc8f; font-size: 0.95rem; margin-bottom: 5px; }
-  .prime-item .epic { color: #50c878; font-size: 0.85rem; display: block; margin-top: 8px; border-top: 1px solid #1e5631; padding-top: 8px; }
+  .prime-item p { color: #a0c0a0; font-size: 0.95rem; margin-bottom: 5px; }
+  .prime-item .epic { color: #50c878; font-size: 0.85rem; display: block; margin-top: 8px; border-top: 1px solid rgba(80, 200, 120, 0.2); padding-top: 8px; }
 
+  /* Цитата */
   .quote-block {
     text-align: center;
     padding: 60px 20px;
-    background: url('https://www.transparenttextures.com/patterns/dark-matter.png') #0a0f0d;
-    border-top: 1px solid #1e5631;
-    border-bottom: 1px solid #1e5631;
+    background: linear-gradient(to right, transparent, rgba(80, 200, 120, 0.05), transparent);
+    border-top: 1px solid rgba(80, 200, 120, 0.2);
+    border-bottom: 1px solid rgba(80, 200, 120, 0.2);
   }
-  .quote-block p { font-size: 1.5rem; font-style: italic; color: #50c878; max-width: 800px; margin: 0 auto; }
+  .quote-block p { font-size: 1.5rem; font-style: italic; color: #50c878; max-width: 800px; margin: 0 auto; text-shadow: 0 0 10px rgba(80, 200, 120, 0.3);}
   .quote-block span { display: block; margin-top: 15px; color: #4a6b56; font-size: 1rem; }
 
+  /* Кнопки (Неоновые) */
   .btn {
     display: inline-block;
-    background: #2e8b57;
-    color: #0a0f0d;
+    background: transparent;
+    color: #50c878;
     padding: 15px 35px;
     text-decoration: none;
     border-radius: 5px;
     font-weight: bold;
     font-size: 1.1rem;
     text-transform: uppercase;
-    letter-spacing: 1px;
-    transition: background 0.3s, transform 0.2s, box-shadow 0.3s;
-    border: none;
+    letter-spacing: 2px;
+    transition: all 0.3s ease;
+    border: 2px solid #50c878;
     cursor: pointer;
-    box-shadow: 0 4px 15px rgba(46, 139, 87, 0.3);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 10px rgba(80, 200, 120, 0.2), inset 0 0 10px rgba(80, 200, 120, 0.1);
   }
   .btn:hover {
     background: #50c878;
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(80, 200, 120, 0.5);
+    color: #030504;
+    box-shadow: 0 0 30px rgba(80, 200, 120, 0.6);
   }
-  .btn-telegram { background: #0088cc; color: white; box-shadow: 0 4px 15px rgba(0, 136, 204, 0.3); }
-  .btn-telegram:hover { background: #00a0eb; }
-  .btn-group { background: #2AABEE; color: white; }
-  .btn-group:hover { background: #229ED9; }
+  .btn-telegram { border-color: #0088cc; color: #0088cc; box-shadow: 0 0 10px rgba(0, 136, 204, 0.2); }
+  .btn-telegram:hover { background: #0088cc; color: #fff; box-shadow: 0 0 30px rgba(0, 136, 204, 0.6); }
+  .btn-group { border-color: #2AABEE; color: #2AABEE; box-shadow: 0 0 10px rgba(42, 171, 238, 0.2); }
+  .btn-group:hover { background: #2AABEE; color: #fff; box-shadow: 0 0 30px rgba(42, 171, 238, 0.6); }
   
   .btn-group-center { text-align: center; margin-top: 30px; }
 
+  /* Блок с Mumble */
   .mumble-info {
-    background: #111a15;
-    border: 1px solid #1e5631;
+    background: rgba(10, 20, 15, 0.8);
+    border: 1px solid rgba(80, 200, 120, 0.3);
     border-radius: 8px;
-    padding: 20px;
-    margin-top: 20px;
+    padding: 25px;
+    margin-top: 30px;
     text-align: center;
+    box-shadow: 0 0 20px rgba(0, 255, 100, 0.1);
   }
-  .mumble-info p { margin-bottom: 10px; color: #8fbc8f; }
-  .mumble-info strong { color: #50c878; }
+  .mumble-info p { margin-bottom: 10px; color: #a0c0a0; }
+  .mumble-info strong { color: #50c878; text-shadow: 0 0 5px rgba(80, 200, 120, 0.5);}
   .mumble-copy-btn {
-    background: #1e5631;
-    color: #fff;
-    border: 1px solid #2e8b57;
+    background: transparent;
+    color: #50c878;
+    border: 1px solid #50c878;
     padding: 8px 15px;
     border-radius: 4px;
     cursor: pointer;
     font-size: 0.9rem;
     margin-top: 10px;
-    transition: background 0.3s;
+    transition: all 0.3s;
   }
-  .mumble-copy-btn:hover { background: #2e8b57; }
+  .mumble-copy-btn:hover { background: #50c878; color: #000; }
 
   footer {
     text-align: center;
     padding: 40px 20px;
-    background: #050806;
-    border-top: 1px solid #1e5631;
+    background: #020302;
+    border-top: 1px solid rgba(80, 200, 120, 0.1);
     color: #4a6b56;
     font-size: 0.9rem;
   }
-  footer a { color: #50c878; text-decoration: none; }
-  footer a:hover { text-decoration: underline; }
+  footer a { color: #50c878; text-decoration: none; transition: 0.3s;}
+  footer a:hover { text-shadow: 0 0 10px #50c878; }
 
-  .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 1000; justify-content: center; align-items: center; backdrop-filter: blur(5px); }
-  .modal-content { background: #111a15; padding: 40px; border-radius: 10px; width: 100%; max-width: 500px; border: 1px solid #2e8b57; box-shadow: 0 0 30px rgba(46, 139, 87, 0.2); position: relative; }
-  .modal-content h3 { color: #50c878; margin-bottom: 20px; text-align: center; font-size: 1.5rem; }
-  .modal-content p { color: #8fbc8f; margin-bottom: 15px; font-size: 1rem; }
-  .modal-content ul { color: #8fbc8f; margin-left: 20px; margin-bottom: 20px; }
-  .modal-content input { width: 100%; padding: 12px; margin-bottom: 15px; background: #0a0f0d; border: 1px solid #1e5631; color: white; border-radius: 5px; }
-  .modal-content input:focus { outline: none; border-color: #50c878; }
-  .modal-content button { width: 100%; padding: 12px; background: #2e8b57; color: #0a0f0d; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; margin-top: 10px; font-size: 1rem; transition: background 0.3s; }
-  .modal-content button:hover { background: #50c878; }
-  .modal-content .close-btn { background: #333; color: white; }
-  .modal-content .close-btn:hover { background: #555; }
+  /* Модальные окна */
+  .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 1000; justify-content: center; align-items: center; backdrop-filter: blur(10px); }
+  .modal-content { 
+    background: #050a07; 
+    padding: 40px; 
+    border-radius: 12px; 
+    width: 100%; 
+    max-width: 500px; 
+    border: 1px solid #50c878; 
+    box-shadow: 0 0 50px rgba(80, 200, 120, 0.2); 
+    position: relative; 
+  }
+  .modal-content h3 { color: #50c878; margin-bottom: 20px; text-align: center; font-size: 1.5rem; text-transform: uppercase; letter-spacing: 2px;}
+  .modal-content p { color: #a0c0a0; margin-bottom: 15px; font-size: 1rem; }
+  .modal-content ul { color: #a0c0a0; margin-left: 20px; margin-bottom: 20px; }
+  .modal-content input { width: 100%; padding: 12px; margin-bottom: 15px; background: #000; border: 1px solid rgba(80, 200, 120, 0.3); color: #fff; border-radius: 5px; }
+  .modal-content input:focus { outline: none; border-color: #50c878; box-shadow: 0 0 10px rgba(80, 200, 120, 0.3); }
+  .modal-content button { width: 100%; padding: 12px; background: #50c878; color: #000; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; margin-top: 10px; font-size: 1rem; transition: background 0.3s; text-transform: uppercase;}
+  .modal-content button:hover { background: #fff; box-shadow: 0 0 20px rgba(80, 200, 120, 0.5);}
+  .modal-content .close-btn { background: #222; color: #fff; }
+  .modal-content .close-btn:hover { background: #444; box-shadow: none;}
   
-  .close-x { position: absolute; top: 10px; right: 15px; font-size: 1.5rem; color: #8fbc8f; cursor: pointer; transition: color 0.3s; }
-  .close-x:hover { color: #fff; }
+  .close-x { position: absolute; top: 10px; right: 15px; font-size: 1.5rem; color: #50c878; cursor: pointer; transition: color 0.3s; }
+  .close-x:hover { color: #fff; text-shadow: 0 0 10px #fff;}
 
   #auth-section { position: absolute; top: 25px; right: 25px; z-index: 10; display: flex; align-items: center; gap: 10px; }
   .user-email { color: #50c878; font-weight: bold; font-size: 0.9rem; }
@@ -267,9 +309,10 @@
   
   <div class="header-content">
     <div class="logo-container">
+      <!-- Твоя картинка с орлом -->
       <img src="logo.png" alt="GangSquad Logo" class="clan-logo-img">
-      <h1>GANGSQUAD</h1>
     </div>
+    <h1>GANGSQUAD</h1>
     <div class="subtitle">Scryde x50 · Активный клан · Набор открыт</div>
     <div class="banner-container">
       <img src="banner.jpg" alt="GangSquad Team" class="banner-img">
@@ -286,7 +329,7 @@
 
 <section id="about">
   <h2>О клане</h2>
-  <p style="text-align: center; max-width: 800px; margin: 0 auto 40px; color: #8fbc8f; font-size: 1.1rem;">
+  <p style="text-align: center; max-width: 800px; margin: 0 auto 40px; color: #a0c0a0; font-size: 1.1rem;">
     ⚔️ <strong>GANG SQUAD</strong> — это не просто список ников. Это команда, которая играет на результат и получает удовольствие от процесса. Мы набираем как опытных игроков, так и новичков, готовых учиться.
   </p>
   <div class="cards">
@@ -320,7 +363,7 @@
 
 <section id="prime">
   <h2>Наш прайм и Эпики</h2>
-  <p style="text-align: center; color: #8fbc8f; margin-bottom: 30px;">Мы собираемся в Mumble и играем вместе. Явка на осады и эпиков обязательна.</p>
+  <p style="text-align: center; color: #a0c0a0; margin-bottom: 30px;">Мы собираемся в Mumble и играем вместе. Явка на осады и эпиков обязательна.</p>
   <div class="prime-grid">
     <div class="prime-item">
       <h4>Понедельник</h4>
@@ -371,14 +414,14 @@
 
 <section id="contacts">
   <h2>Связаться с нами</h2>
-  <p style="text-align: center; color: #8fbc8f; margin-bottom: 30px;">Заполни форму, и офицер свяжется с тобой в Telegram. Отвечаем в течение суток.</p>
+  <p style="text-align: center; color: #a0c0a0; margin-bottom: 30px;">Заполни форму, и офицер свяжется с тобой в Telegram. Отвечаем в течение суток.</p>
   
   <div class="btn-group-center" style="margin-bottom: 30px;">
     <a href="https://forms.google.com" target="_blank" class="btn">Заполнить форму</a>
   </div>
 
   <div style="text-align: center;">
-    <p style="margin-bottom: 15px; color: #8fbc8f;">Или напиши напрямую:</p>
+    <p style="margin-bottom: 15px; color: #a0c0a0;">Или напиши напрямую:</p>
     <a href="https://t.me/GSrecruit" target="_blank" class="btn btn-group" style="margin: 5px;">Группа набора</a>
     <a href="https://t.me/Salutan4ik" target="_blank" class="btn btn-telegram" style="margin: 5px;">Лидер (Чемодан)</a>
     <a href="https://t.me/Major4ik2024" target="_blank" class="btn btn-telegram" style="margin: 5px;">ПЛ (AMG-POWER)</a>
@@ -448,7 +491,7 @@
     <input type="email" id="email" placeholder="Email" />
     <input type="password" id="password" placeholder="Пароль" />
     <button onclick="signIn()">Войти</button>
-    <button onclick="signUp()" style="background: #333; color: white;">Зарегистрироваться</button>
+    <button onclick="signUp()" style="background: #222; color: #50c878; border: 1px solid #50c878;">Зарегистрироваться</button>
     <button class="close-btn" onclick="document.getElementById('auth-modal').style.display='none'">Закрыть</button>
     <p id="auth-msg" style="color: #e74c3c; margin-top: 15px; font-size: 0.9em; text-align: center;"></p>
   </div>
@@ -502,8 +545,8 @@
     if (user) {
       document.getElementById('auth-section').innerHTML = `
         <span class="user-email">${user.email}</span>
-        <a href="profile.html" class="btn auth-btn-small" style="background:#0088cc;">Кабинет</a>
-        <button class="btn auth-btn-small" style="background:#2e8b57;" onclick="signOut()">Выйти</button>
+        <a href="profile.html" class="btn auth-btn-small" style="background:#0088cc; border:none;">Кабинет</a>
+        <button class="btn auth-btn-small" style="background:#50c878; color:#000; border:none;" onclick="signOut()">Выйти</button>
       `;
     }
   }
