@@ -6,7 +6,7 @@
 <title>GangSquad — Scryde x50 · Набор открыт</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  /* Базовые стили */
+  /* ... (все предыдущие стили остаются без изменений) ... */
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
@@ -17,7 +17,6 @@
     overflow-x: hidden;
   }
 
-  /* Шапка */
   header {
     position: relative;
     text-align: center;
@@ -36,25 +35,22 @@
   }
   .header-content { position: relative; z-index: 1; }
   
-  /* ГЛАВНЫЙ ЗАГОЛОВОК: Чёткий золотой с кровавой окантовкой */
   h1 {
     font-size: 4.5rem;
     font-weight: 900;
-    color: #ffd700; /* Яркое, четкое золото */
+    color: #ffd700;
     letter-spacing: 4px;
     text-transform: uppercase;
     margin-bottom: 10px;
     font-family: 'Impact', 'Arial Black', sans-serif;
-    
-    /* Кровавая окантовка: темно-красный контур и тень */
-    -webkit-text-stroke: 2px #4a0000; /* Темно-бордовый контур */
+    -webkit-text-stroke: 2px #4a0000;
     text-shadow: 
-      3px 3px 0px #8b0000, /* Багровая тень */
+      3px 3px 0px #8b0000,
       -1px -1px 0 #8b0000,  
       1px -1px 0 #8b0000,
       -1px 1px 0 #8b0000,
       1px 1px 0 #8b0000,
-      0 0 25px rgba(139, 0, 0, 0.6); /* Легкое свечение крови */
+      0 0 25px rgba(139, 0, 0, 0.6);
   }
   
   .subtitle {
@@ -74,7 +70,6 @@
   }
   .banner-img { width: 100%; display: block; }
 
-  /* Навигация */
   nav {
     background: rgba(20, 23, 31, 0.95);
     backdrop-filter: blur(5px);
@@ -98,7 +93,6 @@
   }
   nav a:hover { color: #fff; text-shadow: 0 0 8px #d4af37; }
 
-  /* Секции */
   section { max-width: 1000px; margin: 0 auto; padding: 80px 20px; }
   section h2 {
     font-size: 2.2rem;
@@ -119,7 +113,6 @@
     border-radius: 2px;
   }
 
-  /* Карточки "О клане" */
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; }
   .card {
     background: linear-gradient(145deg, #161921, #0f1116);
@@ -128,6 +121,7 @@
     border: 1px solid #2a2d36;
     transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
     text-align: center;
+    cursor: pointer; /* Курсор-рука, чтобы было понятно, что кликабельно */
   }
   .card:hover {
     transform: translateY(-5px);
@@ -138,7 +132,6 @@
   .card h3 { color: #d4af37; font-size: 1.3rem; margin-bottom: 15px; }
   .card p { color: #aaa; font-size: 1rem; }
 
-  /* Прайм */
   .prime-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
   .prime-item {
     background: #161921;
@@ -151,7 +144,6 @@
   .prime-item h4 { color: #fff; margin-bottom: 5px; font-size: 1.1rem; }
   .prime-item p { color: #aaa; font-size: 0.95rem; }
 
-  /* Цитата */
   .quote-block {
     text-align: center;
     padding: 60px 20px;
@@ -162,7 +154,6 @@
   .quote-block p { font-size: 1.5rem; font-style: italic; color: #d4af37; max-width: 800px; margin: 0 auto; }
   .quote-block span { display: block; margin-top: 15px; color: #666; font-size: 1rem; }
 
-  /* Кнопки */
   .btn {
     display: inline-block;
     background: #b8860b;
@@ -198,7 +189,6 @@
   .btn-group { background: #2AABEE; color: white; }
   .btn-group:hover { background: #229ED9; }
 
-  /* Футер */
   footer {
     text-align: center;
     padding: 40px 20px;
@@ -210,18 +200,30 @@
   footer a { color: #0088cc; text-decoration: none; }
   footer a:hover { text-decoration: underline; }
 
-  /* Модальное окно (вход) */
+  /* Стили для модальных окон (вход и инфо) */
   .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 1000; justify-content: center; align-items: center; backdrop-filter: blur(5px); }
-  .modal-content { background: #161921; padding: 40px; border-radius: 10px; width: 100%; max-width: 400px; border: 1px solid #b8860b; box-shadow: 0 0 30px rgba(184, 134, 11, 0.2); }
+  .modal-content { background: #161921; padding: 40px; border-radius: 10px; width: 100%; max-width: 500px; border: 1px solid #b8860b; box-shadow: 0 0 30px rgba(184, 134, 11, 0.2); position: relative; }
   .modal-content h3 { color: #d4af37; margin-bottom: 20px; text-align: center; font-size: 1.5rem; }
+  .modal-content p { color: #ccc; margin-bottom: 15px; font-size: 1rem; }
   .modal-content input { width: 100%; padding: 12px; margin-bottom: 15px; background: #0a0b10; border: 1px solid #333; color: white; border-radius: 5px; }
   .modal-content input:focus { outline: none; border-color: #b8860b; }
   .modal-content button { width: 100%; padding: 12px; background: #b8860b; color: black; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; margin-top: 10px; font-size: 1rem; transition: background 0.3s; }
   .modal-content button:hover { background: #d4af37; }
   .modal-content .close-btn { background: #333; color: white; }
   .modal-content .close-btn:hover { background: #555; }
+  
+  /* Крестик для закрытия инфо-окна */
+  .close-x {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    font-size: 1.5rem;
+    color: #888;
+    cursor: pointer;
+    transition: color 0.3s;
+  }
+  .close-x:hover { color: #fff; }
 
-  /* Панель авторизации */
   #auth-section { position: absolute; top: 25px; right: 25px; z-index: 10; display: flex; align-items: center; gap: 10px; }
   .user-email { color: #d4af37; font-weight: bold; font-size: 0.9rem; }
   .auth-btn-small { padding: 8px 15px; font-size: 0.9rem; }
@@ -256,22 +258,23 @@
     ⚔️ <strong>GANG SQUAD</strong> — это не просто список ников. Это команда, которая играет на результат и получает удовольствие от процесса. Мы набираем как опытных игроков, так и новичков, готовых учиться.
   </p>
   <div class="cards">
-    <div class="card">
+    <!-- Добавлен onclick для вызова модалок -->
+    <div class="card" onclick="openInfo('info-help')">
       <span class="icon">🛡️</span>
       <h3>Помощь и развитие</h3>
       <p>Поможем с освоением игры, подскажем по билдам и экипировке. У нас не бросают новичков.</p>
     </div>
-    <div class="card">
+    <div class="card" onclick="openInfo('info-pvp')">
       <span class="icon">⚔️</span>
       <h3>PvE и PvP</h3>
       <p>Совместные походы на эпиков, фарм, Олимпиада и постоянные стычки за споты.</p>
     </div>
-    <div class="card">
+    <div class="card" onclick="openInfo('info-siege')">
       <span class="icon">🏰</span>
       <h3>Осады и события</h3>
       <p>Регулярное участие в осадах замков и Territory War. Мы боремся за территории.</p>
     </div>
-    <div class="card">
+    <div class="card" onclick="openInfo('info-comm')">
       <span class="icon">🎙️</span>
       <h3>Живое общение</h3>
       <p>Активный Mumble, шутки, поддержка и командная игра. Без токсичности и драм.</p>
@@ -288,22 +291,10 @@
   <h2>Наш прайм</h2>
   <p style="text-align: center; color: #aaa; margin-bottom: 30px;">Мы собираемся в Mumble и играем вместе. Явка на осады обязательна.</p>
   <div class="prime-grid">
-    <div class="prime-item">
-      <h4>Понедельник</h4>
-      <p>20:00 – 23:00</p>
-    </div>
-    <div class="prime-item">
-      <h4>Вторник</h4>
-      <p>20:00 – 23:00</p>
-    </div>
-    <div class="prime-item">
-      <h4>Среда</h4>
-      <p>20:00 – 23:00</p>
-    </div>
-    <div class="prime-item">
-      <h4>Четверг</h4>
-      <p>20:00 – 23:00</p>
-    </div>
+    <div class="prime-item"><h4>Понедельник</h4><p>20:00 – 23:00</p></div>
+    <div class="prime-item"><h4>Вторник</h4><p>20:00 – 23:00</p></div>
+    <div class="prime-item"><h4>Среда</h4><p>20:00 – 23:00</p></div>
+    <div class="prime-item"><h4>Четверг</h4><p>20:00 – 23:00</p></div>
     <div class="prime-item highlight">
       <h4>Воскресенье</h4>
       <p>18:00 – 19:00 — Temple War<br>20:00 – 22:00 — Осада замка</p>
@@ -314,18 +305,9 @@
 <section id="recruit">
   <h2>Кого мы ищем</h2>
   <div class="cards">
-    <div class="card">
-      <h3>Готовые паки</h3>
-      <p>Сыгранные составы 6/9 и 9/9. С амбициями и желанием побеждать.</p>
-    </div>
-    <div class="card">
-      <h3>Соло-игроки</h3>
-      <p>Игроки, которые хотят найти свой КП и играть в команде, а не в одиночку.</p>
-    </div>
-    <div class="card">
-      <h3>Новички</h3>
-      <p>Только начали? Не беда. Если есть желание — мы научим и поможем.</p>
-    </div>
+    <div class="card"><h3>Готовые паки</h3><p>Сыгранные составы 6/9 и 9/9. С амбициями и желанием побеждать.</p></div>
+    <div class="card"><h3>Соло-игроки</h3><p>Игроки, которые хотят найти свой КП и играть в команде, а не в одиночку.</p></div>
+    <div class="card"><h3>Новички</h3><p>Только начали? Не беда. Если есть желание — мы научим и поможем.</p></div>
   </div>
   <div class="btn-group-center">
     <a href="#contacts" class="btn">Подать заявку</a>
@@ -334,9 +316,7 @@
 
 <section id="contacts">
   <h2>Связаться с нами</h2>
-  <p style="text-align: center; color: #ccc; margin-bottom: 30px;">
-    Заполни форму, и офицер свяжется с тобой в Telegram. Отвечаем в течение суток.
-  </p>
+  <p style="text-align: center; color: #ccc; margin-bottom: 30px;">Заполни форму, и офицер свяжется с тобой в Telegram. Отвечаем в течение суток.</p>
   
   <div class="btn-group-center" style="margin-bottom: 30px;">
     <!-- Замени ссылку ниже на свою Google Форму -->
@@ -356,6 +336,58 @@
   <p style="margin-top: 10px;">Клан-лидер: <strong>Чемодан</strong> · ПЛ: <strong>AMG-POWER</strong></p>
 </footer>
 
+<!-- ===== МОДАЛЬНЫЕ ОКНА С ИНФОРМАЦИЕЙ ===== -->
+<div id="info-help" class="modal">
+  <div class="modal-content">
+    <span class="close-x" onclick="closeInfo('info-help')">&times;</span>
+    <h3>🛡️ Помощь и развитие</h3>
+    <p>Мы не бросаем новичков на произвол судьбы. Если ты только начал или хочешь сменить класс:</p>
+    <ul style="color: #ccc; margin-left: 20px; margin-bottom: 20px;">
+      <li>Подскажем актуальные билды под твой класс.</li>
+      <li>Поможем с выбором экипировки и камней.</li>
+      <li>Проведем по квестам на саб-классы и нубл.</li>
+    </ul>
+    <p>Просто напиши в чат клана или офицеру.</p>
+  </div>
+</div>
+
+<div id="info-pvp" class="modal">
+  <div class="modal-content">
+    <span class="close-x" onclick="closeInfo('info-pvp')">&times;</span>
+    <h3>⚔️ PvE и PvP</h3>
+    <p>Наши активности:</p>
+    <ul style="color: #ccc; margin-left: 20px; margin-bottom: 20px;">
+      <li><strong>Эпики:</strong> Фармим Антараса, Валакаса, Баюма, Фринту, Фрею по расписанию.</li>
+      <li><strong>Олимпиада:</strong> Помогаем с хиро-фармом и заливами.</li>
+      <li><strong>PvP:</strong> Постоянные стычки за споты и вар-зоны.</li>
+    </ul>
+    <p>Мы всегда играем в команде и прикрываем друг друга.</p>
+  </div>
+</div>
+
+<div id="info-siege" class="modal">
+  <div class="modal-content">
+    <span class="close-x" onclick="closeInfo('info-siege')">&times;</span>
+    <h3>🏰 Осады и события</h3>
+    <p>Для нас осады — это святое. Мы участвуем в:</p>
+    <ul style="color: #ccc; margin-left: 20px; margin-bottom: 20px;">
+      <li>Осадах замков (Дион, Годдард и др.).</li>
+      <li>Territory War (борьба за территории).</li>
+      <li>Temple War (война храмов).</li>
+    </ul>
+    <p>Явка на осады строго обязательна. За пропуски — штрафы или исключение.</p>
+  </div>
+</div>
+
+<div id="info-comm" class="modal">
+  <div class="modal-content">
+    <span class="close-x" onclick="closeInfo('info-comm')">&times;</span>
+    <h3>🎙️ Живое общение</h3>
+    <p>У нас есть Mumble-сервер. Мы общаемся голосом во время игры, шутим и обсуждаем планы.</p>
+    <p>Микрофон — не обязателен, но желателен. Главное — адекватность и отсутствие токсичности.</p>
+  </div>
+</div>
+
 <!-- Модальное окно авторизации -->
 <div id="auth-modal" class="modal">
   <div class="modal-content">
@@ -373,6 +405,21 @@
   const SUPABASE_URL = 'https://kvsnluhesrwyloxmlrkt.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_AG6xNnRdIJVZXvvbH8_-3A_u58srwWe';
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  // Функции для открытия/закрытия инфо-модалок
+  function openInfo(id) {
+    document.getElementById(id).style.display = 'flex';
+  }
+  function closeInfo(id) {
+    document.getElementById(id).style.display = 'none';
+  }
+
+  // Закрытие по клику вне окна
+  window.onclick = function(event) {
+    if (event.target.classList.contains('modal')) {
+      event.target.style.display = 'none';
+    }
+  }
 
   async function signUp() {
     const email = document.getElementById('email').value;
