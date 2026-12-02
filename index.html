@@ -6,6 +6,7 @@
 <title>GangSquad — Scryde x50</title>
 <link rel="icon" type="image/png" href="logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root {
     --bg: #020302;
@@ -65,22 +66,17 @@
   .btn:hover { background: var(--accent); color: #000; box-shadow: var(--glow); transform: translateY(-2px); }
   .btn-primary { background: rgba(57, 255, 20, 0.1); font-weight: 700; }
 
-  #hero {
-    position: relative; text-align: center; padding: 10rem 0 8rem; min-height: 80vh;
-    display: flex; align-items: center; justify-content: center; overflow: hidden;
-  }
-  #hero::before {
-    content: ''; position: absolute; top: -50px; left: 0; width: 100%; height: 120%;
-    background: url('hero-bg.jpg') no-repeat left center;
-    background-size: cover; opacity: 0.7; z-index: 0;
-    mask-image: linear-gradient(to right, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 90%);
-    -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 90%);
-  }
-  #hero::after {
-    content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-    background: linear-gradient(90deg, rgba(2,3,2,0.1) 0%, rgba(2,3,2,0.9) 60%, rgba(2,3,2,1) 100%);
-    z-index: 0;
-  }
+  /* Стили для модального окна входа */
+  .login-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.9); backdrop-filter: blur(8px); z-index: 200; align-items: center; justify-content: center; padding: 20px; }
+  .login-modal.active { display: flex; }
+  .login-box { background: #050a07; border: 1px solid var(--accent); border-radius: 4px; padding: 2.5rem 2rem; max-width: 400px; width: 100%; box-shadow: 0 0 50px rgba(57, 255, 20, 0.2); position: relative; border-top: 3px solid var(--accent); text-align: center; }
+  .login-box h3 { margin-bottom: 1.5rem; }
+  .login-box input { width: 100%; padding: 12px; margin-bottom: 15px; background: rgba(0,0,0,0.6); border: 1px solid var(--border); color: var(--accent); border-radius: 5px; font-family: 'Inter', sans-serif; }
+  .login-box input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 10px rgba(57, 255, 20, 0.3); }
+
+  #hero { position: relative; text-align: center; padding: 10rem 0 8rem; min-height: 80vh; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  #hero::before { content: ''; position: absolute; top: -50px; left: 0; width: 100%; height: 120%; background: url('hero-bg.jpg') no-repeat left center; background-size: cover; opacity: 0.7; z-index: 0; mask-image: linear-gradient(to right, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 90%); -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 90%); }
+  #hero::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(90deg, rgba(2,3,2,0.1) 0%, rgba(2,3,2,0.9) 60%, rgba(2,3,2,1) 100%); z-index: 0; }
   #hero .container { z-index: 2; display: flex; flex-direction: column; align-items: flex-end; text-align: right; padding-right: 5%; }
   .tagline { font-family: 'Cinzel', serif; color: var(--accent); letter-spacing: 0.3em; text-transform: uppercase; font-size: 0.85rem; margin-bottom: 1.2rem; text-shadow: 0 0 10px rgba(0,0,0,0.8); }
   .sub { max-width: 500px; margin: 1.4rem 0 2.4rem; color: #a7bcb0; font-size: 1.05rem; text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
@@ -162,11 +158,24 @@
       <a href="#telegram">Telegram</a>
     </nav>
     <div style="display: flex; gap: 10px;">
-      <a href="profile.html" class="btn" style="border-color: #fff; color: #fff;">Личный кабинет</a>
-      <a href="#join" class="btn btn-primary">Вступить</a>
+      <!-- Кнопка входа -->
+      <button onclick="openLogin()" class="btn" style="border-color: #fff; color: #fff;">Войти</button>
+      <!-- Кнопка перехода в кабинет -->
+      <a href="profile.html" class="btn" style="border-color: var(--accent); color: var(--accent);">Личный кабинет</a>
     </div>
   </div>
 </header>
+
+<!-- МОДАЛЬНОЕ ОКНО ВХОДА -->
+<div class="login-modal" id="loginModal">
+  <div class="login-box">
+    <span class="modal-close" onclick="closeLogin()">&times;</span>
+    <h3>Вход в систему</h3>
+    <input type="email" id="login-email" placeholder="Email">
+    <input type="password" id="login-pass" placeholder="Пароль">
+    <button onclick="doLogin()" class="btn btn-primary" style="width: 100%;">Войти</button>
+  </div>
+</div>
 
 <main>
   <section id="hero">
@@ -185,22 +194,10 @@
   <section id="about" class="container">
     <h2>О клане</h2>
     <div class="grid">
-      <div class="card">
-        <h3>Помощь и развитие</h3>
-        <p>Поможем с освоением игры, подскажем по билдам, прокачке твинов и экипировке.</p>
-      </div>
-      <div class="card">
-        <h3>PvE и PvP</h3>
-        <p>Совместные походы на эпических боссов, фарм инстансов, Олимпиада и стычки за споты.</p>
-      </div>
-      <div class="card">
-        <h3>Осады и КМы</h3>
-        <p>Обязательное участие в осадах замков, захвате КХ, эпиках и клановых мероприятиях (КМ).</p>
-      </div>
-      <div class="card">
-        <h3>Живое общение</h3>
-        <p>Организованный Mumble для координации на праймах, адекватный коллектив и взаимовыручка.</p>
-      </div>
+      <div class="card"><h3>Помощь и развитие</h3><p>Поможем с освоением игры, подскажем по билдам, прокачке твинов и экипировке.</p></div>
+      <div class="card"><h3>PvE и PvP</h3><p>Совместные походы на эпических боссов, фарм инстансов, Олимпиада и стычки за споты.</p></div>
+      <div class="card"><h3>Осады и КМы</h3><p>Обязательное участие в осадах замков, захвате КХ, эпиках и клановых мероприятиях (КМ).</p></div>
+      <div class="card"><h3>Живое общение</h3><p>Организованный Mumble для координации на праймах, адекватный коллектив и взаимовыручка.</p></div>
     </div>
   </section>
 
@@ -271,8 +268,35 @@
 </footer>
 
 <script>
+  // Инициализация Supabase
+  const SUPABASE_URL = 'https://kvsnluhesrwyloxmlrkt.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_AG6xNnRdIJVZXvvbH8_-3A_u58srwWe';
+  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
   document.getElementById('year').textContent = new Date().getFullYear();
   let currentApplicationType = '';
+
+  // --- ЛОГИКА ВХОДА ---
+  function openLogin() { document.getElementById('loginModal').classList.add('active'); }
+  function closeLogin() { document.getElementById('loginModal').classList.remove('active'); }
+
+  async function doLogin() {
+    const email = document.getElementById('login-email').value;
+    const password = document.getElementById('login-pass').value;
+    
+    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+    
+    if (error) {
+      alert('Ошибка входа: ' + error.message);
+    } else {
+      alert('Успешный вход! Теперь можно перейти в кабинет.');
+      closeLogin();
+      // Можно автоматически перекинуть в кабинет:
+      // window.location.href = 'profile.html';
+    }
+  }
+
+  // --- ЛОГИКА ЗАЯВОК ---
   function openModal(type, showGroupSize) {
     currentApplicationType = type;
     document.getElementById('joinModal').classList.add('active');
@@ -280,6 +304,7 @@
     document.getElementById('group-size-container').style.display = showGroupSize ? 'block' : 'none';
   }
   function closeModal() { document.getElementById('joinModal').classList.remove('active'); }
+  
   function sendToTG(event, target) {
     event.preventDefault(); 
     const nick = document.getElementById('input-nick').value.trim() || 'Не указан';
