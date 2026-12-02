@@ -180,17 +180,17 @@
       <h1>GANGSQUAD</h1>
       <p class="tagline">Сила в единстве</p>
       <p class="sub">Организованный клан с чётким праймом, живым общением в Mumble и обязательным участием в осадах и эпиках. Помогаем новичкам и ценим командную игру.</p>
-      <a href="#epics" class="btn btn-primary" style="padding: 1rem 2.5rem; font-size: 1.1rem;">Таймеры Эпиков</a>
+      <a href="#epics" class="btn btn-primary" style="padding: 1rem 2.5rem; font-size: 1.1rem;">⏱️ Таймеры Эпиков</a>
     </div>
   </section>
 
   <section id="about" class="container">
     <h2>О клане</h2>
     <div class="grid">
-      <div class="card"><h3>Помощь и развитие</h3><p>Поможем с освоением игры, подскажем по билдам, прокачке твинов и экипировке.</p></div>
-      <div class="card"><h3>PvE и PvP</h3><p>Совместные походы на эпических боссов, фарм инстансов, Олимпиада и стычки за споты.</p></div>
-      <div class="card"><h3>Осады и КМы</h3><p>Обязательное участие в осадах замков, захвате КХ, эпиках и клановых мероприятиях (КМ).</p></div>
-      <div class="card"><h3>Живое общение</h3><p>Организованный Mumble для координации на праймах, адекватный коллектив и взаимовыручка.</p></div>
+      <div class="card"><h3>🤝 Помощь и развитие</h3><p>Поможем с освоением игры, подскажем по билдам, прокачке твинов и экипировке.</p></div>
+      <div class="card"><h3>⚔️ PvE и PvP</h3><p>Совместные походы на эпических боссов, фарм инстансов, Олимпиада и стычки за споты.</p></div>
+      <div class="card"><h3>🏰 Осады и КМы</h3><p>Обязательное участие в осадах замков, захвате КХ, эпиках и клановых мероприятиях (КМ).</p></div>
+      <div class="card"><h3>🎙️ Живое общение</h3><p>Организованный Mumble для координации на праймах, адекватный коллектив и взаимовыручка.</p></div>
     </div>
   </section>
 
@@ -235,13 +235,13 @@
     <h2>Кого мы ищем и как вступить</h2>
     <div class="join-grid">
       <div class="card join-card" onclick="openModal('Соло-игрок', false)">
-        <span class="icon">🗡️</span><h3>Соло-игрок</h3><p>Ищешь свой КП и хочешь играть в сильной команде, а не в одиночку.</p><span class="action-text">Оформить заявку</span>
+        <span class="icon">🗡️</span><h3>Соло-игрок</h3><p>Ищешь свой КП и хочешь играть в сильной команде, а не в одиночку.</p><span class="action-text">📩 Оформить заявку</span>
       </div>
       <div class="card join-card" onclick="openModal('Мини-группа', true)">
-        <span class="icon">🛡️</span><h3>Мини-группа (2–5)</h3><p>Вас несколько человек, и вы хотите влиться в клан вместе.</p><span class="action-text">Оформить заявку</span>
+        <span class="icon">🛡️</span><h3>Мини-группа (2–5)</h3><p>Вас несколько человек, и вы хотите влиться в клан вместе.</p><span class="action-text">📩 Оформить заявку</span>
       </div>
       <div class="card join-card" onclick="openModal('Фулл-пак', true)">
-        <span class="icon">⚔️</span><h3>Фулл-пак (6/9)</h3><p>Сыгранный состав 6+ человек с амбициями и готовностью к КМам.</p><span class="action-text">Оформить заявку</span>
+        <span class="icon">⚔️</span><h3>Фулл-пак (6/9)</h3><p>Сыгранный состав 6+ человек с амбициями и готовностью к КМам.</p><span class="action-text">📩 Оформить заявку</span>
       </div>
     </div>
   </section>
@@ -282,14 +282,15 @@
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   document.getElementById('year').textContent = new Date().getFullYear();
 
+  // --- ЛОГИКА ТАЙМЕРОВ ---
   const bossesData = [
-    { id: 'qa', name: 'Queen Ant', lvl: 85, respawnMinutes: 60 },
-    { id: 'valakas', name: 'Valakas', lvl: 85, respawnMinutes: 180 },
-    { id: 'antharas', name: 'Antharas', lvl: 85, respawnMinutes: 4320 },
-    { id: 'baium', name: 'Baium', lvl: 83, respawnMinutes: 2880 },
-    { id: 'orfen', name: 'Orfen', lvl: 85, respawnMinutes: 180 },
-    { id: 'beleth', name: 'Beleth', lvl: 85, respawnMinutes: 2880 },
-    { id: 'core', name: 'Core', lvl: 85, respawnMinutes: 1440 }
+    { id: 'qa', name: '👑 Queen Ant', lvl: 85, respawnMinutes: 60 },
+    { id: 'valakas', name: '🔥 Valakas', lvl: 85, respawnMinutes: 180 },
+    { id: 'antharas', name: '🐉 Antharas', lvl: 85, respawnMinutes: 4320 },
+    { id: 'baium', name: '⚡ Baium', lvl: 83, respawnMinutes: 2880 },
+    { id: 'orfen', name: '🌊 Orfen', lvl: 85, respawnMinutes: 180 },
+    { id: 'beleth', name: '👻 Beleth', lvl: 85, respawnMinutes: 2880 },
+    { id: 'core', name: '💎 Core', lvl: 85, respawnMinutes: 1440 }
   ];
 
   let bossStatuses = JSON.parse(localStorage.getItem('gs_bosses')) || {};
@@ -352,7 +353,7 @@
   renderBossTable();
   setInterval(updateTimers, 1000);
 
-  // --- ЗАГРУЗКА ПАКОВ С КНОПКОЙ ЗАЯВКИ ---
+  // --- ЗАГРУЗКА ПАКОВ С ИКОНКАМИ ПРОФЕССИЙ ---
   function getClassIcon(className) {
     if (!className) return '❓';
     const cls = className.toLowerCase();
@@ -409,7 +410,7 @@
             <div class="party-members">
               ${membersHtml}
             </div>
-            <button class="btn btn-primary party-apply-btn" onclick="applyToParty('${party.name}')">Хочу в этот пак</button>
+            <button class="btn btn-primary party-apply-btn" onclick="applyToParty('${party.name}')">📩 Хочу в этот пак</button>
           </div>
         `;
       });
