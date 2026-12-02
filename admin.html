@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Админ-панель — GangSquad</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #0d0f14; color: #e6e6e6; margin: 0; padding: 20px; }
+  .container { max-width: 900px; margin: 0 auto; background: #1a1d26; padding: 30px; border-radius: 8px; border: 1px solid #b8860b; }
+  h1 { color: #d4af37; margin-top: 0; }
+  h2 { color: #d4af37; margin-top: 30px; border-bottom: 1px solid #333; padding-bottom: 10px; }
+  .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .btn { display: inline-block; background: #b8860b; color: #0d0f14; padding: 10px 20px; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; font-size: 1rem; text-decoration: none; }
+  .btn:hover { background: #d4af37; }
+  .btn-small { padding: 5px 10px; font-size: 0.8rem; }
+  .btn-danger { background: #c0392b; color: white; }
+  .btn-danger:hover { background: #e74c3c; }
+  
+  .admin-section { background: #14171f; padding: 20px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #2a2d36; }
+  input, select { width: 100%; padding: 10px; margin: 5px 0 15px 0; background: #0d0f14; border: 1px solid #333; color: white; border-radius: 4px; box-sizing: border-box; }
+  label { color: #ccc; font-size: 0.9em; display: block; margin-bottom: 5px; }
+  .form-row { display: flex; gap: 15px; flex-wrap: wrap; }
+  .form-row > div { flex: 1; min-width: 200px; }
+  
+  .user-list-item { background: #1a1d26; padding: 15px; margin-bottom: 10px; border-radius: 5px; display: flex; justify-content: space-between; align-items: center; border-left: 4px solid #b8860b; flex-wrap: wrap; gap: 10px; }
+  .user-list-item strong { color: #fff; font-size: 1.1em; display: block; }
+  .user-list-item span { color: #aaa; font-size: 0.9em; }
+  
+  #auth-error { color: #e74c3c; text-align: center; margin-top: 50px; font-size: 1.2rem; display: none; }
+  #admin-content { display: none; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header-bar">
+    <h1>Админ-панель</h1>
+    <a href="profile.html" class="btn btn-small" style="background: #555; color: white;">В кабинет</a>
+  </div>
+
+  <div id="auth-error">
+    <h2>Доступ запрещен</h2>
+    <p>У вас нет прав для просмотра этой страницы.</p>
+  </div>
+
+  <div id="admin-content">
+    <!-- Секция: Выдать ачивку -->
+    <div class="admin-section">
+      <h2>🏆 Выдать ачивку</h2>
+      <form id="award-achievement-form" onsubmit="awardAchievement(event)">
+        <div class="form-row">
+          <div>
+            <label>Игрок</label>
+            <select id="ach-user-id" required></select>
+          </div>
+          <div>
+            <label>Название ачивки</label>
+            <input type="text" id="ach-title" placeholder="Например: Герой Осады" required>
+          </div>
+          <div>
+            <label>Описание</label>
+            <input type="text" id="ach-desc" placeholder="За что выдана">
+          </div>
+        </div>
+        <button type="submit" class="btn">Выдать ачивку</button>
+      </form>
+    </div>
+
+    <!-- Секция: Начислить зарплату -->
+    <div class="admin-section">
+      <h2>💰 Начислить зарплату</h2>
+      <form id="award-salary-form" onsubmit="awardSalary(event)">
+        <div class="form-row">
+          <div>
+            <label>Игрок</label>
+            <select id="sal-user-id" required></select>
+          </div>
+          <div>
+            <label>Сумма (адены)</label>
+            <input type="number" id="sal-amount" placeholder="Например: 50000000" required>
+          </div>
+          <div>
+            <label>Месяц / Период</label>
+            <input type="text" id="sal-month" placeholder="Например: Ноябрь 2026" required>
+          </div>
+          <div>
+            <label>Статус</label>
+            <select id="sal-status">
+              <option value="Выплачено">Выплачено</option>
+              <option value="Ожидает">Ожидает</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn">Начислить</button>
+      </form>
+    </div>
+
+    <!-- Секция: Управление игроками -->
+    <div class="admin-section">
+      <h2>👥 Управление составом</h2>
+      <div id="users-admin-list">Загрузка...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SUPABASE_URL = 'https://kvsnluhesrwyloxmlrkt.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_AG6xNnRdIJVZXvvbH8_-3A_u58srwWe';
+  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  let currentUser = null;
+  let allProfiles = [];
+
+  async function checkAdmin() {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    if (!session) { window.location.href = 'index.html'; return; }
+    
+    currentUser = session.user;
+    
+    // Проверяем роль
+    const { data: profile } = await supabaseClient.from('profiles').select('role').eq('id', currentUser.id).single();
+    
+    if (!profile || (profile.role !== 'leader' && profile.role !== 'pl')) {
+      document.getElementById('auth-error').style.display = 'block';
+      return;
+    }
+
+    document.getElementById('admin-content').style.display = 'block';
+    loadUsers();
+  }
+
+  async function loadUsers() {
+    // Загружаем всех пользователей
+    const { data: profiles } = await supabaseClient.from('profiles').select('*').order('username', { ascending: true });
+    allProfiles = profiles || [];
+
+    // Заполняем выпадающие списки
+    const achSelect = document.getElementById('ach-user-id');
+    const salSelect = document.getElementById('sal-user-id');
+    achSelect.innerHTML = '<option value="">Выберите игрока...</option>';
+    salSelect.innerHTML = '<option value="">Выберите игрока...</option>';
+
+    profiles.forEach(p => {
+      const name = p.username || p.id;
+      achSelect.innerHTML += `<option value="${p.id}">${name}</option>`;
+      salSelect.innerHTML += `<option value="${p.id}">${name}</option>`;
+    });
+
+    // Выводим список для управления
+    const list = document.getElementById('users-admin-list');
+    list.innerHTML = '';
+    
+    profiles.forEach(p => {
+      let roleText = p.role === 'leader' ? 'Лидер' : (p.role === 'pl' ? 'ПЛ' : 'Участник');
+      list.innerHTML += `
+        <div class="user-list-item">
+          <div>
+            <strong>${p.username || 'Без ника'}</strong>
+            <span>Роль: ${roleText}</span>
+          </div>
+          <div>
+            <button class="btn btn-small" onclick="changeRole('${p.id}', 'member')">Сделать Участником</button>
+            <button class="btn btn-small" onclick="changeRole('${p.id}', 'pl')">Сделать ПЛ</button>
+            <button class="btn btn-small" onclick="changeRole('${p.id}', 'leader')">Сделать Лидером</button>
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  async function awardAchievement(e) {
+    e.preventDefault();
+    const userId = document.getElementById('ach-user-id').value;
+    const title = document.getElementById('ach-title').value;
+    const desc = document.getElementById('ach-desc').value;
+
+    const { error } = await supabaseClient.from('achievements').insert([{ user_id: userId, title: title, description: desc }]);
+    if (error) alert('Ошибка: ' + error.message);
+    else {
+      alert('Ачивка выдана!');
+      document.getElementById('award-achievement-form').reset();
+    }
+  }
+
+  async function awardSalary(e) {
+    e.preventDefault();
+    const userId = document.getElementById('sal-user-id').value;
+    const amount = parseInt(document.getElementById('sal-amount').value);
+    const month = document.getElementById('sal-month').value;
+    const status = document.getElementById('sal-status').value;
+
+    const { error } = await supabaseClient.from('salaries').insert([{ user_id: userId, amount: amount, month: month, status: status }]);
+    if (error) alert('Ошибка: ' + error.message);
+    else {
+      alert('Зарплата начислена!');
+      document.getElementById('award-salary-form').reset();
+    }
+  }
+
+  async function changeRole(userId, newRole) {
+    if (!confirm('Изменить роль этого игрока?')) return;
+    const { error } = await supabaseClient.from('profiles').update({ role: newRole }).eq('id', userId);
+    if (error) alert('Ошибка: ' + error.message);
+    else {
+      alert('Роль изменена!');
+      loadUsers(); // Обновляем список
+    }
+  }
+
+  checkAdmin();
+</script>
+</body>
+</html>
