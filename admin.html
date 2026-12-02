@@ -198,36 +198,62 @@
 
   async function addMemberByNick(e) {
     e.preventDefault();
-    const nick = document.getElementById('member-nick').value.trim(), partyId = document.getElementById('member-party-id').value, className = document.getElementById('member-class').value;
+    const nick = document.getElementById('member-nick').value.trim();
+    const partyId = document.getElementById('member-party-id').value;
+    const className = document.getElementById('member-class').value;
+
     if (!nick || !partyId || !className) { alert('Заполните все поля!'); return; }
 
-    // Ищем игрока
-    const { data: existingUser } = await supabaseClient.from('profiles').select('id').ilike('ingame_name', nick).maybeSingle();
+    // Принудительно превращаем ID в число
+    const pId = parseInt(partyId);
+
+    // 1. Ищем, есть ли уже такой игрок в базе
+    const { data: existingUser } = await supabaseClient
+      .from('profiles')
+      .select('id')
+      .ilike('ingame_name', nick)
+      .maybeSingle();
 
     if (existingUser) {
-      // Обновляем существующего
+      // 2. Если есть — обновляем ему пак и ник
       const { error } = await supabaseClient.from('profiles').update({ 
-        party_id: parseInt(partyId), 
+        party_id: pId, 
         ingame_name: nick 
       }).eq('id', existingUser.id);
       
+      // Обновляем класс в таблице твинков
       await supabaseClient.from('twinks').update({ class: className }).eq('user_id', existingUser.id).eq('is_main', true);
 
-      if (error) alert('Ошибка: ' + error.message);
-      else { alert(`Игрок ${nick} обновлен в паке!`); loadAllData(); }
+      if (error) {
+        alert('Ошибка обновления: ' + error.message);
+      } else {
+        alert(`Игрок ${nick} добавлен в пак!`);
+        document.getElementById('add-member-form').reset();
+        loadAllData();
+      }
     } else {
-      // Создаем нового
+      // 3. Если игрока нет — создаем его сразу с паком
       const { data: newProfile, error } = await supabaseClient.from('profiles').insert([{ 
         ingame_name: nick, 
-        party_id: parseInt(partyId), 
+        party_id: pId, // Записываем ID пака сразу
         role: 'member' 
       }]).select('id').single();
       
-      if (error) { alert('Ошибка: ' + error.message); return; }
-      
-      if (newProfile) {
-        await supabaseClient.from('twinks').insert([{ user_id: newProfile.id, nickname: nick, class: className, is_main: true }]);
+      if (error) {
+        alert('Ошибка создания: ' + error.message);
+        return;
       }
+      
+      // Создаем ему персонажа (твинка)
+      if (newProfile) {
+        await supabaseClient.from('twinks').insert([{ 
+          user_id: newProfile.id, 
+          nickname: nick, 
+          class: className, 
+          is_main: true 
+        }]);
+      }
+      
       alert(`Игрок ${nick} добавлен в пак!`); 
       document.getElementById('add-member-form').reset(); 
       loadAllData();
