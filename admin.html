@@ -50,35 +50,65 @@
 <div class="container">
   <div class="header-bar">
     <h1>АДМИН-ПАНЕЛЬ</h1>
-    <a href="profile.html" class="btn btn-small" style="border-color: #fff; color: #fff;">В кабинет</a>
+    <div style="display: flex; gap: 10px;">
+      <a href="profile.html" class="btn btn-small" style="border-color: #fff; color: #fff;">В кабинет</a>
+      <button onclick="logout()" class="btn btn-small" style="border-color: #e74c3c; color: #e74c3c;">Выйти</button>
+    </div>
   </div>
-  <div id="auth-error"><h2>ДОСТУП ЗАПРЕЩЕН</h2><p style="text-align: center; color: var(--muted); margin-top: 10px;">У вас нет прав для просмотра этой страницы.</p></div>
+  
+  <div id="auth-error">
+    <h2>ДОСТУП ЗАПРЕЩЕН</h2>
+    <p style="text-align: center; color: var(--muted); margin-top: 10px;">У вас нет прав для просмотра этой страницы.</p>
+  </div>
+
   <div id="admin-content">
     <div class="admin-section">
       <h2>⚔️ Управление паками (КП)</h2>
       <form id="create-party-form" onsubmit="createParty(event)" style="margin-bottom: 20px;">
-        <div class="form-row"><div><label>Название нового пака</label><input type="text" id="party-name" placeholder="Например: Pauk Team" required></div><div style="display: flex; align-items: flex-end;"><button type="submit" class="btn" style="width: 100%;">Создать пак</button></div></div>
+        <div class="form-row">
+          <div><label>Название нового пака</label><input type="text" id="party-name" placeholder="Например: Pauk Team" required></div>
+          <div style="display: flex; align-items: flex-end;"><button type="submit" class="btn" style="width: 100%;">Создать пак</button></div>
+        </div>
       </form>
       <div id="parties-admin-list">Загрузка паков...</div>
     </div>
+
     <div class="admin-section">
       <h2>🏆 Выдать ачивку</h2>
       <form id="award-achievement-form" onsubmit="awardAchievement(event)">
-        <div class="form-row"><div><label>Игрок</label><select id="ach-user-id" required></select></div><div><label>Название ачивки</label><input type="text" id="ach-title" placeholder="Например: Герой Осады" required></div><div><label>Описание</label><input type="text" id="ach-desc" placeholder="За что выдана"></div></div>
+        <div class="form-row">
+          <div><label>Игрок</label><select id="ach-user-id" required></select></div>
+          <div><label>Название ачивки</label><input type="text" id="ach-title" placeholder="Например: Герой Осады" required></div>
+          <div><label>Описание</label><input type="text" id="ach-desc" placeholder="За что выдана"></div>
+        </div>
         <button type="submit" class="btn">Выдать ачивку</button>
       </form>
     </div>
+
     <div class="admin-section">
       <h2>💰 Управление зарплатами</h2>
       <form id="award-salary-form" onsubmit="awardSalary(event)" style="margin-bottom: 20px;">
-        <div class="form-row"><div><label>Игрок</label><select id="sal-user-id" required></select></div><div><label>Сумма (адены)</label><input type="number" id="sal-amount" placeholder="50000000" required></div><div><label>Период</label><input type="text" id="sal-month" placeholder="Ноябрь 2026" required></div><div><label>Статус</label><select id="sal-status"><option value="Ожидает">Ожидает</option><option value="Выплачено">Выплачено</option></select></div></div>
+        <div class="form-row">
+          <div><label>Игрок</label><select id="sal-user-id" required></select></div>
+          <div><label>Сумма (адены)</label><input type="number" id="sal-amount" placeholder="50000000" required></div>
+          <div><label>Период</label><input type="text" id="sal-month" placeholder="Ноябрь 2026" required></div>
+          <div><label>Статус</label><select id="sal-status"><option value="Ожидает">Ожидает</option><option value="Выплачено">Выплачено</option></select></div>
+        </div>
         <button type="submit" class="btn">Начислить зарплату</button>
       </form>
       <h3>История начислений</h3>
-      <div class="table-container"><table><thead><tr><th>Игрок</th><th>Сумма</th><th>Период</th><th>Статус</th><th>Действия</th></tr></thead><tbody id="salaries-table-body"><tr><td colspan="5" class="empty-msg">Загрузка...</td></tr></tbody></table></div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr><th>Игрок</th><th>Сумма</th><th>Период</th><th>Статус</th><th>Действия</th></tr>
+          </thead>
+          <tbody id="salaries-table-body"><tr><td colspan="5" class="empty-msg">Загрузка...</td></tr></tbody>
+        </table>
+      </div>
     </div>
+
     <div class="admin-section">
-      <h2>👥 Управление составом и никами</h2>
+      <h2>👥 Управление составом и правами (Роли)</h2>
       <div id="users-admin-list">Загрузка...</div>
     </div>
   </div>
@@ -88,19 +118,33 @@
   const SUPABASE_URL = 'https://kvsnluhesrwyloxmlrkt.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_AG6xNnRdIJVZXvvbH8_-3A_u58srwWe';
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  let currentUser = null, allProfiles = [], allParties = [];
+
+  let currentUser = null;
+  let allProfiles = [];
+  let allParties = [];
 
   async function checkAdmin() {
     const { data: { session } } = await supabaseClient.auth.getSession();
     if (!session) { window.location.href = 'index.html'; return; }
+    
     currentUser = session.user;
     const { data: profile } = await supabaseClient.from('profiles').select('role').eq('id', currentUser.id).single();
-    if (!profile || (profile.role !== 'leader' && profile.role !== 'pl')) { document.getElementById('auth-error').style.display = 'block'; return; }
+    
+    // Проверка: пускать только Лидера и ПЛа
+    if (!profile || (profile.role !== 'leader' && profile.role !== 'pl')) {
+      document.getElementById('auth-error').style.display = 'block';
+      return;
+    }
+    
     document.getElementById('admin-content').style.display = 'block';
     loadAllData();
   }
 
-  async function loadAllData() { await loadParties(); await loadUsers(); await loadSalariesTable(); }
+  async function loadAllData() {
+    await loadParties();
+    await loadUsers();
+    await loadSalariesTable();
+  }
 
   async function loadParties() {
     const { data } = await supabaseClient.from('parties').select('*').order('name');
@@ -108,7 +152,9 @@
     const list = document.getElementById('parties-admin-list');
     if (allParties.length === 0) { list.innerHTML = '<p class="empty-msg">Паков пока нет.</p>'; return; }
     list.innerHTML = '';
-    allParties.forEach(p => { list.innerHTML += `<div class="user-list-item"><strong>${p.name}</strong><button class="btn btn-small btn-danger" onclick="deleteParty(${p.id})">Удалить пак</button></div>`; });
+    allParties.forEach(p => {
+      list.innerHTML += `<div class="user-list-item"><strong>${p.name}</strong><button class="btn btn-small btn-danger" onclick="deleteParty(${p.id})">Удалить пак</button></div>`;
+    });
   }
 
   async function createParty(e) {
@@ -119,53 +165,99 @@
     else { document.getElementById('create-party-form').reset(); loadAllData(); alert('Пак создан!'); }
   }
 
-  async function deleteParty(id) { if (!confirm('Удалить пак? Участники останутся без пака.')) return; await supabaseClient.from('parties').delete().eq('id', id); loadAllData(); }
+  async function deleteParty(id) {
+    if (!confirm('Удалить пак? Участники останутся без пака.')) return;
+    await supabaseClient.from('parties').delete().eq('id', id);
+    loadAllData();
+  }
 
   async function loadUsers() {
     const { data: profiles } = await supabaseClient.from('profiles').select('*').order('username', { ascending: true });
     allProfiles = profiles || [];
+    
     const { data: twinks } = await supabaseClient.from('twinks').select('*');
-    const achSelect = document.getElementById('ach-user-id'), salSelect = document.getElementById('sal-user-id');
-    achSelect.innerHTML = '<option value="">Выберите игрока...</option>'; salSelect.innerHTML = '<option value="">Выберите игрока...</option>';
-    const list = document.getElementById('users-admin-list'); list.innerHTML = '';
+
+    const achSelect = document.getElementById('ach-user-id');
+    const salSelect = document.getElementById('sal-user-id');
+    achSelect.innerHTML = '<option value="">Выберите игрока...</option>';
+    salSelect.innerHTML = '<option value="">Выберите игрока...</option>';
+
+    const list = document.getElementById('users-admin-list');
+    list.innerHTML = '';
+
     allProfiles.forEach(p => {
       const displayName = p.ingame_name && p.ingame_name.trim() !== '' ? p.ingame_name : 'Без ника';
-      achSelect.innerHTML += `<option value="${p.id}">${displayName}</option>`; salSelect.innerHTML += `<option value="${p.id}">${displayName}</option>`;
+      achSelect.innerHTML += `<option value="${p.id}">${displayName}</option>`;
+      salSelect.innerHTML += `<option value="${p.id}">${displayName}</option>`;
+      
       const userTwinks = (twinks || []).filter(t => t.user_id === p.id);
       let twinksHtml = userTwinks.length > 0 ? userTwinks.map(t => `${t.nickname} (${t.class || 'без класса'})${t.is_main ? ' [ОСНОВА]' : ''}`).join(', ') : 'Нет персонажей';
+
       let partyOptions = '<option value="">Без пака</option>';
-      allParties.forEach(pt => { partyOptions += `<option value="${pt.id}" ${p.party_id === pt.id ? 'selected' : ''}>${pt.name}</option>`; });
+      allParties.forEach(pt => {
+        partyOptions += `<option value="${pt.id}" ${p.party_id === pt.id ? 'selected' : ''}>${pt.name}</option>`;
+      });
+
+      // ВЫДАЧА ПРАВ: Выводим кнопки смены роли
       list.innerHTML += `
         <div class="user-list-item" style="flex-direction: column; align-items: stretch; gap: 10px;">
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-            <div><strong style="font-size: 1.2rem;">${displayName}</strong><span>Роль: <b>${p.role}</b> | Персонажи: ${twinksHtml}</span></div>
-            <div style="display: flex; gap: 8px;">
-              <button class="btn btn-small" onclick="changeRole('${p.id}', 'member')">Рядовой</button>
-              <button class="btn btn-small" onclick="changeRole('${p.id}', 'pl')" style="border-color: #0088cc; color: #0088cc;">ПЛ</button>
-              <button class="btn btn-small" onclick="changeRole('${p.id}', 'leader')" style="border-color: var(--accent); color: var(--accent);">Лидер</button>
+            <div>
+              <strong style="font-size: 1.2rem;">${displayName}</strong>
+              <span>Роль: <b>${p.role}</b> | Персонажи: ${twinksHtml}</span>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="btn btn-small" onclick="changeRole('${p.id}', 'member')">Сделать Рядовым</button>
+              <button class="btn btn-small" onclick="changeRole('${p.id}', 'pl')" style="border-color: #0088cc; color: #0088cc;">Дать ПЛ</button>
+              <button class="btn btn-small" onclick="changeRole('${p.id}', 'leader')" style="border-color: var(--accent); color: var(--accent);">Дать Лидера</button>
             </div>
           </div>
           <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 5px;">
-            <div style="flex: 2; min-width: 200px;"><label>Изменить ник вручную:</label><input type="text" id="nick-${p.id}" value="${p.ingame_name || ''}" placeholder="Введите ник..."></div>
-            <div style="flex: 2; min-width: 200px;"><label>Пак (КП):</label><select id="party-${p.id}">${partyOptions}</select></div>
-            <div style="flex: 1; min-width: 120px; display: flex; align-items: flex-end;"><button class="btn btn-small" style="width: 100%; height: 40px;" onclick="saveUserMeta('${p.id}')">Сохранить</button></div>
+            <div style="flex: 2; min-width: 200px;">
+              <label>Изменить ник вручную:</label>
+              <input type="text" id="nick-${p.id}" value="${p.ingame_name || ''}" placeholder="Введите ник...">
+            </div>
+            <div style="flex: 2; min-width: 200px;">
+              <label>Пак (КП):</label>
+              <select id="party-${p.id}">${partyOptions}</select>
+            </div>
+            <div style="flex: 1; min-width: 120px; display: flex; align-items: flex-end;">
+              <button class="btn btn-small" style="width: 100%; height: 40px;" onclick="saveUserMeta('${p.id}')">Сохранить</button>
+            </div>
           </div>
-        </div>`;
+        </div>
+      `;
     });
   }
 
+  async function changeRole(userId, newRole) {
+    const { error } = await supabaseClient.from('profiles').update({ role: newRole }).eq('id', userId);
+    if (error) {
+      alert('Ошибка при смене прав: ' + error.message);
+    } else {
+      alert('Права успешно обновлены!');
+      loadUsers(); // Перезагружаем список
+    }
+  }
+
   async function saveUserMeta(userId) {
-    const newNick = document.getElementById(`nick-${userId}`).value.trim(), newPartyId = document.getElementById(`party-${userId}`).value;
-    const { error } = await supabaseClient.from('profiles').update({ ingame_name: newNick !== '' ? newNick : null, party_id: newPartyId !== '' ? parseInt(newPartyId) : null }).eq('id', userId);
+    const newNick = document.getElementById(`nick-${userId}`).value.trim();
+    const newPartyId = document.getElementById(`party-${userId}`).value;
+
+    const { error } = await supabaseClient.from('profiles').update({
+      ingame_name: newNick !== '' ? newNick : null,
+      party_id: newPartyId !== '' ? parseInt(newPartyId) : null
+    }).eq('id', userId);
+
     if (error) alert('Ошибка: ' + error.message);
     else { alert('Данные игрока сохранены!'); loadAllData(); }
   }
 
-  async function changeRole(userId, newRole) { const { error } = await supabaseClient.from('profiles').update({ role: newRole }).eq('id', userId); if (error) alert('Ошибка: ' + error.message); else loadUsers(); }
-
   async function awardAchievement(e) {
     e.preventDefault();
-    const userId = document.getElementById('ach-user-id').value, title = document.getElementById('ach-title').value, desc = document.getElementById('ach-desc').value;
+    const userId = document.getElementById('ach-user-id').value;
+    const title = document.getElementById('ach-title').value;
+    const desc = document.getElementById('ach-desc').value;
     const { error } = await supabaseClient.from('achievements').insert([{ user_id: userId, title, description: desc }]);
     if (error) alert('Ошибка: ' + error.message);
     else { alert('Ачивка выдана!'); document.getElementById('award-achievement-form').reset(); }
@@ -173,7 +265,10 @@
 
   async function awardSalary(e) {
     e.preventDefault();
-    const userId = document.getElementById('sal-user-id').value, amount = parseInt(document.getElementById('sal-amount').value), month = document.getElementById('sal-month').value, status = document.getElementById('sal-status').value;
+    const userId = document.getElementById('sal-user-id').value;
+    const amount = parseInt(document.getElementById('sal-amount').value);
+    const month = document.getElementById('sal-month').value;
+    const status = document.getElementById('sal-status').value;
     const { error } = await supabaseClient.from('salaries').insert([{ user_id: userId, amount, month, status }]);
     if (error) alert('Ошибка: ' + error.message);
     else { alert('Зарплата начислена!'); document.getElementById('award-salary-form').reset(); loadSalariesTable(); }
@@ -182,16 +277,47 @@
   async function loadSalariesTable() {
     const tbody = document.getElementById('salaries-table-body');
     const { data: salaries, error } = await supabaseClient.from('salaries').select('*').order('created_at', { ascending: false });
-    if (error || !salaries || salaries.length === 0) { tbody.innerHTML = '<tr><td colspan="5" class="empty-msg">Нет начислений.</td></tr>'; return; }
+    if (error || !salaries || salaries.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" class="empty-msg">Нет начислений.</td></tr>';
+      return;
+    }
     tbody.innerHTML = '';
     salaries.forEach(s => {
-      const user = allProfiles.find(p => p.id === s.user_id), userName = user && user.ingame_name ? user.ingame_name : 'Неизвестный игрок', statusColor = s.status === 'Выплачено' ? 'var(--accent)' : '#f39c12';
-      tbody.innerHTML += `<tr><td><b>${userName}</b></td><td>${s.amount.toLocaleString()} adena</td><td>${s.month}</td><td><span style="color: ${statusColor}; font-weight: bold;">${s.status}</span></td><td><button class="btn btn-small" onclick="toggleSalaryStatus(${s.id}, '${s.status}')">Сменить статус</button><button class="btn btn-small btn-danger" onclick="deleteSalary(${s.id})">Удалить</button></td></tr>`;
+      const user = allProfiles.find(p => p.id === s.user_id);
+      const userName = user && user.ingame_name ? user.ingame_name : 'Неизвестный игрок';
+      const statusColor = s.status === 'Выплачено' ? 'var(--accent)' : '#f39c12';
+      tbody.innerHTML += `
+        <tr>
+          <td><b>${userName}</b></td>
+          <td>${s.amount.toLocaleString()} adena</td>
+          <td>${s.month}</td>
+          <td><span style="color: ${statusColor}; font-weight: bold;">${s.status}</span></td>
+          <td>
+            <button class="btn btn-small" onclick="toggleSalaryStatus(${s.id}, '${s.status}')">Сменить статус</button>
+            <button class="btn btn-small btn-danger" onclick="deleteSalary(${s.id})">Удалить</button>
+          </td>
+        </tr>
+      `;
     });
   }
 
-  async function toggleSalaryStatus(id, currentStatus) { const newStatus = currentStatus === 'Выплачено' ? 'Ожидает' : 'Выплачено'; await supabaseClient.from('salaries').update({ status: newStatus }).eq('id', id); loadSalariesTable(); }
-  async function deleteSalary(id) { if (!confirm('Удалить запись о зарплате?')) return; await supabaseClient.from('salaries').delete().eq('id', id); loadSalariesTable(); }
+  async function toggleSalaryStatus(id, currentStatus) {
+    const newStatus = currentStatus === 'Выплачено' ? 'Ожидает' : 'Выплачено';
+    await supabaseClient.from('salaries').update({ status: newStatus }).eq('id', id);
+    loadSalariesTable();
+  }
+
+  async function deleteSalary(id) {
+    if (!confirm('Удалить запись о зарплате?')) return;
+    await supabaseClient.from('salaries').delete().eq('id', id);
+    loadSalariesTable();
+  }
+
+  async function logout() {
+    await supabaseClient.auth.signOut();
+    window.location.href = 'index.html';
+  }
+
   checkAdmin();
 </script>
 </body>
