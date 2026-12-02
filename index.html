@@ -24,7 +24,6 @@
   .container { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; position: relative; z-index: 2; }
   section { padding: 4.5rem 0; position: relative; }
   
-  /* ШАПКА */
   header { position: sticky; top: 0; z-index: 50; backdrop-filter: blur(12px); background: rgba(2, 3, 2, 0.85); border-bottom: 1px solid var(--border); }
   header .container { display: flex; align-items: center; justify-content: space-between; padding-top: 1rem; padding-bottom: 1rem; gap: 1rem; flex-wrap: wrap; }
   .brand { display: flex; align-items: center; gap: 0.6rem; font-family: 'Cinzel', serif; font-size: 1.15rem; color: var(--accent); white-space: nowrap; }
@@ -36,7 +35,6 @@
   .btn:hover { background: var(--accent); color: #000; box-shadow: var(--glow); transform: translateY(-2px); }
   .btn-primary { background: rgba(57, 255, 20, 0.1); font-weight: 700; }
   
-  /* ГЛАВНЫЙ ЭКРАН С ОРЛОМ */
   #hero { position: relative; text-align: center; padding: 10rem 0 8rem; min-height: 80vh; display: flex; align-items: center; justify-content: center; overflow: hidden; }
   #hero::before { content: ''; position: absolute; top: -50px; left: 0; width: 100%; height: 120%; background: url('hero-bg.jpg') no-repeat left center; background-size: cover; opacity: 0.7; z-index: 0; mask-image: linear-gradient(to right, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 90%); -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 90%); }
   #hero::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(90deg, rgba(2,3,2,0.1) 0%, rgba(2,3,2,0.9) 60%, rgba(2,3,2,1) 100%); z-index: 0; }
@@ -45,41 +43,46 @@
   .sub { max-width: 500px; margin: 1.4rem 0 2.4rem; color: #a7bcb0; font-size: 1.05rem; text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
   .server-badge { display: inline-block; padding: 0.35rem 1rem; border: 1px solid var(--border-strong); border-radius: 999px; font-size: 0.78rem; color: var(--accent); margin-bottom: 1.6rem; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(5px); }
   
-  /* КАРТОЧКИ */
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; }
   .card { background: linear-gradient(160deg, rgba(57, 255, 20, 0.05), rgba(0, 0, 0, 0.3)); border: 1px solid var(--border); border-radius: 12px; padding: 1.7rem; transition: all .25s; backdrop-filter: blur(5px); }
   .card:hover { border-color: var(--accent); transform: translateY(-4px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), var(--glow); }
   .card p { color: var(--muted); font-size: 0.93rem; }
   
-  /* ТАБЛИЦА ТАЙМЕРОВ */
+  .admin-panel { display: none; background: rgba(0,0,0,0.7); border: 1px solid var(--accent); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+  .admin-panel h3 { color: var(--accent); margin-bottom: 15px; font-size: 1.1rem; }
+  .admin-controls { display: flex; gap: 10px; flex-wrap: wrap; }
+  .admin-controls select, .admin-controls button { padding: 10px; border-radius: 5px; font-family: 'Inter', sans-serif; font-size: 0.9rem; }
+  .admin-controls select { background: rgba(0,0,0,0.8); border: 1px solid var(--border); color: var(--accent); flex-grow: 1; }
+  .btn-admin { background: transparent; border: 1px solid var(--border-strong); color: var(--accent); cursor: pointer; transition: all .2s; font-weight: 600; }
+  .btn-admin:hover { background: var(--accent); color: #000; box-shadow: var(--glow); }
+  .btn-dead { border-color: #e74c3c; color: #e74c3c; }
+  .btn-dead:hover { background: #e74c3c; color: #fff; box-shadow: 0 0 15px rgba(231, 76, 60, 0.5); }
+
   .table-container { width: 100%; overflow-x: auto; margin-top: 1.5rem; background: rgba(0,0,0,0.4); border-radius: 12px; border: 1px solid var(--border); }
   table { width: 100%; border-collapse: collapse; text-align: left; }
   th, td { padding: 15px 20px; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
   th { background: rgba(57, 255, 20, 0.05); color: var(--accent); font-family: 'Cinzel', serif; font-size: 0.9rem; text-transform: uppercase; }
   tr:last-child td { border-bottom: none; }
   tr:hover td { background: rgba(57, 255, 20, 0.03); }
+  
   .timer { color: #ff4a4a; font-weight: bold; font-family: monospace; font-size: 1rem; letter-spacing: 1px; }
   .timer.alive { color: var(--accent); text-shadow: var(--glow); animation: pulse 1.5s infinite; }
   @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
   
-  /* MUMBLE */
   .mumble-block { background: linear-gradient(135deg, rgba(57, 255, 20, 0.08), rgba(0, 0, 0, 0.4)); border: 1px solid var(--border-strong); border-radius: 12px; padding: 1.8rem; margin-top: 2rem; position: relative; overflow: hidden; }
   .mumble-block::before { content:''; position: absolute; top:0; left:0; width: 4px; height: 100%; background: var(--accent); box-shadow: var(--glow); }
   .mumble-line { margin-bottom: 0.5rem; font-size: 0.95rem; }
   .mumble-line strong { color: var(--accent); font-weight: 600; }
   
-  /* НАБОР */
   .join-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.4rem; }
   .join-card { text-align: center; padding: 2rem 1.5rem; cursor: pointer; }
   .join-card:hover { border-color: var(--accent); box-shadow: 0 0 25px rgba(57, 255, 20, 0.2); }
   .join-card .icon { font-size: 2rem; margin-bottom: 0.8rem; display: block; filter: drop-shadow(0 0 8px var(--accent)); }
   .join-card .action-text { color: var(--accent); font-weight: 700; font-size: 0.85rem; margin-top: 10px; display: block; text-transform: uppercase; }
   
-  /* TELEGRAM */
   .tg-block { text-align: center; margin-top: 2rem; }
   .tg-links { display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap; margin-top: 1.5rem; }
   
-  /* МОДАЛКИ */
   .auth-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.9); backdrop-filter: blur(8px); z-index: 200; align-items: center; justify-content: center; padding: 20px; }
   .auth-modal.active { display: flex; }
   .auth-box { background: #050a07; border: 1px solid var(--accent); border-radius: 4px; padding: 2.5rem 2rem; max-width: 400px; width: 100%; box-shadow: 0 0 50px rgba(57, 255, 20, 0.2); position: relative; border-top: 3px solid var(--accent); }
@@ -160,7 +163,6 @@
 </div>
 
 <main>
-  <!-- ГЛАВНЫЙ ЭКРАН -->
   <section id="hero">
     <div class="container">
       <div class="server-badge">Scryde x50 · Активный клан · Набор открыт</div>
@@ -171,7 +173,6 @@
     </div>
   </section>
 
-  <!-- О КЛАНЕ -->
   <section id="about" class="container">
     <h2>О клане</h2>
     <div class="grid">
@@ -182,10 +183,23 @@
     </div>
   </section>
 
-  <!-- ТАЙМЕРЫ ЭПИКОВ -->
   <section id="epics" class="container">
     <h2>Расписание Эпических Боссов (GMT+3)</h2>
-    <p style="color: var(--muted); margin-bottom: 1rem;">Таймеры обновляются автоматически.</p>
+    
+    <!-- ПАНЕЛЬ УПРАВЛЕНИЯ (ВИДНА ТОЛЬКО С ?admin=1) -->
+    <div class="admin-panel" id="adminPanel">
+      <h3>⚙️ Панель управления таймерами</h3>
+      <div class="admin-controls">
+        <select id="admin-boss-select">
+          <option value="">Выберите босса...</option>
+        </select>
+        <button class="btn-admin" onclick="setBossStatus('alive')">✅ Жив (Респ)</button>
+        <button class="btn-admin btn-dead" onclick="setBossStatus('dead')">💀 Мертв (Убит)</button>
+      </div>
+      <p style="font-size: 0.8rem; color: var(--muted); margin-top: 10px;">* При нажатии "Мертв" таймер запустится автоматически на стандартный респ.</p>
+    </div>
+
+    <p style="color: var(--muted); margin-bottom: 1rem;">Таймеры обновляются автоматически. Если босс мертв — вы увидите точное время до его респа.</p>
     <div class="table-container">
       <table>
         <thead><tr><th>Босс</th><th>Ур.</th><th>Статус</th><th>Таймер до респа</th></tr></thead>
@@ -194,7 +208,6 @@
     </div>
   </section>
 
-  <!-- MUMBLE -->
   <section id="mumble" class="container">
     <h2>Голосовой сервер Mumble</h2>
     <div class="mumble-block">
@@ -205,7 +218,6 @@
     </div>
   </section>
 
-  <!-- НАБОР -->
   <section id="join" class="container">
     <h2>Кого мы ищем и как вступить</h2>
     <div class="join-grid">
@@ -221,7 +233,6 @@
     </div>
   </section>
 
-  <!-- TELEGRAM -->
   <section id="telegram" class="container tg-block">
     <h2>Наши Telegram-каналы</h2>
     <p style="color: var(--muted); margin-bottom: 1rem;">Подписывайся, чтобы быть в курсе всех новостей.</p>
@@ -231,7 +242,6 @@
   </section>
 </main>
 
-<!-- МОДАЛКА ЗАЯВКИ -->
 <div class="modal-overlay" id="joinModal">
   <div class="modal-box">
     <span class="modal-close" onclick="closeModal()">&times;</span>
@@ -259,39 +269,66 @@
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   document.getElementById('year').textContent = new Date().getFullYear();
 
-  // --- ТАЙМЕРЫ БОССОВ ---
+  // --- ЛОГИКА ТАЙМЕРОВ ---
+  // Время респа в минутах для Scryde x50
   const bossesData = [
     { id: 'qa', name: 'Queen Ant', lvl: 85, respawnMinutes: 60 },
     { id: 'valakas', name: 'Valakas', lvl: 85, respawnMinutes: 180 },
-    { id: 'antharas', name: 'Antharas', lvl: 85, respawnMinutes: 4320 },
-    { id: 'baium', name: 'Baium', lvl: 83, respawnMinutes: 2880 },
+    { id: 'antharas', name: 'Antharas', lvl: 85, respawnMinutes: 4320 }, // 3 дня
+    { id: 'baium', name: 'Baium', lvl: 83, respawnMinutes: 2880 }, // 2 дня
     { id: 'orfen', name: 'Orfen', lvl: 85, respawnMinutes: 180 },
     { id: 'beleth', name: 'Beleth', lvl: 85, respawnMinutes: 2880 },
-    { id: 'core', name: 'Core', lvl: 85, respawnMinutes: 1440 }
+    { id: 'core', name: 'Core', lvl: 85, respawnMinutes: 1440 } // 1 день
   ];
-  let bossStatuses = JSON.parse(localStorage.getItem('gs_bosses')) || {};
-  bossesData.forEach(boss => { if (!bossStatuses[boss.id]) bossStatuses[boss.id] = { status: 'alive', deadTime: null }; });
 
+  let bossStatuses = JSON.parse(localStorage.getItem('gs_bosses')) || {};
+  
+  // Привязка к времени со скрина (03.12.26 20:30 GMT+3)
+  // Я записываю стартовое время смерти, чтобы таймеры начали считать от времени скрина
+  bossesData.forEach(boss => {
+    if (!bossStatuses[boss.id]) {
+      // Ставим дату со скрина, чтобы изначально показывало "Мертв"
+      bossStatuses[boss.id] = { status: 'dead', deadTime: new Date('2026-12-03T20:30:00+03:00').getTime() };
+    }
+  });
+
+  // Заполняем селект админки
+  const selectEl = document.getElementById('admin-boss-select');
+  bossesData.forEach(boss => {
+    selectEl.innerHTML += `<option value="${boss.id}">${boss.name}</option>`;
+  });
+
+  // Отрисовка таблицы
   function renderBossTable() {
     const tbody = document.getElementById('boss-timer-body');
     tbody.innerHTML = '';
+    
     bossesData.forEach(boss => {
       const state = bossStatuses[boss.id];
-      let statusHtml = state.status === 'alive' || !state.deadTime 
-        ? `<span class="timer alive">🔴 ПОЯВИЛСЯ!</span>` 
-        : `<span class="timer" id="timer-${boss.id}">Расчет...</span>`;
+      let statusHtml = '';
+      let statusText = '';
+
+      if (state.status === 'alive' || !state.deadTime) {
+        statusHtml = `<span class="timer alive">🔴 ПОЯВИЛСЯ!</span>`;
+        statusText = 'В игре';
+      } else {
+        statusHtml = `<span class="timer" id="timer-${boss.id}">Расчет...</span>`;
+        statusText = 'Убит';
+      }
 
       tbody.innerHTML += `
         <tr>
           <td><strong style="color: #fff;">${boss.name}</strong></td>
           <td>${boss.lvl}</td>
-          <td style="color: var(--muted); font-size: 0.9em;">${state.status === 'dead' ? 'Убит' : 'В игре'}</td>
+          <td style="color: var(--muted); font-size: 0.9em;">${statusText}</td>
           <td>${statusHtml}</td>
-        </tr>`;
+        </tr>
+      `;
     });
     updateTimers();
   }
 
+  // Обновление таймеров
   function updateTimers() {
     const now = Date.now();
     bossesData.forEach(boss => {
@@ -318,6 +355,28 @@
       }
     });
   }
+
+  // Логика работы Админ-панели
+  function setBossStatus(type) {
+    const bossId = selectEl.value;
+    if (!bossId) { alert('Выберите босса!'); return; }
+
+    if (type === 'dead') {
+      bossStatuses[bossId] = { status: 'dead', deadTime: Date.now() };
+    } else {
+      bossStatuses[bossId] = { status: 'alive', deadTime: null };
+    }
+    localStorage.setItem('gs_bosses', JSON.stringify(bossStatuses));
+    renderBossTable();
+    alert('Статус обновлен!');
+  }
+
+  // Показ панели управления при ?admin=1
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('admin') === '1') {
+    document.getElementById('adminPanel').style.display = 'block';
+  }
+
   renderBossTable();
   setInterval(updateTimers, 1000);
 
