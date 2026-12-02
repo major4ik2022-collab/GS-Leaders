@@ -3,270 +3,117 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GangSquad — Scryde x50 · Набор открыт</title>
+<title>GangSquad — Scryde x50</title>
 <link rel="icon" type="image/png" href="logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  /* Базовые стили */
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
-    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
     background-color: #030504;
     color: #d1e0d7;
     line-height: 1.7;
-    overflow-x: hidden;
-    background-image: 
-      radial-gradient(circle at 15% 50%, rgba(0, 255, 100, 0.05) 0%, transparent 50%),
-      radial-gradient(circle at 85% 30%, rgba(0, 255, 100, 0.08) 0%, transparent 50%);
+    background-image: radial-gradient(circle at 50% 0%, rgba(0, 255, 100, 0.05) 0%, transparent 70%);
   }
 
   /* Шапка */
   header {
-    position: relative;
     text-align: center;
-    padding: 50px 20px 30px;
+    padding: 40px 20px;
     background: radial-gradient(circle at center, #0a1f12 0%, #030504 70%);
     border-bottom: 1px solid rgba(80, 200, 120, 0.3);
-    overflow: hidden;
   }
-  .header-content { position: relative; z-index: 1; }
-  .logo-container {
-    display: flex; align-items: center; justify-content: center; gap: 20px; margin-bottom: 15px; flex-wrap: wrap;
-  }
-  .clan-logo-img {
-    width: 130px; height: auto; object-fit: contain;
-    mix-blend-mode: screen; 
-    filter: drop-shadow(0 0 15px rgba(80, 200, 120, 0.6)) contrast(1.1);
-    -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,1) 60%, rgba(0,0,0,0) 90%);
-    mask-image: radial-gradient(circle, rgba(0,0,0,1) 60%, rgba(0,0,0,0) 90%);
-  }
+  .logo-container { display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; margin-bottom: 15px; }
+  .clan-logo-img { width: 130px; height: auto; mix-blend-mode: screen; filter: drop-shadow(0 0 15px rgba(80, 200, 120, 0.6)); }
   h1 {
     font-family: 'Cinzel', serif; font-weight: 700; font-size: 3.5rem; letter-spacing: 8px; text-transform: uppercase; margin: 0;
     background: linear-gradient(to bottom, #a8ffb2 0%, #50c878 50%, #0b3d1e 100%);
     -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.8)) drop-shadow(0 0 10px rgba(80, 200, 120, 0.5));
   }
-  .subtitle {
-    font-size: 1rem; color: #50c878; letter-spacing: 3px; margin-bottom: 30px; text-transform: uppercase; text-shadow: 0 0 10px rgba(80, 200, 120, 0.5);
-  }
-  .banner-container {
-    max-width: 1000px; margin: 0 auto; border-radius: 12px; overflow: hidden;
-    box-shadow: 0 0 40px rgba(0, 255, 100, 0.15); border: 1px solid rgba(80, 200, 120, 0.3); position: relative; z-index: 2;
-  }
+  .subtitle { font-size: 1rem; color: #50c878; letter-spacing: 3px; margin-bottom: 30px; text-transform: uppercase; }
+  .banner-container { max-width: 1000px; margin: 0 auto; border-radius: 12px; overflow: hidden; border: 1px solid rgba(80, 200, 120, 0.3); }
   .banner-img { width: 100%; display: block; }
 
   /* Навигация */
-  nav {
-    background: rgba(3, 5, 4, 0.9); backdrop-filter: blur(10px); padding: 15px; text-align: center;
-    position: sticky; top: 0; z-index: 100; border-bottom: 1px solid rgba(80, 200, 120, 0.2);
-  }
-  nav a {
-    color: #50c878; text-decoration: none; margin: 0 20px; font-weight: 600; font-size: 1rem;
-    text-transform: uppercase; letter-spacing: 1px; transition: color 0.3s, text-shadow 0.3s;
-  }
+  nav { background: rgba(3, 5, 4, 0.9); padding: 15px; text-align: center; position: sticky; top: 0; z-index: 100; border-bottom: 1px solid rgba(80, 200, 120, 0.2); }
+  nav a { color: #50c878; text-decoration: none; margin: 0 20px; font-weight: 600; text-transform: uppercase; }
   nav a:hover { color: #fff; text-shadow: 0 0 10px #50c878; }
 
-  /* Секции */
-  section { max-width: 1000px; margin: 0 auto; padding: 60px 20px; position: relative; z-index: 2;}
-  section h2 {
-    font-size: 2.5rem; color: #fff; margin-bottom: 40px; text-align: center;
-    position: relative; text-transform: uppercase; letter-spacing: 3px; text-shadow: 0 0 15px rgba(80, 200, 120, 0.6);
-  }
-  section h2::after {
-    content: ''; display: block; width: 80px; height: 2px; background: #50c878; margin: 15px auto 0; box-shadow: 0 0 10px #50c878;
-  }
-
-  /* Карточки */
+  /* Секции и Карточки */
+  section { max-width: 1000px; margin: 0 auto; padding: 60px 20px; }
+  section h2 { font-size: 2.5rem; color: #fff; margin-bottom: 40px; text-align: center; text-transform: uppercase; letter-spacing: 3px; text-shadow: 0 0 15px rgba(80, 200, 120, 0.6); }
+  
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; }
   .card {
-    background: rgba(10, 20, 15, 0.6); backdrop-filter: blur(5px); padding: 30px;
-    border-radius: 15px; border: 1px solid rgba(80, 200, 120, 0.2);
-    transition: all 0.3s ease; text-align: center; cursor: pointer; position: relative; overflow: hidden;
+    background: rgba(10, 20, 15, 0.6); padding: 30px; border-radius: 15px; border: 1px solid rgba(80, 200, 120, 0.2);
+    transition: 0.3s; text-align: center; cursor: pointer;
   }
-  .card::before {
-    content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(80, 200, 120, 0.1), transparent); transition: left 0.5s;
-  }
-  .card:hover::before { left: 100%; }
   .card:hover { transform: translateY(-8px); border-color: #50c878; box-shadow: 0 10px 30px rgba(0, 255, 100, 0.15); }
-  .card .icon { font-size: 3rem; margin-bottom: 15px; display: block; filter: drop-shadow(0 0 10px #50c878); }
-  .card h3 { color: #50c878; font-size: 1.4rem; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px;}
+  .card h3 { color: #50c878; font-size: 1.4rem; margin-bottom: 15px; text-transform: uppercase; }
   .card p { color: #a0c0a0; font-size: 1rem; }
 
-  /* Прайм */
-  .prime-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
-  .prime-item {
-    background: rgba(10, 20, 15, 0.6); backdrop-filter: blur(5px); padding: 20px;
-    border-radius: 8px; border-left: 3px solid #50c878; text-align: center; transition: 0.3s;
-  }
-  .prime-item:hover { background: rgba(20, 40, 30, 0.8); box-shadow: 0 0 15px rgba(80, 200, 120, 0.2); }
-  .prime-item.highlight { border-left-color: #00ff55; background: rgba(0, 255, 85, 0.05); }
-  .prime-item h4 { color: #fff; margin-bottom: 5px; font-size: 1.1rem; }
-  .prime-item p { color: #a0c0a0; font-size: 0.95rem; margin-bottom: 5px; }
-  .prime-item .epic { color: #50c878; font-size: 0.85rem; display: block; margin-top: 8px; border-top: 1px solid rgba(80, 200, 120, 0.2); padding-top: 8px; }
-
-  /* Цитата */
-  .quote-block {
-    text-align: center; padding: 60px 20px;
-    background: linear-gradient(to right, transparent, rgba(80, 200, 120, 0.05), transparent);
-    border-top: 1px solid rgba(80, 200, 120, 0.2); border-bottom: 1px solid rgba(80, 200, 120, 0.2);
-  }
-  .quote-block p { font-size: 1.5rem; font-style: italic; color: #50c878; max-width: 800px; margin: 0 auto; text-shadow: 0 0 10px rgba(80, 200, 120, 0.3);}
-  .quote-block span { display: block; margin-top: 15px; color: #4a6b56; font-size: 1rem; }
-
   /* Кнопки */
-  .btn {
-    display: inline-block; background: transparent; color: #50c878; padding: 15px 35px;
-    text-decoration: none; border-radius: 5px; font-weight: bold; font-size: 1.1rem;
-    text-transform: uppercase; letter-spacing: 2px; transition: all 0.3s ease;
-    border: 2px solid #50c878; cursor: pointer; position: relative; overflow: hidden;
-    box-shadow: 0 0 10px rgba(80, 200, 120, 0.2), inset 0 0 10px rgba(80, 200, 120, 0.1);
-  }
-  .btn:hover { background: #50c878; color: #030504; box-shadow: 0 0 30px rgba(80, 200, 120, 0.6); }
-  .btn-telegram { border-color: #0088cc; color: #0088cc; box-shadow: 0 0 10px rgba(0, 136, 204, 0.2); }
-  .btn-telegram:hover { background: #0088cc; color: #fff; box-shadow: 0 0 30px rgba(0, 136, 204, 0.6); }
-  .btn-group { border-color: #2AABEE; color: #2AABEE; box-shadow: 0 0 10px rgba(42, 171, 238, 0.2); }
-  .btn-group:hover { background: #2AABEE; color: #fff; box-shadow: 0 0 30px rgba(42, 171, 238, 0.6); }
-  .btn-group-center { text-align: center; margin-top: 30px; }
-
-  /* Мамбл */
-  .mumble-info {
-    background: rgba(10, 20, 15, 0.8); border: 1px solid rgba(80, 200, 120, 0.3);
-    border-radius: 8px; padding: 25px; margin-top: 30px; text-align: center; box-shadow: 0 0 20px rgba(0, 255, 100, 0.1);
-  }
-  .mumble-info p { margin-bottom: 10px; color: #a0c0a0; }
-  .mumble-info strong { color: #50c878; text-shadow: 0 0 5px rgba(80, 200, 120, 0.5);}
-  .mumble-copy-btn {
-    background: transparent; color: #50c878; border: 1px solid #50c878;
-    padding: 8px 15px; border-radius: 4px; cursor: pointer; font-size: 0.9rem; margin-top: 10px; transition: all 0.3s;
-  }
-  .mumble-copy-btn:hover { background: #50c878; color: #000; }
-
-  footer {
-    text-align: center; padding: 40px 20px; background: #020302;
-    border-top: 1px solid rgba(80, 200, 120, 0.1); color: #4a6b56; font-size: 0.9rem;
-  }
-  footer a { color: #50c878; text-decoration: none; transition: 0.3s;}
-  footer a:hover { text-shadow: 0 0 10px #50c878; }
+  .btn { display: inline-block; background: transparent; color: #50c878; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold; border: 1px solid #50c878; cursor: pointer; text-transform: uppercase; transition: 0.3s; }
+  .btn:hover { background: #50c878; color: #000; box-shadow: 0 0 15px rgba(80, 200, 120, 0.5); }
+  .btn-telegram { border-color: #0088cc; color: #0088cc; }
+  .btn-telegram:hover { background: #0088cc; color: #fff; }
 
   /* Модальные окна */
-  .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 1000; justify-content: center; align-items: center; backdrop-filter: blur(10px); }
-  .modal-content { background: #050a07; padding: 40px; border-radius: 12px; width: 100%; max-width: 500px; border: 1px solid #50c878; box-shadow: 0 0 50px rgba(80, 200, 120, 0.2); position: relative; }
-  .modal-content h3 { color: #50c878; margin-bottom: 20px; text-align: center; font-size: 1.5rem; text-transform: uppercase; letter-spacing: 2px;}
-  .modal-content p { color: #a0c0a0; margin-bottom: 15px; font-size: 1rem; }
-  .modal-content ul { color: #a0c0a0; margin-left: 20px; margin-bottom: 20px; }
-  .modal-content input, .modal-content select, .modal-content textarea { width: 100%; padding: 12px; margin-bottom: 15px; background: #000; border: 1px solid rgba(80, 200, 120, 0.3); color: #fff; border-radius: 5px; }
-  .modal-content input:focus, .modal-content select:focus, .modal-content textarea:focus { outline: none; border-color: #50c878; box-shadow: 0 0 10px rgba(80, 200, 120, 0.3); }
-  .modal-content button { width: 100%; padding: 12px; background: #50c878; color: #000; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; margin-top: 10px; font-size: 1rem; transition: background 0.3s; text-transform: uppercase;}
-  .modal-content button:hover { background: #fff; box-shadow: 0 0 20px rgba(80, 200, 120, 0.5);}
-  .modal-content .close-btn { background: #222; color: #fff; }
-  .modal-content .close-btn:hover { background: #444; box-shadow: none;}
-  .close-x { position: absolute; top: 10px; right: 15px; font-size: 1.5rem; color: #50c878; cursor: pointer; transition: color 0.3s; }
-  .close-x:hover { color: #fff; text-shadow: 0 0 10px #fff;}
+  .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 1000; justify-content: center; align-items: center; }
+  .modal-content { background: #050a07; padding: 40px; border-radius: 12px; width: 100%; max-width: 500px; border: 1px solid #50c878; position: relative; }
+  .modal-content h3 { color: #50c878; margin-bottom: 20px; text-align: center; }
+  .modal-content input, .modal-content textarea { width: 100%; padding: 12px; margin-bottom: 15px; background: #000; border: 1px solid rgba(80, 200, 120, 0.3); color: #fff; border-radius: 5px; }
+  .modal-content button { width: 100%; padding: 12px; background: #50c878; color: #000; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; margin-top: 10px; }
+  .close-x { position: absolute; top: 10px; right: 15px; font-size: 1.5rem; color: #50c878; cursor: pointer; }
 
   #auth-section { position: absolute; top: 25px; right: 25px; z-index: 10; display: flex; align-items: center; gap: 10px; }
-  .user-email { color: #50c878; font-weight: bold; font-size: 0.9rem; }
-  .auth-btn-small { padding: 8px 15px; font-size: 0.9rem; }
+  #auth-section span { color: #50c878; font-weight: bold; }
 </style>
 </head>
 <body>
 
 <header>
   <div id="auth-section">
-    <button id="login-btn" class="btn auth-btn-small" onclick="document.getElementById('auth-modal').style.display='flex'">Войти</button>
+    <button id="login-btn" class="btn" onclick="document.getElementById('auth-modal').style.display='flex'">Войти</button>
   </div>
   
-  <div class="header-content">
-    <div class="logo-container">
-      <img src="logo.png" alt="GangSquad Logo" class="clan-logo-img">
-      <h1>GANGSQUAD</h1>
-    </div>
-    <div class="subtitle">Scryde x50 · Активный клан · Набор открыт</div>
-    <div class="banner-container">
-      <img src="banner.jpg" alt="GangSquad Team" class="banner-img">
-    </div>
+  <div class="logo-container">
+    <img src="logo.png" alt="GangSquad Logo" class="clan-logo-img">
+    <h1>GANGSQUAD</h1>
+  </div>
+  <div class="subtitle">Scryde x50 · Активный клан · Набор открыт</div>
+  <div class="banner-container">
+    <img src="banner.jpg" alt="GangSquad Team" class="banner-img">
   </div>
 </header>
 
 <nav>
-  <a href="#about">🦅 О клане</a>
-  <a href="#prime">🦉 Прайм</a>
-  <a href="#recruit">🦅 Набор</a>
-  <a href="#contacts">🦅 Контакты</a>
+  <a href="#about">О клане</a>
+  <a href="#recruit">Набор</a>
+  <a href="#contacts">Контакты</a>
 </nav>
 
 <section id="about">
   <h2>О клане</h2>
-  <p style="text-align: center; max-width: 800px; margin: 0 auto 40px; color: #a0c0a0; font-size: 1.1rem;">
-    ⚔️ <strong>GANG SQUAD</strong> — это не просто список ников. Это команда, которая играет на результат и получает удовольствие от процесса. Мы набираем как опытных игроков, так и новичков, готовых учиться.
-  </p>
   <div class="cards">
-    <div class="card" onclick="openInfo('info-help')">
-      <span class="icon">🛡️</span>
+    <div class="card">
       <h3>Помощь и развитие</h3>
-      <p>Поможем с освоением игры, подскажем по билдам и экипировке. У нас не бросают новичков.</p>
+      <p>Поможем с освоением игры, подскажем по билдам и экипировке.</p>
     </div>
-    <div class="card" onclick="openInfo('info-pvp')">
-      <span class="icon">⚔️</span>
+    <div class="card">
       <h3>PvE и PvP</h3>
-      <p>Совместные походы на эпиков, фарм, Олимпиада и постоянные стычки за споты.</p>
+      <p>Совместные походы на эпиков, фарм, Олимпиада и стычки за споты.</p>
     </div>
-    <div class="card" onclick="openInfo('info-siege')">
-      <span class="icon">🏰</span>
+    <div class="card">
       <h3>Осады и события</h3>
-      <p>Регулярное участие в осадах замков и Territory War. Мы боремся за территории.</p>
+      <p>Регулярное участие в осадах замков и Territory War.</p>
     </div>
-    <div class="card" onclick="openInfo('info-comm')">
-      <span class="icon">🎙️</span>
+    <div class="card">
       <h3>Живое общение</h3>
-      <p>Активный Mumble, шутки, поддержка и командная игра. Без токсичности и драм.</p>
+      <p>Активный Mumble, шутки, поддержка и командная игра.</p>
     </div>
-  </div>
-</section>
-
-<div class="quote-block">
-  <p>«Неважно, есть ли у тебя большой опыт или ты только начал играть — главное, желание развиваться и играть вместе с командой.»</p>
-  <span>— GangSquad</span>
-</div>
-
-<section id="prime">
-  <h2>Наш прайм и Эпики</h2>
-  <p style="text-align: center; color: #a0c0a0; margin-bottom: 30px;">Мы собираемся в Mumble и играем вместе. Явка на осады и эпиков обязательна.</p>
-  <div class="prime-grid">
-    <div class="prime-item">
-      <h4>Понедельник</h4>
-      <p>20:00 – 23:00</p>
-      <span class="epic">Эпики: Анквин, Антарас</span>
-    </div>
-    <div class="prime-item">
-      <h4>Вторник</h4>
-      <p>20:00 – 23:00</p>
-      <span class="epic">Эпики: Баюм, Орфен</span>
-    </div>
-    <div class="prime-item">
-      <h4>Среда</h4>
-      <p>20:00 – 23:00</p>
-      <span class="epic">Эпики: Белеф, Коре</span>
-    </div>
-    <div class="prime-item">
-      <h4>Четверг</h4>
-      <p>20:00 – 23:00</p>
-      <span class="epic">Эпики: Анквин, Валакас</span>
-    </div>
-    <div class="prime-item highlight">
-      <h4>Воскресенье</h4>
-      <p>18:00 – 19:00 — Temple War<br>20:00 – 22:00 — Осада замка</p>
-    </div>
-  </div>
-
-  <div class="mumble-info">
-    <p>🎙️ <strong>Наш голосовой сервер Mumble:</strong></p>
-    <p>Адрес: <strong>s2.mumble-voip.com</strong></p>
-    <p>Port: <strong>25886</strong> &nbsp;|&nbsp; Пароль: <strong>555333</strong></p>
-    <button class="mumble-copy-btn" onclick="copyMumble()">Скопировать данные</button>
-    <p id="copy-status" style="color: #2ecc71; margin-top: 10px; font-size: 0.9rem; display: none;">Данные скопированы!</p>
   </div>
 </section>
 
@@ -283,36 +130,19 @@
     </div>
     <div class="card" onclick="openRecruitModal('Фулл-пак (6/9)')">
       <h3>Фулл-пак (6/9)</h3>
-      <p>Сыгранный состав 6+ человек с амбициями и желанием побеждать.</p>
+      <p>Сыгранный состав 6+ человек с амбициями.</p>
     </div>
-  </div>
-  <div class="btn-group-center">
-    <a href="#contacts" class="btn">Связаться с нами</a>
   </div>
 </section>
 
 <section id="contacts">
   <h2>Связаться с нами</h2>
-  <p style="text-align: center; color: #a0c0a0; margin-bottom: 30px;">Выбери удобный способ связи. Отвечаем в течение суток.</p>
-  
-  <div style="text-align: center;">
-    <a href="https://t.me/GSrecruit" target="_blank" class="btn btn-group" style="margin: 5px;">Группа набора</a>
+  <div style="text-align: center; margin-top: 20px;">
+    <a href="https://t.me/GSrecruit" target="_blank" class="btn" style="margin: 5px;">Группа набора</a>
     <a href="https://t.me/Salutan4ik" target="_blank" class="btn btn-telegram" style="margin: 5px;">Лидер (Чемодан)</a>
     <a href="https://t.me/Major4ik2024" target="_blank" class="btn btn-telegram" style="margin: 5px;">ПЛ (AMG-POWER)</a>
   </div>
 </section>
-
-<footer>
-  <p>🦅 GangSquad · Scryde x50 · 2026</p>
-  <p style="margin-top: 10px;">Клан-лидер: <strong>Чемодан</strong> · ПЛ: <strong>AMG-POWER</strong></p>
-  <p style="margin-top: 5px; font-size: 0.8rem; color: #4a6b56;">Mumble: s2.mumble-voip.com · Port 25886 · Pass 555333</p>
-</footer>
-
-<!-- МОДАЛКИ -->
-<div id="info-help" class="modal"><div class="modal-content"><span class="close-x" onclick="closeInfo('info-help')">&times;</span><h3>🛡️ Помощь и развитие</h3><p>Мы не бросаем новичков на произвол судьбы. Если ты только начал или хочешь сменить класс:</p><ul><li>Подскажем актуальные билды под твой класс.</li><li>Поможем с выбором экипировки и камней.</li><li>Проведем по квестам на саб-классы и нубл.</li></ul></div></div>
-<div id="info-pvp" class="modal"><div class="modal-content"><span class="close-x" onclick="closeInfo('info-pvp')">&times;</span><h3>⚔️ PvE и PvP</h3><p>Наши активности:</p><ul><li><strong>Эпики:</strong> Анквин, Антарас (Пн); Баюм, Орфен (Вт); Белеф, Коре (Ср); Анквин, Валакас (Чт).</li><li><strong>Олимпиада:</strong> Помогаем с хиро-фармом и заливами.</li><li><strong>PvP:</strong> Постоянные стычки за споты и вар-зоны.</li></ul></div></div>
-<div id="info-siege" class="modal"><div class="modal-content"><span class="close-x" onclick="closeInfo('info-siege')">&times;</span><h3>🏰 Осады и события</h3><p>Для нас осады — это святое. Мы участвуем в:</p><ul><li>Осадах замков (Дион, Годдард и др.).</li><li>Territory War (борьба за территории).</li><li>Temple War (война храмов).</li></ul><p>Явка на осады строго обязательна.</p></div></div>
-<div id="info-comm" class="modal"><div class="modal-content"><span class="close-x" onclick="closeInfo('info-comm')">&times;</span><h3>🎙️ Живое общение</h3><p>У нас есть Mumble-сервер. Мы общаемся голосом во время игры, шутим и обсуждаем планы.</p><p>Микрофон — не обязателен, но желателен. Главное — адекватность и отсутствие токсичности.</p><p style="margin-top: 15px; color: #50c878;">Сервер: s2.mumble-voip.com · Port 25886 · Pass 555333</p></div></div>
 
 <!-- МОДАЛКА ДЛЯ ЗАЯВКИ -->
 <div id="recruit-modal" class="modal">
@@ -320,18 +150,10 @@
     <span class="close-x" onclick="document.getElementById('recruit-modal').style.display='none'">&times;</span>
     <h3>Заявка: <span id="modal-type-title" style="color: #fff;"></span></h3>
     <form id="recruit-form" onsubmit="sendRecruitForm(event)">
-      <label style="color: #a0c0a0; font-size: 0.9em; display: block; margin-bottom: 5px;">Ваш ник в игре</label>
-      <input type="text" id="form-nick" placeholder="Например: AMG-POWER" required>
-      
-      <label style="color: #a0c0a0; font-size: 0.9em; display: block; margin-bottom: 5px;">Telegram для связи</label>
-      <input type="text" id="form-telegram" placeholder="@username" required>
-      
-      <label style="color: #a0c0a0; font-size: 0.9em; display: block; margin-bottom: 5px;">Класс / Состав (если пак)</label>
-      <input type="text" id="form-class" placeholder="Например: Hawkeye / Пак 6 человек" required>
-      
-      <label style="color: #a0c0a0; font-size: 0.9em; display: block; margin-bottom: 5px;">Комментарий (необязательно)</label>
-      <textarea id="form-comment" rows="3" placeholder="Твой опыт, пожелания..."></textarea>
-
+      <input type="text" id="form-nick" placeholder="Ваш ник в игре" required>
+      <input type="text" id="form-telegram" placeholder="Telegram (@username)" required>
+      <input type="text" id="form-class" placeholder="Класс / Состав" required>
+      <textarea id="form-comment" rows="3" placeholder="Комментарий (необязательно)"></textarea>
       <button type="submit">Отправить заявку</button>
     </form>
   </div>
@@ -344,26 +166,25 @@
     <input type="email" id="email" placeholder="Email" />
     <input type="password" id="password" placeholder="Пароль" />
     <button onclick="signIn()">Войти</button>
-    <button onclick="signUp()" style="background: #222; color: #50c878; border: 1px solid #50c878;">Зарегистрироваться</button>
-    <button class="close-btn" onclick="document.getElementById('auth-modal').style.display='none'">Закрыть</button>
+    <button onclick="signUp()" style="background: #222; color: #50c878; border: 1px solid #50c878; margin-top: 5px;">Зарегистрироваться</button>
+    <button onclick="document.getElementById('auth-modal').style.display='none'" style="background: #333; color: #fff; margin-top: 5px;">Закрыть</button>
     <p id="auth-msg" style="color: #e74c3c; margin-top: 15px; font-size: 0.9em; text-align: center;"></p>
   </div>
 </div>
 
 <script>
+  // Подключение к базе данных
   const SUPABASE_URL = 'https://kvsnluhesrwyloxmlrkt.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_AG6xNnRdIJVZXvvbH8_-3A_u58srwWe';
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-  function openInfo(id) { document.getElementById(id).style.display = 'flex'; }
-  function closeInfo(id) { document.getElementById(id).style.display = 'none'; }
-
+  // Открытие заявки
   function openRecruitModal(type) {
     document.getElementById('modal-type-title').innerText = type;
     document.getElementById('recruit-modal').style.display = 'flex';
   }
 
-  // Функция отправки заявки напрямую в Telegram
+  // Отправка заявки в твой Telegram
   function sendRecruitForm(e) {
     e.preventDefault();
     const type = document.getElementById('modal-type-title').innerText;
@@ -372,62 +193,65 @@
     const cls = document.getElementById('form-class').value;
     const comment = document.getElementById('form-comment').value;
 
-    // Формируем текст
-    const text = `Заявка в GangSquad!\n\nТип: ${type}\nНик: ${nick}\nТГ: ${tg}\nКласс: ${cls}\nКомментарий: ${comment}`;
-    
-    // Кодируем текст для ссылки
+    const text = `Заявка в GangSquad!\nТип: ${type}\nНик: ${nick}\nТГ: ${tg}\nКласс: ${cls}\nКомм: ${comment}`;
     const encodedText = encodeURIComponent(text);
-
-    // Открываем Телеграм твоего ПЛа (можно поменять на лидера)
+    
+    // Открываем чат с тобой (AMG-POWER)
     window.open(`https://t.me/Major4ik2024?text=${encodedText}`, '_blank');
     
-    // Сброс формы и закрытие
     document.getElementById('recruit-form').reset();
     document.getElementById('recruit-modal').style.display = 'none';
   }
 
-  function copyMumble() {
-    const text = "s2.mumble-voip.com, Port 25886, Pass 555333";
-    navigator.clipboard.writeText(text).then(() => {
-      const status = document.getElementById('copy-status');
-      status.style.display = 'block';
-      setTimeout(() => { status.style.display = 'none'; }, 3000);
-    });
-  }
-
-  // Авторизация (ЗАКРЫТА ЗДЕСЬ ПОЛНОСТЬЮ)
+  // --- АВТОРИЗАЦИЯ ---
   async function signUp() {
     const email = document.getElementById('email').value;
     const password = document.getElementById('password').value;
+    if(!email || !password) { document.getElementById('auth-msg').innerText = 'Заполни все поля!'; return; }
+    
     const { error } = await supabaseClient.auth.signUp({ email, password });
-    if (error) document.getElementById('auth-msg').innerText = error.message;
-    else { document.getElementById('auth-msg').style.color = '#2ecc71'; document.getElementById('auth-msg').innerText = 'Успешно! Проверь почту.'; }
+    if (error) {
+      document.getElementById('auth-msg').innerText = error.message;
+    } else {
+      document.getElementById('auth-msg').style.color = '#2ecc71';
+      document.getElementById('auth-msg').innerText = 'Успешно! Проверь почту.';
+    }
   }
 
   async function signIn() {
     const email = document.getElementById('email').value;
     const password = document.getElementById('password').value;
+    if(!email || !password) { document.getElementById('auth-msg').innerText = 'Заполни все поля!'; return; }
+
     const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-    if (error) document.getElementById('auth-msg').innerText = error.message;
-    else { document.getElementById('auth-modal').style.display = 'none'; updateUI(data.user); }
+    if (error) {
+      document.getElementById('auth-msg').innerText = error.message;
+    } else {
+      document.getElementById('auth-modal').style.display = 'none';
+      updateUI(data.user);
+    }
   }
 
   async function signOut() {
     await supabaseClient.auth.signOut();
-    document.getElementById('auth-section').innerHTML = `<button id="login-btn" class="btn auth-btn-small" onclick="document.getElementById('auth-modal').style.display='flex'">Войти</button>`;
+    document.getElementById('auth-section').innerHTML = `<button id="login-btn" class="btn" onclick="document.getElementById('auth-modal').style.display='flex'">Войти</button>`;
   }
 
   function updateUI(user) {
     if (user) {
       document.getElementById('auth-section').innerHTML = `
-        <span class="user-email">${user.email}</span>
-        <a href="profile.html" class="btn auth-btn-small" style="background:#0088cc; border:none;">Кабинет</a>
-        <button class="btn auth-btn-small" style="background:#50c878; color:#000; border:none;" onclick="signOut()">Выйти</button>
+        <span>${user.email}</span>
+        <a href="profile.html" class="btn" style="background:#0088cc; border-color:#0088cc; color:#fff;">Кабинет</a>
+        <button class="btn" style="background:#50c878; color:#000;" onclick="signOut()">Выйти</button>
       `;
     }
   }
 
-  supabaseClient.auth.getSession().then(({ data: { session } }) => { if (session) updateUI(session.user); });
+  // Проверка сессии при загрузке
+  supabaseClient.auth.getSession().then(({ data: { session } }) => { 
+    if (session) updateUI(session.user); 
+  });
 </script>
+
 </body>
 </html>
