@@ -58,9 +58,12 @@
     display: inline-block; font-family: 'Cinzel', serif; padding: 0.65rem 1.5rem;
     border: 1px solid var(--border-strong); border-radius: 6px; color: var(--accent);
     background: transparent; cursor: pointer; transition: all .25s; font-size: 0.9rem; letter-spacing: 0.05em;
+    text-align: center;
   }
   .btn:hover { background: var(--accent-dim); box-shadow: 0 0 24px rgba(0, 255, 100, 0.35); transform: translateY(-1px); }
   .btn-primary { background: rgba(0, 255, 100, 0.08); }
+  .btn-tg { border-color: #0088cc; color: #0088cc; }
+  .btn-tg:hover { background: rgba(0, 136, 204, 0.1); box-shadow: 0 0 24px rgba(0, 136, 204, 0.35); border-color: #0088cc; }
 
   #hero { text-align: center; padding: 7rem 0 5rem; }
   .tagline { font-family: 'Cinzel', serif; color: var(--accent); letter-spacing: 0.3em; text-transform: uppercase; font-size: 0.75rem; margin-bottom: 1.2rem; }
@@ -87,12 +90,17 @@
   .join-card { text-align: center; padding: 2rem 1.5rem; }
   .join-card .icon { font-size: 2rem; margin-bottom: 0.8rem; display: block; }
 
+  /* Блок Telegram */
+  .tg-block { text-align: center; margin-top: 2rem; }
+  .tg-links { display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap; margin-top: 1.5rem; }
+  
   footer { border-top: 1px solid var(--border); padding: 2.5rem 0; text-align: center; font-size: 0.82rem; color: #7d8f84; }
   
   @media (max-width: 720px) {
     nav { display: none; }
     #hero { padding: 5rem 0 3.5rem; }
     section { padding: 3rem 0; }
+    header .container { flex-direction: column; gap: 0.8rem; }
   }
 </style>
 </head>
@@ -109,6 +117,7 @@
       <a href="#schedule">Прайм</a>
       <a href="#mumble">Mumble</a>
       <a href="#join">Набор</a>
+      <a href="#telegram">Telegram</a>
     </nav>
     <div style="display: flex; gap: 10px;">
       <a href="profile.html" class="btn" style="border-color: #fff; color: #fff;">Личный кабинет</a>
@@ -192,9 +201,10 @@
     </div>
   </section>
 
+  <!-- НОВЫЙ БЛОК С TELEGRAM И АВТО-ЗАЯВКОЙ -->
   <section id="join" class="container">
-    <h2>Кого мы ищем</h2>
-    <div class="join-grid">
+    <h2>Кого мы ищем и как вступить</h2>
+    <div class="join-grid" style="margin-bottom: 3rem;">
       <div class="card join-card">
         <span class="icon">🗡️</span>
         <h3>Соло-игрок</h3>
@@ -211,15 +221,31 @@
         <p>Сыгранный состав 6+ человек с амбициями и готовностью к КМам.</p>
       </div>
     </div>
+
+    <div class="card" style="text-align: center; border-color: rgba(0, 136, 204, 0.4); background: linear-gradient(160deg, rgba(0, 136, 204, 0.1), rgba(0,0,0,0.2));">
+      <h3 style="color: #00a0eb;">📝 Оформление заявки</h3>
+      <p style="margin-bottom: 1.5rem; color: #b0d0e0;">Нажми на кнопку ниже. Откроется чат с ПЛом или Лидером в Telegram с уже готовым текстом заявки. Просто отправь его!</p>
+      
+      <div style="display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;">
+        <a href="https://t.me/major4ik2024?text=Привет!%20Хочу%20вступить%20в%20клан%20GangSquad.%20Мой%20ник%3A%20___%2C%20класс%3A%20___%2C%20онлайн%3A%20___" target="_blank" class="btn btn-tg">Написать ПЛу (@major4ik2024)</a>
+        <a href="https://t.me/Salutan4ik?text=Привет!%20Хочу%20вступить%20в%20клан%20GangSquad.%20Мой%20ник%3A%20___%2C%20класс%3A%20___%2C%20онлайн%3A%20___" target="_blank" class="btn btn-tg">Написать Лидеру (@Salutan4ik)</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- БЛОК ССЫЛОК НА ТГ -->
+  <section id="telegram" class="container tg-block">
+    <h2>Наши Telegram-каналы</h2>
+    <p style="color: var(--muted); margin-bottom: 1rem;">Подписывайся, чтобы быть в курсе всех новостей и наборов клана.</p>
+    <div class="tg-links">
+      <a href="https://t.me/GSrecruit" target="_blank" class="btn btn-primary" style="font-size: 1rem; padding: 15px 30px;">📢 Группа набора (GSrecruit)</a>
+    </div>
   </section>
 </main>
 
 <footer>
   <div class="container">
     <div>© <span id="year"></span> GANGSQUAD · Scryde x50</div>
-    <div style="margin-top: 10px;">
-      <a href="https://t.me/ВАШ_ТЕЛЕГРАМ" target="_blank" class="btn btn-small">Telegram</a>
-    </div>
   </div>
 </footer>
 
