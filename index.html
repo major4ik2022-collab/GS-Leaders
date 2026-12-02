@@ -86,13 +86,49 @@
   .mumble-line { margin-bottom: 0.5rem; font-size: 0.95rem; }
   .mumble-line strong { color: var(--accent); font-weight: 600; }
 
+  /* Интерактивные карточки набора */
   .join-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.4rem; }
-  .join-card { text-align: center; padding: 2rem 1.5rem; }
+  .join-card { 
+    text-align: center; padding: 2rem 1.5rem; cursor: pointer; 
+    transition: all 0.3s ease; 
+  }
+  .join-card:hover {
+    border-color: #0088cc;
+    box-shadow: 0 0 20px rgba(0, 136, 204, 0.2);
+  }
   .join-card .icon { font-size: 2rem; margin-bottom: 0.8rem; display: block; }
+  .join-card .action-text { color: #0088cc; font-weight: 600; font-size: 0.85rem; margin-top: 10px; display: block; text-transform: uppercase; letter-spacing: 0.05em;}
 
   /* Блок Telegram */
   .tg-block { text-align: center; margin-top: 2rem; }
   .tg-links { display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap; margin-top: 1.5rem; }
+
+  /* Модальное окно */
+  .modal-overlay {
+    display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.8); backdrop-filter: blur(5px);
+    z-index: 100; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal-box {
+    background: linear-gradient(160deg, #0a1410, #030504);
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    padding: 2rem;
+    max-width: 500px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+    position: relative;
+  }
+  .modal-close {
+    position: absolute; top: 15px; right: 20px;
+    color: #fff; cursor: pointer; font-size: 1.5rem; font-weight: bold;
+  }
+  .modal-close:hover { color: var(--accent); }
+  .modal-title { font-family: 'Cinzel', serif; color: var(--accent); font-size: 1.3rem; margin-bottom: 0.5rem; }
+  .modal-desc { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+  .modal-btns { display: flex; flex-direction: column; gap: 10px; }
   
   footer { border-top: 1px solid var(--border); padding: 2.5rem 0; text-align: center; font-size: 0.82rem; color: #7d8f84; }
   
@@ -201,34 +237,30 @@
     </div>
   </section>
 
-  <!-- НОВЫЙ БЛОК С TELEGRAM И АВТО-ЗАЯВКОЙ -->
   <section id="join" class="container">
     <h2>Кого мы ищем и как вступить</h2>
-    <div class="join-grid" style="margin-bottom: 3rem;">
-      <div class="card join-card">
+    
+    <!-- Теперь эти карточки кликабельны и вызывают окно -->
+    <div class="join-grid">
+      <div class="card join-card" onclick="openModal('Соло-игрок')">
         <span class="icon">🗡️</span>
         <h3>Соло-игрок</h3>
         <p>Ищешь свой КП и хочешь играть в сильной команде, а не в одиночку.</p>
+        <span class="action-text">Оформить заявку</span>
       </div>
-      <div class="card join-card">
+      
+      <div class="card join-card" onclick="openModal('Мини-группа (2-5)')">
         <span class="icon">🛡️</span>
         <h3>Мини-группа (2–5)</h3>
         <p>Вас несколько человек, и вы хотите влиться в клан вместе.</p>
+        <span class="action-text">Оформить заявку</span>
       </div>
-      <div class="card join-card">
+      
+      <div class="card join-card" onclick="openModal('Фулл-пак (6/9)')">
         <span class="icon">⚔️</span>
         <h3>Фулл-пак (6/9)</h3>
         <p>Сыгранный состав 6+ человек с амбициями и готовностью к КМам.</p>
-      </div>
-    </div>
-
-    <div class="card" style="text-align: center; border-color: rgba(0, 136, 204, 0.4); background: linear-gradient(160deg, rgba(0, 136, 204, 0.1), rgba(0,0,0,0.2));">
-      <h3 style="color: #00a0eb;">📝 Оформление заявки</h3>
-      <p style="margin-bottom: 1.5rem; color: #b0d0e0;">Нажми на кнопку ниже. Откроется чат с ПЛом или Лидером в Telegram с уже готовым текстом заявки. Просто отправь его!</p>
-      
-      <div style="display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;">
-        <a href="https://t.me/major4ik2024?text=Привет!%20Хочу%20вступить%20в%20клан%20GangSquad.%20Мой%20ник%3A%20___%2C%20класс%3A%20___%2C%20онлайн%3A%20___" target="_blank" class="btn btn-tg">Написать ПЛу (@major4ik2024)</a>
-        <a href="https://t.me/Salutan4ik?text=Привет!%20Хочу%20вступить%20в%20клан%20GangSquad.%20Мой%20ник%3A%20___%2C%20класс%3A%20___%2C%20онлайн%3A%20___" target="_blank" class="btn btn-tg">Написать Лидеру (@Salutan4ik)</a>
+        <span class="action-text">Оформить заявку</span>
       </div>
     </div>
   </section>
@@ -243,6 +275,19 @@
   </section>
 </main>
 
+<!-- МОДАЛЬНОЕ ОКНО ВЫБОРА -->
+<div class="modal-overlay" id="joinModal">
+  <div class="modal-box">
+    <span class="modal-close" onclick="closeModal()">&times;</span>
+    <div class="modal-title" id="modal-title-text">Оформление заявки</div>
+    <p class="modal-desc">Выберите, кому отправить заявку в Telegram:</p>
+    <div class="modal-btns">
+      <a href="#" id="btn-tg-pl" target="_blank" class="btn btn-tg">Написать ПЛу (@major4ik2024)</a>
+      <a href="#" id="btn-tg-leader" target="_blank" class="btn btn-tg">Написать Лидеру (@Salutan4ik)</a>
+    </div>
+  </div>
+</div>
+
 <footer>
   <div class="container">
     <div>© <span id="year"></span> GANGSQUAD · Scryde x50</div>
@@ -251,6 +296,31 @@
 
 <script>
   document.getElementById('year').textContent = new Date().getFullYear();
+
+  function openModal(type) {
+    // Показываем окно
+    document.getElementById('joinModal').classList.add('active');
+    
+    // Меняем заголовок
+    document.getElementById('modal-title-text').innerText = 'Заявка: ' + type;
+
+    // Генерируем текст для Telegram
+    const text = `Привет! Хочу вступить в клан GangSquad как: ${type}. Мой ник: ___, класс: ___, онлайн: ___`;
+    const encodedText = encodeURIComponent(text);
+
+    // Обновляем ссылки
+    document.getElementById('btn-tg-pl').href = `https://t.me/major4ik2024?text=${encodedText}`;
+    document.getElementById('btn-tg-leader').href = `https://t.me/Salutan4ik?text=${encodedText}`;
+  }
+
+  function closeModal() {
+    document.getElementById('joinModal').classList.remove('active');
+  }
+
+  // Закрытие по клику на фон
+  document.getElementById('joinModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
 </script>
 
 </body>
