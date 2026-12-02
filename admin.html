@@ -4,38 +4,53 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Админ-панель — GangSquad</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  body { font-family: 'Segoe UI', Arial, sans-serif; background: #0d0f14; color: #e6e6e6; margin: 0; padding: 20px; }
-  .container { max-width: 900px; margin: 0 auto; background: #1a1d26; padding: 30px; border-radius: 8px; border: 1px solid #b8860b; }
-  h1 { color: #d4af37; margin-top: 0; }
-  h2 { color: #d4af37; margin-top: 30px; border-bottom: 1px solid #333; padding-bottom: 10px; }
-  .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-  .btn { display: inline-block; background: #b8860b; color: #0d0f14; padding: 10px 20px; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; font-size: 1rem; text-decoration: none; }
-  .btn:hover { background: #d4af37; }
-  .btn-small { padding: 5px 10px; font-size: 0.8rem; }
-  .admin-section { background: #14171f; padding: 20px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #2a2d36; }
-  input, select { width: 100%; padding: 10px; margin: 5px 0 15px 0; background: #0d0f14; border: 1px solid #333; color: white; border-radius: 4px; box-sizing: border-box; }
-  label { color: #ccc; font-size: 0.9em; display: block; margin-bottom: 5px; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { 
+    font-family: 'Segoe UI', Arial, sans-serif; 
+    background-color: #030504; 
+    color: #d1e0d7; 
+    margin: 0; 
+    padding: 20px; 
+    background-image: radial-gradient(circle at 50% 0%, rgba(0, 255, 100, 0.05) 0%, transparent 70%);
+    min-height: 100vh;
+  }
+  .container { max-width: 900px; margin: 0 auto; background: rgba(10, 20, 15, 0.8); padding: 30px; border-radius: 12px; border: 1px solid rgba(80, 200, 120, 0.3); box-shadow: 0 0 30px rgba(0, 255, 100, 0.1);}
+  .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; border-bottom: 1px solid rgba(80, 200, 120, 0.2); padding-bottom: 20px;}
+  h1 { font-family: 'Cinzel', serif; color: #50c878; margin: 0; font-size: 2rem; letter-spacing: 2px; text-shadow: 0 0 10px rgba(80, 200, 120, 0.5);}
+  h2 { color: #50c878; margin-top: 30px; margin-bottom: 20px; font-family: 'Cinzel', serif; letter-spacing: 1px;}
+  
+  .btn { display: inline-block; background: transparent; color: #50c878; padding: 10px 20px; border: 1px solid #50c878; border-radius: 5px; font-weight: bold; cursor: pointer; font-size: 0.9rem; text-decoration: none; transition: 0.3s; text-transform: uppercase; letter-spacing: 1px;}
+  .btn:hover { background: #50c878; color: #000; box-shadow: 0 0 15px rgba(80, 200, 120, 0.5);}
+  .btn-small { padding: 5px 15px; font-size: 0.8rem; }
+  
+  .admin-section { background: rgba(0,0,0,0.4); padding: 25px; border-radius: 8px; margin-bottom: 25px; border: 1px solid rgba(80, 200, 120, 0.1); }
+  input, select { width: 100%; padding: 12px; margin: 5px 0 15px 0; background: rgba(0,0,0,0.6); border: 1px solid rgba(80, 200, 120, 0.3); color: #fff; border-radius: 5px; }
+  input:focus, select:focus { outline: none; border-color: #50c878; box-shadow: 0 0 10px rgba(80, 200, 120, 0.3); }
+  label { color: #a0c0a0; font-size: 0.9em; display: block; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px;}
   .form-row { display: flex; gap: 15px; flex-wrap: wrap; }
   .form-row > div { flex: 1; min-width: 200px; }
-  .user-list-item { background: #1a1d26; padding: 15px; margin-bottom: 10px; border-radius: 5px; display: flex; justify-content: space-between; align-items: center; border-left: 4px solid #b8860b; flex-wrap: wrap; gap: 10px; }
-  .user-list-item strong { color: #fff; font-size: 1.1em; display: block; }
-  .user-list-item span { color: #aaa; font-size: 0.9em; }
-  #auth-error { color: #e74c3c; text-align: center; margin-top: 50px; font-size: 1.2rem; display: none; }
+  
+  .user-list-item { background: rgba(0,0,0,0.6); padding: 20px; margin-bottom: 15px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; border-left: 4px solid #50c878; flex-wrap: wrap; gap: 15px; }
+  .user-list-item strong { color: #fff; font-size: 1.2em; display: block; margin-bottom: 5px; }
+  .user-list-item span { color: #a0c0a0; font-size: 0.9em; }
+  
+  #auth-error { color: #e74c3c; text-align: center; margin-top: 50px; font-size: 1.5rem; display: none; font-family: 'Cinzel', serif; }
   #admin-content { display: none; }
 </style>
 </head>
 <body>
 <div class="container">
   <div class="header-bar">
-    <h1>Админ-панель</h1>
-    <a href="profile.html" class="btn btn-small" style="background: #555; color: white;">В кабинет</a>
+    <h1>АДМИН-ПАНЕЛЬ</h1>
+    <a href="profile.html" class="btn btn-small" style="border-color: #fff; color: #fff;">В кабинет</a>
   </div>
 
   <div id="auth-error">
-    <h2>Доступ запрещен</h2>
-    <p>У вас нет прав для просмотра этой страницы.</p>
+    <h2>ДОСТУП ЗАПРЕЩЕН</h2>
+    <p style="text-align: center; color: #a0c0a0; margin-top: 10px;">У вас нет прав для просмотра этой страницы.</p>
   </div>
 
   <div id="admin-content">
@@ -92,7 +107,6 @@
   }
 
   async function loadUsers() {
-    // Получаем профили (теперь с ingame_name)
     const { data: profiles } = await supabaseClient.from('profiles').select('*').order('username', { ascending: true });
     
     const achSelect = document.getElementById('ach-user-id');
@@ -104,7 +118,6 @@
     list.innerHTML = '';
 
     profiles.forEach(p => {
-      // Берем ingame_name, если он есть. Иначе username, иначе "Без ника"
       const displayName = p.ingame_name || p.username || 'Без ника';
 
       achSelect.innerHTML += `<option value="${p.id}">${displayName}</option>`;
@@ -120,8 +133,8 @@
           </div>
           <div>
             <button class="btn btn-small" onclick="changeRole('${p.id}', 'member')">Участник</button>
-            <button class="btn btn-small" onclick="changeRole('${p.id}', 'pl')">ПЛ</button>
-            <button class="btn btn-small" onclick="changeRole('${p.id}', 'leader')">Лидер</button>
+            <button class="btn btn-small" onclick="changeRole('${p.id}', 'pl')" style="border-color: #0088cc; color: #0088cc;">ПЛ</button>
+            <button class="btn btn-small" onclick="changeRole('${p.id}', 'leader')" style="border-color: #00ff55; color: #00ff55;">Лидер</button>
           </div>
         </div>
       `;
