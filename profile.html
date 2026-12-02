@@ -73,10 +73,24 @@
   .char-card:hover { background: rgba(80, 200, 120, 0.05); }
   .char-card.main { border-left-color: #00ff55; background: rgba(0, 255, 85, 0.05); }
   .char-card .info strong { color: #fff; font-size: 1.1em; display: block; font-family: 'Cinzel', serif;}
-  .char-card .info span { color: #a0c0a0; font-size: 0.9em; }
-  .badge { display: inline-block; background: #00ff55; color: #000; font-size: 0.7em; padding: 2px 6px; border-radius: 3px; margin-left: 5px; vertical-align: middle; font-weight: bold;}
-  .badge-role { background: #0088cc; color: #fff; }
-  .badge-leader { background: #50c878; color: #000; }
+  .char-card .info span:not(.badge) { color: #a0c0a0; font-size: 0.9em; }
+
+  /* Четкие и контрастные плашки */
+  .badge { 
+    display: inline-block; 
+    background: #00ff55; 
+    color: #030504 !important; 
+    font-size: 0.75rem; 
+    padding: 3px 8px; 
+    border-radius: 4px; 
+    margin-left: 8px; 
+    vertical-align: middle; 
+    font-weight: 800; 
+    letter-spacing: 0.5px;
+    font-family: 'Segoe UI', sans-serif;
+  }
+  .badge-role { background: #0088cc; color: #ffffff !important; }
+  .badge-leader { background: #50c878; color: #030504 !important; }
 
   .list-item { 
     background: rgba(0,0,0,0.4); padding: 15px; border-radius: 8px; margin-bottom: 10px; 
@@ -86,7 +100,7 @@
   }
   .list-item:hover { border-color: rgba(80, 200, 120, 0.5); }
   .list-item strong { color: #fff; font-size: 1.1em; font-family: 'Cinzel', serif;}
-  .list-item span { color: #a0c0a0; }
+  .list-item > div > span:not(.badge) { color: #a0c0a0; font-size: 0.9em; }
   
   input, select { 
     width: 100%; padding: 12px; margin: 5px 0 15px 0; 
@@ -219,7 +233,7 @@
     const mains = data.filter(t => t.is_main === true);
     const twinks = data.filter(t => t.is_main !== true);
     if (mains.length === 0) mainsList.innerHTML = '<p class="empty-msg">Основа не указана.</p>';
-    else mains.forEach(t => { mainsList.innerHTML += `<div class="char-card main"><div class="info"><strong>${t.nickname}</strong><span class="badge">ОСНОВА</span><span>${t.class || 'Класс не указан'}</span></div><button class="btn btn-small btn-danger" onclick="deleteTwink(${t.id})">Удалить</button></div>`; });
+    else mains.forEach(t => { mainsList.innerHTML += `<div class="char-card main"><div class="info"><strong>${t.nickname} <span class="badge">ОСНОВА</span></strong><span>${t.class || 'Класс не указан'}</span></div><button class="btn btn-small btn-danger" onclick="deleteTwink(${t.id})">Удалить</button></div>`; });
     if (twinks.length === 0) twinksList.innerHTML = '<p class="empty-msg">Твинов нет.</p>';
     else twinks.forEach(t => { twinksList.innerHTML += `<div class="char-card"><div class="info"><strong>${t.nickname}</strong><span>${t.class || 'Класс не указан'}</span></div><button class="btn btn-small btn-danger" onclick="deleteTwink(${t.id})">Удалить</button></div>`; });
   }
@@ -228,114 +242,4 @@
     e.preventDefault();
     const nickname = document.getElementById('twink-nickname').value;
     const cls = document.getElementById('twink-class').value;
-    const isMain = document.getElementById('twink-is-main').checked;
-    
-    // 1. Добавляем персонажа
-    const { error } = await supabaseClient.from('twinks').insert([{ 
-      user_id: currentUser.id, 
-      nickname, 
-      class: cls, 
-      is_main: isMain 
-    }]);
-    
-    if (error) { alert('Ошибка: ' + error.message); return; }
-
-    // 2. Если это основа, автоматически обновляем ingame_name в profiles
-    if (isMain) {
-      await supabaseClient.from('twinks')
-        .update({ is_main: false })
-        .eq('user_id', currentUser.id)
-        .neq('nickname', nickname);
-
-      await supabaseClient.from('profiles')
-        .update({ ingame_name: nickname })
-        .eq('id', currentUser.id);
-    }
-
-    document.getElementById('add-twink-form').reset();
-    document.getElementById('twink-is-main').checked = false;
-    loadAll();
-  }
-
-  async function deleteTwink(id) {
-    if (!confirm('Удалить персонажа?')) return;
-
-    // Узнаем, удаляем ли мы основу
-    const { data: twinkToDelete } = await supabaseClient
-      .from('twinks')
-      .select('*')
-      .eq('id', id)
-      .single();
-
-    // Удаляем персонажа
-    await supabaseClient.from('twinks').delete().eq('id', id);
-
-    // Если это была основа, очищаем ingame_name в profiles
-    if (twinkToDelete && twinkToDelete.is_main) {
-      await supabaseClient.from('profiles')
-        .update({ ingame_name: null })
-        .eq('id', currentUser.id);
-    }
-
-    loadAll();
-  }
-
-  async function loadParty() {
-    const partyInfo = document.getElementById('my-party-info');
-    const membersList = document.getElementById('party-members-list');
-    if (!currentProfile || !currentProfile.party_id) {
-      partyInfo.innerHTML = '<p class="empty-msg">Ты пока не состоишь в паке.</p>';
-      membersList.innerHTML = '';
-      return;
-    }
-    const { data: party } = await supabaseClient.from('parties').select('*').eq('id', currentProfile.party_id).single();
-    partyInfo.innerHTML = `<h3>Название: <span style="color:#50c878;">${party.name}</span></h3>`;
-    const { data: members } = await supabaseClient.from('profiles').select('*').eq('party_id', currentProfile.party_id);
-    membersList.innerHTML = '';
-    members.forEach(m => {
-      const displayName = m.ingame_name || m.username || 'Без имени';
-      const roleText = m.role === 'leader' ? '<span class="badge badge-leader">ЛИДЕР</span>' : (m.role === 'pl' ? '<span class="badge badge-role">ПЛ</span>' : 'Участник');
-      membersList.innerHTML += `<div class="list-item"><div><strong>${displayName}</strong><br><span>${roleText}</span></div></div>`;
-    });
-  }
-
-  async function loadClanMembers() {
-    const { data: members } = await supabaseClient.from('profiles').select('*').order('username', { ascending: true });
-    const list = document.getElementById('clan-members-list');
-    list.innerHTML = '';
-    members.forEach(m => {
-      const displayName = m.ingame_name || m.username || 'Без имени';
-      let roleBadge = '';
-      if (m.role === 'leader') roleBadge = '<span class="badge badge-leader">ЛИДЕР</span>';
-      else if (m.role === 'pl') roleBadge = '<span class="badge badge-role">ПЛ</span>';
-      list.innerHTML += `<div class="list-item"><div><strong>${displayName}</strong> ${roleBadge}<br><span>${m.role === 'member' ? 'Рядовой' : ''}</span></div></div>`;
-    });
-  }
-
-  async function loadAchievements() {
-    const { data, error } = await supabaseClient.from('achievements').select('*').eq('user_id', currentUser.id).order('date_awarded', { ascending: false });
-    const list = document.getElementById('achievements-list');
-    if (error) { list.innerHTML = 'Ошибка: ' + error.message; return; }
-    if (data.length === 0) { list.innerHTML = '<p class="empty-msg">Пока нет ачивок.</p>'; return; }
-    list.innerHTML = '';
-    data.forEach(a => { list.innerHTML += `<div class="achievement-card"><h4>🏆 ${a.title}</h4><p>${a.description || 'Описание отсутствует'}</p></div>`; });
-  }
-
-  async function loadSalaries() {
-    const { data, error } = await supabaseClient.from('salaries').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false });
-    const list = document.getElementById('salaries-list');
-    if (error) { list.innerHTML = 'Ошибка: ' + error.message; return; }
-    if (data.length === 0) { list.innerHTML = '<p class="empty-msg">Пока нет начислений.</p>'; return; }
-    list.innerHTML = '';
-    data.forEach(s => { list.innerHTML += `<div class="salary-card"><h4>💰 ${s.amount} adena</h4><p>${s.month} · Статус: ${s.status}</p></div>`; });
-  }
-
-  async function signOut() {
-    await supabaseClient.auth.signOut();
-    window.location.href = 'index.html';
-  }
-
-  checkUser();
-</script>
-</body>
-</html>
+    const isMain = document.getElementById
