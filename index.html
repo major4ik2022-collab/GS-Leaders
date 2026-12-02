@@ -182,6 +182,30 @@
   
   .btn-group-center { text-align: center; margin-top: 30px; }
 
+  /* Блок с Mumble */
+  .mumble-info {
+    background: #161921;
+    border: 1px solid #333;
+    border-radius: 8px;
+    padding: 20px;
+    margin-top: 20px;
+    text-align: center;
+  }
+  .mumble-info p { margin-bottom: 10px; color: #ccc; }
+  .mumble-info strong { color: #d4af37; }
+  .mumble-copy-btn {
+    background: #333;
+    color: #fff;
+    border: 1px solid #555;
+    padding: 8px 15px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    margin-top: 10px;
+    transition: background 0.3s;
+  }
+  .mumble-copy-btn:hover { background: #555; }
+
   footer {
     text-align: center;
     padding: 40px 20px;
@@ -299,6 +323,15 @@
       <p>18:00 – 19:00 — Temple War<br>20:00 – 22:00 — Осада замка</p>
     </div>
   </div>
+
+  <!-- Блок с Mumble -->
+  <div class="mumble-info">
+    <p>🎙️ <strong>Наш голосовой сервер Mumble:</strong></p>
+    <p>Адрес: <strong>s2.mumble-voip.com</strong></p>
+    <p>Порт: <strong>25886</strong> &nbsp;|&nbsp; Пароль: <strong>555333</strong></p>
+    <button class="mumble-copy-btn" onclick="copyMumble()">Скопировать данные</button>
+    <p id="copy-status" style="color: #2ecc71; margin-top: 10px; font-size: 0.9rem; display: none;">Данные скопированы!</p>
+  </div>
 </section>
 
 <section id="recruit">
@@ -332,6 +365,7 @@
 <footer>
   <p>GangSquad · Scryde x50 · 2026</p>
   <p style="margin-top: 10px;">Клан-лидер: <strong>Чемодан</strong> · ПЛ: <strong>AMG-POWER</strong></p>
+  <p style="margin-top: 5px; font-size: 0.8rem; color: #555;">Mumble: s2.mumble-voip.com:25886 (пароль: 555333)</p>
 </footer>
 
 <!-- МОДАЛЬНЫЕ ОКНА -->
@@ -381,6 +415,7 @@
     <h3>🎙️ Живое общение</h3>
     <p>У нас есть Mumble-сервер. Мы общаемся голосом во время игры, шутим и обсуждаем планы.</p>
     <p>Микрофон — не обязателен, но желателен. Главное — адекватность и отсутствие токсичности.</p>
+    <p style="margin-top: 15px; color: #d4af37;">Сервер: s2.mumble-voip.com:25886 (пароль: 555333)</p>
   </div>
 </div>
 
@@ -408,6 +443,16 @@
     if (event.target.classList.contains('modal')) {
       event.target.style.display = 'none';
     }
+  }
+
+  // Функция для копирования данных Mumble
+  function copyMumble() {
+    const text = "s2.mumble-voip.com, порт 25886, пароль 555333";
+    navigator.clipboard.writeText(text).then(() => {
+      const status = document.getElementById('copy-status');
+      status.style.display = 'block';
+      setTimeout(() => { status.style.display = 'none'; }, 3000);
+    });
   }
 
   async function signUp() {
