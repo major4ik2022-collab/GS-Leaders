@@ -108,7 +108,7 @@
     </div>
 
     <div class="admin-section">
-      <h2>👥 Управление составом и правами (Роли)</h2>
+      <h2>👥 Управление составом и правами</h2>
       <div id="users-admin-list">Загрузка...</div>
     </div>
   </div>
@@ -120,6 +120,7 @@
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   let currentUser = null;
+  let currentRole = 'member'; // По умолчанию
   let allProfiles = [];
   let allParties = [];
 
@@ -130,12 +131,12 @@
     currentUser = session.user;
     const { data: profile } = await supabaseClient.from('profiles').select('role').eq('id', currentUser.id).single();
     
-    // Проверка: пускать только Лидера и ПЛа
     if (!profile || (profile.role !== 'leader' && profile.role !== 'pl')) {
       document.getElementById('auth-error').style.display = 'block';
       return;
     }
     
+    currentRole = profile.role;
     document.getElementById('admin-content').style.display = 'block';
     loadAllData();
   }
@@ -174,7 +175,6 @@
   async function loadUsers() {
     const { data: profiles } = await supabaseClient.from('profiles').select('*').order('username', { ascending: true });
     allProfiles = profiles || [];
-    
     const { data: twinks } = await supabaseClient.from('twinks').select('*');
 
     const achSelect = document.getElementById('ach-user-id');
@@ -198,7 +198,20 @@
         partyOptions += `<option value="${pt.id}" ${p.party_id === pt.id ? 'selected' : ''}>${pt.name}</option>`;
       });
 
-      // ВЫДАЧА ПРАВ: Выводим кнопки смены роли
+      // ЛОГИКА ПРАВ: Только Лидер видит кнопки выдачи ролей
+      let roleButtons = '';
+      if (currentRole === 'leader') {
+        roleButtons = `
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn btn-small" onclick="changeRole('${p.id}', 'member')">Сделать Рядовым</button>
+            <button class="btn btn-small" onclick="changeRole('${p.id}', 'pl')" style="border-color: #0088cc; color: #0088cc;">Дать ПЛ</button>
+            <button class="btn btn-small" onclick="changeRole('${p.id}', 'leader')" style="border-color: var(--accent); color: var(--accent);">Дать Лидера</button>
+          </div>
+        `;
+      } else {
+        roleButtons = `<span style="color: var(--muted); font-size: 0.85rem;">(Только Лидер может менять права)</span>`;
+      }
+
       list.innerHTML += `
         <div class="user-list-item" style="flex-direction: column; align-items: stretch; gap: 10px;">
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
@@ -206,11 +219,7 @@
               <strong style="font-size: 1.2rem;">${displayName}</strong>
               <span>Роль: <b>${p.role}</b> | Персонажи: ${twinksHtml}</span>
             </div>
-            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-              <button class="btn btn-small" onclick="changeRole('${p.id}', 'member')">Сделать Рядовым</button>
-              <button class="btn btn-small" onclick="changeRole('${p.id}', 'pl')" style="border-color: #0088cc; color: #0088cc;">Дать ПЛ</button>
-              <button class="btn btn-small" onclick="changeRole('${p.id}', 'leader')" style="border-color: var(--accent); color: var(--accent);">Дать Лидера</button>
-            </div>
+            ${roleButtons}
           </div>
           <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 5px;">
             <div style="flex: 2; min-width: 200px;">
@@ -231,13 +240,15 @@
   }
 
   async function changeRole(userId, newRole) {
-    const { error } = await supabaseClient.from('profiles').update({ role: newRole }).eq('id', userId);
-    if (error) {
-      alert('Ошибка при смене прав: ' + error.message);
-    } else {
-      alert('Права успешно обновлены!');
-      loadUsers(); // Перезагружаем список
+    // Защита на уровне JS
+    if (currentRole !== 'leader') {
+      alert('Ошибка: Только Лидер может менять права!');
+      return;
     }
+
+    const { error } = await supabaseClient.from('profiles').update({ role: newRole }).eq('id', userId);
+    if (error) alert('Ошибка при смене прав: ' + error.message);
+    else { alert('Права успешно обновлены!'); loadUsers(); }
   }
 
   async function saveUserMeta(userId) {
