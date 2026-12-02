@@ -109,21 +109,21 @@
 <section id="about">
   <h2>О клане</h2>
   <div class="cards">
-    <div class="card" onclick="document.getElementById('recruit-modal').style.display='flex'">
+    <div class="card" onclick="openRecruitModal('Помощь новичкам')">
       <h3>Помощь и развитие</h3>
-      <p>Поможем с освоением игры, подскажем по билдам и экипировке.</p>
+      <p>Поможем с освоением игры, подскажем по билдам, прокачке твинов и экипировке.</p>
     </div>
-    <div class="card" onclick="document.getElementById('recruit-modal').style.display='flex'">
+    <div class="card" onclick="openRecruitModal('PvE и PvP контент')">
       <h3>PvE и PvP</h3>
-      <p>Совместные походы на эпиков, фарм, Олимпиада и стычки за споты.</p>
+      <p>Совместные походы на эпических боссов, фарм инстансов, Олимпиада и стычки за споты.</p>
     </div>
-    <div class="card" onclick="document.getElementById('recruit-modal').style.display='flex'">
-      <h3>Осады и события</h3>
-      <p>Регулярное участие в осадах замков и Territory War.</p>
+    <div class="card" onclick="openRecruitModal('Осады и КМы')">
+      <h3>Осады и КМы</h3>
+      <p>Обязательное участие в осадах замков, захвате КХ, эпиках и клановых мероприятиях (КМ).</p>
     </div>
-    <div class="card" onclick="document.getElementById('recruit-modal').style.display='flex'">
+    <div class="card" onclick="openRecruitModal('Общение и связь')">
       <h3>Живое общение</h3>
-      <p>Активный Mumble, шутки, поддержка и командная игра.</p>
+      <p>Организованный Mumble для координации на праймах, адекватный коллектив и взаимовыручка.</p>
     </div>
   </div>
 </section>
@@ -133,7 +133,7 @@
   <div class="cards">
     <div class="card" onclick="openRecruitModal('Соло-игрок')">
       <h3>Соло-игрок</h3>
-      <p>Ищешь свой КП и хочешь играть в команде, а не в одиночку.</p>
+      <p>Ищешь свой КП и хочешь играть в сильной команде, а не в одиночку.</p>
     </div>
     <div class="card" onclick="openRecruitModal('Мини-группа (2-5)')">
       <h3>Мини-группа (2-5)</h3>
@@ -141,7 +141,7 @@
     </div>
     <div class="card" onclick="openRecruitModal('Фулл-пак (6/9)')">
       <h3>Фулл-пак (6/9)</h3>
-      <p>Сыгранный состав 6+ человек с амбициями.</p>
+      <p>Сыгранный состав 6+ человек с амбициями и готовностью к КМам.</p>
     </div>
   </div>
 </section>
@@ -159,7 +159,7 @@
 <div id="recruit-modal" class="modal">
   <div class="modal-content">
     <span class="close-x" onclick="document.getElementById('recruit-modal').style.display='none'">&times;</span>
-    <h3>Заявка: <span id="modal-type-title" style="color: #fff;">В клан</span></h3>
+    <h3>Заявка / Вопрос: <span id="modal-type-title" style="color: #fff;"></span></h3>
     <form id="recruit-form" onsubmit="sendRecruitForm(event)">
       <input type="text" id="form-nick" placeholder="Ваш ник в игре" required>
       <input type="text" id="form-telegram" placeholder="Telegram (@username)" required>
@@ -209,7 +209,7 @@
     const comment = document.getElementById('form-comment').value;
     const recipient = document.getElementById('form-recipient').value;
 
-    const text = `Заявка в GangSquad!\nТип: ${type}\nНик: ${nick}\nТГ: ${tg}\nКласс: ${cls}\nКомм: ${comment}`;
+    const text = `Заявка/Вопрос в GangSquad!\nИнтересует: ${type}\nНик: ${nick}\nТГ: ${tg}\nКласс: ${cls}\nКомм: ${comment}`;
     const encodedText = encodeURIComponent(text);
     
     window.open(`https://t.me/${recipient}?text=${encodedText}`, '_blank');
