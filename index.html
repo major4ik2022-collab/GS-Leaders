@@ -4,8 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GangSquad — Scryde x50 · Набор открыт</title>
-<!-- Иконка сайта (если загрузишь logo.png, она подтянется) -->
-<link rel="icon" type="image/png" href="logo.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -36,7 +34,6 @@
   }
   .header-content { position: relative; z-index: 1; }
   
-  /* Контейнер для логотипа и названия */
   .logo-container {
     display: flex;
     align-items: center;
@@ -46,19 +43,12 @@
     flex-wrap: wrap;
   }
 
-  /* Твоя картинка значка */
-  .clan-logo-img {
-    width: 100px;
-    height: 100px;
-    object-fit: contain;
-    filter: drop-shadow(0 0 15px rgba(80, 200, 120, 0.8));
+  /* Стильный SVG логотип */
+  .clan-logo-svg {
+    width: 110px;
+    height: 110px;
+    filter: drop-shadow(0 0 20px rgba(80, 200, 120, 0.8));
     flex-shrink: 0;
-  }
-
-  /* Иконка орла */
-  .eagle-icon {
-    font-size: 3.5rem;
-    filter: drop-shadow(0 0 10px rgba(80, 200, 120, 0.6));
   }
 
   h1 {
@@ -271,10 +261,32 @@
   </div>
   
   <div class="header-content">
-    <!-- Логотип и название с орлом -->
+    <!-- Новый стильный SVG логотип -->
     <div class="logo-container">
-      <img src="logo.png" alt="GangSquad Logo" class="clan-logo-img">
-      <span class="eagle-icon">🦅</span>
+      <svg class="clan-logo-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#2e8b57;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#0a0f0d;stop-opacity:1" />
+          </linearGradient>
+          <linearGradient id="textGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" style="stop-color:#50c878;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#2e8b57;stop-opacity:1" />
+          </linearGradient>
+        </defs>
+        
+        <!-- Форма щита -->
+        <path d="M 50 5 L 90 20 L 90 60 Q 90 85 50 95 Q 10 85 10 60 L 10 20 Z" fill="url(#shieldGrad)" stroke="#50c878" stroke-width="3" />
+        
+        <!-- Внутренняя окантовка -->
+        <path d="M 50 15 L 80 25 L 80 55 Q 80 75 50 85 Q 20 75 20 55 L 20 25 Z" fill="none" stroke="#1e5631" stroke-width="2" />
+        
+        <!-- Буква G -->
+        <path d="M 65 45 A 20 20 0 1 0 50 70 L 50 55 L 35 55" fill="none" stroke="url(#textGrad)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+        
+        <!-- Стрелка вверх-вправо (символ роста) -->
+        <path d="M 70 30 L 85 15 M 70 15 L 85 15 L 85 30" fill="none" stroke="#50c878" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
       <h1>GANGSQUAD</h1>
     </div>
     <div class="subtitle">Scryde x50 · Активный клан · Набор открыт</div>
