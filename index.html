@@ -12,7 +12,7 @@
   html { scroll-behavior: smooth; }
   body {
     font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    background-color: #030504; /* Почти черный фон */
+    background-color: #030504;
     color: #d1e0d7;
     line-height: 1.7;
     overflow-x: hidden;
@@ -21,93 +21,111 @@
       radial-gradient(circle at 85% 30%, rgba(0, 255, 100, 0.08) 0%, transparent 50%);
   }
 
-  /* Шапка */
+  /* Шапка-баннер */
   header {
     position: relative;
-    text-align: center;
-    padding: 40px 20px 40px;
-    background: #030504;
+    width: 100%;
+    height: 450px; /* Фиксированная высота баннера */
+    background-color: #030504;
     overflow: hidden;
+    border-bottom: 1px solid rgba(80, 200, 120, 0.3);
+  }
+
+  /* Твоя картинка (Баннер) */
+  .header-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    /* Растягиваем на всю ширину, сохраняя пропорции (обрезка лишнего) */
+    object-fit: cover; 
+    object-position: center 30%; /* Центрируем орла */
+    
+    /* Слияние с фоном */
+    mix-blend-mode: screen; 
+    filter: contrast(1.1) brightness(1.1) drop-shadow(0 0 30px rgba(0, 255, 100, 0.3));
+    
+    /* Плавное растворение краев */
+    -webkit-mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+    mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+  }
+
+  /* Затемнение для читаемости текста */
+  .header-overlay {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(to right, rgba(3,5,4,0.8) 0%, transparent 30%, transparent 70%, rgba(3,5,4,0.8) 100%);
+    pointer-events: none;
+  }
+
+  /* Контент в шапке (Кнопка входа) */
+  .header-content {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    height: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
     display: flex;
     flex-direction: column;
-    align-items: center;
+    justify-content: space-between;
+    padding: 20px;
   }
 
-  /* Контейнер для логотипа */
-  .logo-container {
-    position: relative;
-    width: 100%;
-    max-width: 900px;
+  #auth-section {
+    align-self: flex-end;
     display: flex;
-    justify-content: center;
     align-items: center;
-    margin-bottom: -20px; /* Наложение на заголовок */
+    gap: 10px;
   }
 
-  /* Твоя картинка значка (влитая в фон) */
-  .clan-logo-img {
-    width: 100%;
-    max-width: 800px;
-    height: auto;
-    object-fit: contain;
-    
-    /* Магия для слияния с фоном */
-    mix-blend-mode: screen; /* Убирает черный фон, оставляет только свечение */
-    -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,1) 50%, rgba(0,0,0,0) 80%);
-    mask-image: radial-gradient(circle, rgba(0,0,0,1) 50%, rgba(0,0,0,0) 80%);
-    
-    filter: drop-shadow(0 0 30px rgba(0, 255, 100, 0.4)) contrast(1.2);
-    animation: pulse 4s infinite alternate;
-  }
-  @keyframes pulse {
-    0% { transform: scale(1); filter: drop-shadow(0 0 20px rgba(0, 255, 100, 0.3)) contrast(1.1); }
-    100% { transform: scale(1.02); filter: drop-shadow(0 0 40px rgba(0, 255, 100, 0.7)) contrast(1.3); }
+  /* Блок с названием, который мы опускаем вниз */
+  .title-block {
+    text-align: center;
+    margin-bottom: 20px;
   }
 
+  /* Приятная надпись клана */
   h1 {
-    position: relative;
-    z-index: 2;
-    font-size: 4.5rem;
-    font-weight: 900;
+    font-size: 4rem;
+    font-weight: 300; /* Более тонкий и элегантный шрифт */
+    font-family: 'Segoe UI', Roboto, Helvetica, sans-serif; /* Современный шрифт */
     color: #ffffff;
-    letter-spacing: 8px;
+    letter-spacing: 15px; /* Широкое расстояние между буквами */
     text-transform: uppercase;
     margin: 0;
-    font-family: 'Impact', 'Arial Black', sans-serif;
-    /* Мощный неоновый свет */
     text-shadow: 
-      0 0 10px rgba(255, 255, 255, 0.8),
-      0 0 20px rgba(80, 200, 120, 0.8),
-      0 0 40px rgba(80, 200, 120, 0.6),
-      0 0 80px rgba(0, 255, 85, 0.4);
+      0 0 10px rgba(80, 200, 120, 0.8),
+      0 0 20px rgba(80, 200, 120, 0.4);
   }
   
   .subtitle {
-    position: relative;
-    z-index: 2;
-    font-size: 1.2rem;
+    font-size: 1rem;
     color: #50c878;
-    letter-spacing: 4px;
-    margin-bottom: 40px;
+    letter-spacing: 5px;
     text-transform: uppercase;
-    text-shadow: 0 0 10px rgba(80, 200, 120, 0.5);
+    font-weight: 600;
+    margin-top: 5px;
+    text-shadow: 0 0 5px rgba(80, 200, 120, 0.5);
   }
 
-  .banner-container {
+  /* Блок под шапкой (для остального контента) */
+  .main-banner-container {
     max-width: 1000px;
-    margin: 0 auto;
+    margin: -30px auto 40px; /* Наложение на шапку */
     border-radius: 12px;
     overflow: hidden;
-    box-shadow: 0 0 40px rgba(0, 255, 100, 0.15);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8), 0 0 20px rgba(0, 255, 100, 0.15);
     border: 1px solid rgba(80, 200, 120, 0.3);
     position: relative;
-    z-index: 2;
+    z-index: 20;
   }
   .banner-img { width: 100%; display: block; }
 
   /* Навигация */
   nav {
-    background: rgba(3, 5, 4, 0.8);
+    background: rgba(3, 5, 4, 0.9);
     backdrop-filter: blur(10px);
     padding: 15px;
     text-align: center;
@@ -115,6 +133,7 @@
     top: 0;
     z-index: 100;
     border-bottom: 1px solid rgba(80, 200, 120, 0.2);
+    margin-bottom: 20px;
   }
   nav a {
     color: #50c878;
@@ -128,68 +147,40 @@
   }
   nav a:hover { color: #fff; text-shadow: 0 0 10px #50c878; }
 
-  section { max-width: 1000px; margin: 0 auto; padding: 80px 20px; position: relative; z-index: 2;}
+  /* ... ОСТАЛЬНЫЕ СТИЛИ (карточки, прайм, кнопки, модалки) ... */
+  section { max-width: 1000px; margin: 0 auto; padding: 60px 20px; position: relative; z-index: 2;}
   section h2 {
-    font-size: 2.5rem;
-    color: #fff;
-    margin-bottom: 40px;
-    text-align: center;
-    position: relative;
-    text-transform: uppercase;
-    letter-spacing: 3px;
+    font-size: 2.5rem; color: #fff; margin-bottom: 40px; text-align: center;
+    position: relative; text-transform: uppercase; letter-spacing: 3px;
     text-shadow: 0 0 15px rgba(80, 200, 120, 0.6);
   }
   section h2::after {
-    content: '';
-    display: block;
-    width: 80px;
-    height: 2px;
-    background: #50c878;
-    margin: 15px auto 0;
-    box-shadow: 0 0 10px #50c878;
+    content: ''; display: block; width: 80px; height: 2px;
+    background: #50c878; margin: 15px auto 0; box-shadow: 0 0 10px #50c878;
   }
 
-  /* Карточки (Стекло с неоном) */
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; }
   .card {
-    background: rgba(10, 20, 15, 0.6);
-    backdrop-filter: blur(5px);
-    padding: 30px;
-    border-radius: 15px;
-    border: 1px solid rgba(80, 200, 120, 0.2);
-    transition: all 0.3s ease;
-    text-align: center;
-    cursor: pointer;
-    position: relative;
-    overflow: hidden;
+    background: rgba(10, 20, 15, 0.6); backdrop-filter: blur(5px); padding: 30px;
+    border-radius: 15px; border: 1px solid rgba(80, 200, 120, 0.2);
+    transition: all 0.3s ease; text-align: center; cursor: pointer;
+    position: relative; overflow: hidden;
   }
   .card::before {
-    content: '';
-    position: absolute;
-    top: 0; left: -100%; width: 100%; height: 100%;
+    content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
     background: linear-gradient(90deg, transparent, rgba(80, 200, 120, 0.1), transparent);
     transition: left 0.5s;
   }
   .card:hover::before { left: 100%; }
-  .card:hover {
-    transform: translateY(-8px);
-    border-color: #50c878;
-    box-shadow: 0 10px 30px rgba(0, 255, 100, 0.15);
-  }
+  .card:hover { transform: translateY(-8px); border-color: #50c878; box-shadow: 0 10px 30px rgba(0, 255, 100, 0.15); }
   .card .icon { font-size: 3rem; margin-bottom: 15px; display: block; filter: drop-shadow(0 0 10px #50c878); }
   .card h3 { color: #50c878; font-size: 1.4rem; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px;}
   .card p { color: #a0c0a0; font-size: 1rem; }
 
-  /* Прайм */
   .prime-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
   .prime-item {
-    background: rgba(10, 20, 15, 0.6);
-    backdrop-filter: blur(5px);
-    padding: 20px;
-    border-radius: 8px;
-    border-left: 3px solid #50c878;
-    text-align: center;
-    transition: 0.3s;
+    background: rgba(10, 20, 15, 0.6); backdrop-filter: blur(5px); padding: 20px;
+    border-radius: 8px; border-left: 3px solid #50c878; text-align: center; transition: 0.3s;
   }
   .prime-item:hover { background: rgba(20, 40, 30, 0.8); box-shadow: 0 0 15px rgba(80, 200, 120, 0.2); }
   .prime-item.highlight { border-left-color: #00ff55; background: rgba(0, 255, 85, 0.05); }
@@ -197,96 +188,51 @@
   .prime-item p { color: #a0c0a0; font-size: 0.95rem; margin-bottom: 5px; }
   .prime-item .epic { color: #50c878; font-size: 0.85rem; display: block; margin-top: 8px; border-top: 1px solid rgba(80, 200, 120, 0.2); padding-top: 8px; }
 
-  /* Цитата */
   .quote-block {
-    text-align: center;
-    padding: 60px 20px;
+    text-align: center; padding: 60px 20px;
     background: linear-gradient(to right, transparent, rgba(80, 200, 120, 0.05), transparent);
-    border-top: 1px solid rgba(80, 200, 120, 0.2);
-    border-bottom: 1px solid rgba(80, 200, 120, 0.2);
+    border-top: 1px solid rgba(80, 200, 120, 0.2); border-bottom: 1px solid rgba(80, 200, 120, 0.2);
   }
   .quote-block p { font-size: 1.5rem; font-style: italic; color: #50c878; max-width: 800px; margin: 0 auto; text-shadow: 0 0 10px rgba(80, 200, 120, 0.3);}
   .quote-block span { display: block; margin-top: 15px; color: #4a6b56; font-size: 1rem; }
 
-  /* Кнопки (Неоновые) */
   .btn {
-    display: inline-block;
-    background: transparent;
-    color: #50c878;
-    padding: 15px 35px;
-    text-decoration: none;
-    border-radius: 5px;
-    font-weight: bold;
-    font-size: 1.1rem;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    transition: all 0.3s ease;
-    border: 2px solid #50c878;
-    cursor: pointer;
-    position: relative;
-    overflow: hidden;
+    display: inline-block; background: transparent; color: #50c878; padding: 15px 35px;
+    text-decoration: none; border-radius: 5px; font-weight: bold; font-size: 1.1rem;
+    text-transform: uppercase; letter-spacing: 2px; transition: all 0.3s ease;
+    border: 2px solid #50c878; cursor: pointer; position: relative; overflow: hidden;
     box-shadow: 0 0 10px rgba(80, 200, 120, 0.2), inset 0 0 10px rgba(80, 200, 120, 0.1);
   }
-  .btn:hover {
-    background: #50c878;
-    color: #030504;
-    box-shadow: 0 0 30px rgba(80, 200, 120, 0.6);
-  }
+  .btn:hover { background: #50c878; color: #030504; box-shadow: 0 0 30px rgba(80, 200, 120, 0.6); }
   .btn-telegram { border-color: #0088cc; color: #0088cc; box-shadow: 0 0 10px rgba(0, 136, 204, 0.2); }
   .btn-telegram:hover { background: #0088cc; color: #fff; box-shadow: 0 0 30px rgba(0, 136, 204, 0.6); }
   .btn-group { border-color: #2AABEE; color: #2AABEE; box-shadow: 0 0 10px rgba(42, 171, 238, 0.2); }
   .btn-group:hover { background: #2AABEE; color: #fff; box-shadow: 0 0 30px rgba(42, 171, 238, 0.6); }
-  
   .btn-group-center { text-align: center; margin-top: 30px; }
 
-  /* Блок с Mumble */
   .mumble-info {
-    background: rgba(10, 20, 15, 0.8);
-    border: 1px solid rgba(80, 200, 120, 0.3);
-    border-radius: 8px;
-    padding: 25px;
-    margin-top: 30px;
-    text-align: center;
+    background: rgba(10, 20, 15, 0.8); border: 1px solid rgba(80, 200, 120, 0.3);
+    border-radius: 8px; padding: 25px; margin-top: 30px; text-align: center;
     box-shadow: 0 0 20px rgba(0, 255, 100, 0.1);
   }
   .mumble-info p { margin-bottom: 10px; color: #a0c0a0; }
   .mumble-info strong { color: #50c878; text-shadow: 0 0 5px rgba(80, 200, 120, 0.5);}
   .mumble-copy-btn {
-    background: transparent;
-    color: #50c878;
-    border: 1px solid #50c878;
-    padding: 8px 15px;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 0.9rem;
-    margin-top: 10px;
-    transition: all 0.3s;
+    background: transparent; color: #50c878; border: 1px solid #50c878;
+    padding: 8px 15px; border-radius: 4px; cursor: pointer; font-size: 0.9rem;
+    margin-top: 10px; transition: all 0.3s;
   }
   .mumble-copy-btn:hover { background: #50c878; color: #000; }
 
   footer {
-    text-align: center;
-    padding: 40px 20px;
-    background: #020302;
-    border-top: 1px solid rgba(80, 200, 120, 0.1);
-    color: #4a6b56;
-    font-size: 0.9rem;
+    text-align: center; padding: 40px 20px; background: #020302;
+    border-top: 1px solid rgba(80, 200, 120, 0.1); color: #4a6b56; font-size: 0.9rem;
   }
   footer a { color: #50c878; text-decoration: none; transition: 0.3s;}
   footer a:hover { text-shadow: 0 0 10px #50c878; }
 
-  /* Модальные окна */
   .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 1000; justify-content: center; align-items: center; backdrop-filter: blur(10px); }
-  .modal-content { 
-    background: #050a07; 
-    padding: 40px; 
-    border-radius: 12px; 
-    width: 100%; 
-    max-width: 500px; 
-    border: 1px solid #50c878; 
-    box-shadow: 0 0 50px rgba(80, 200, 120, 0.2); 
-    position: relative; 
-  }
+  .modal-content { background: #050a07; padding: 40px; border-radius: 12px; width: 100%; max-width: 500px; border: 1px solid #50c878; box-shadow: 0 0 50px rgba(80, 200, 120, 0.2); position: relative; }
   .modal-content h3 { color: #50c878; margin-bottom: 20px; text-align: center; font-size: 1.5rem; text-transform: uppercase; letter-spacing: 2px;}
   .modal-content p { color: #a0c0a0; margin-bottom: 15px; font-size: 1rem; }
   .modal-content ul { color: #a0c0a0; margin-left: 20px; margin-bottom: 20px; }
@@ -296,11 +242,9 @@
   .modal-content button:hover { background: #fff; box-shadow: 0 0 20px rgba(80, 200, 120, 0.5);}
   .modal-content .close-btn { background: #222; color: #fff; }
   .modal-content .close-btn:hover { background: #444; box-shadow: none;}
-  
   .close-x { position: absolute; top: 10px; right: 15px; font-size: 1.5rem; color: #50c878; cursor: pointer; transition: color 0.3s; }
   .close-x:hover { color: #fff; text-shadow: 0 0 10px #fff;}
 
-  #auth-section { position: absolute; top: 25px; right: 25px; z-index: 10; display: flex; align-items: center; gap: 10px; }
   .user-email { color: #50c878; font-weight: bold; font-size: 0.9rem; }
   .auth-btn-small { padding: 8px 15px; font-size: 0.9rem; }
 </style>
@@ -308,22 +252,26 @@
 <body>
 
 <header>
-  <div id="auth-section">
-    <button id="login-btn" class="btn auth-btn-small" onclick="document.getElementById('auth-modal').style.display='flex'">Войти</button>
-  </div>
-  
+  <!-- Картинка на фоне шапки -->
+  <img src="logo.png" alt="GangSquad Background" class="header-bg">
+  <div class="header-overlay"></div>
+
   <div class="header-content">
-    <div class="logo-container">
-      <!-- Твоя картинка с орлом (влитая в фон) -->
-      <img src="logo.png" alt="GangSquad Logo" class="clan-logo-img">
+    <div id="auth-section">
+      <button id="login-btn" class="btn auth-btn-small" onclick="document.getElementById('auth-modal').style.display='flex'">Войти</button>
     </div>
-    <h1>GANGSQUAD</h1>
-    <div class="subtitle">Scryde x50 · Активный клан · Набор открыт</div>
-    <div class="banner-container">
-      <img src="banner.jpg" alt="GangSquad Team" class="banner-img">
+    
+    <div class="title-block">
+      <h1>GANGSQUAD</h1>
+      <div class="subtitle">Scryde x50 · Активный клан</div>
     </div>
   </div>
 </header>
+
+<!-- Основной баннер с персонажами -->
+<div class="main-banner-container">
+  <img src="banner.jpg" alt="GangSquad Team" class="banner-img">
+</div>
 
 <nav>
   <a href="#about">🦅 О клане</a>
@@ -332,6 +280,7 @@
   <a href="#contacts">🦅 Контакты</a>
 </nav>
 
+<!-- ... (СЕКЦИИ ABOUT, PRIME, RECRUIT, CONTACTS - БЕЗ ИЗМЕНЕНИЙ) ... -->
 <section id="about">
   <h2>О клане</h2>
   <p style="text-align: center; max-width: 800px; margin: 0 auto 40px; color: #a0c0a0; font-size: 1.1rem;">
