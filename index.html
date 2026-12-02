@@ -48,6 +48,7 @@
   .card:hover { border-color: var(--accent); transform: translateY(-4px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), var(--glow); }
   .card p { color: var(--muted); font-size: 0.93rem; }
   
+  /* АДМИН ПАНЕЛЬ */
   .admin-panel { display: none; background: rgba(0,0,0,0.7); border: 1px solid var(--accent); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
   .admin-panel h3 { color: var(--accent); margin-bottom: 15px; font-size: 1.1rem; }
   .admin-controls { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -58,6 +59,7 @@
   .btn-dead { border-color: #e74c3c; color: #e74c3c; }
   .btn-dead:hover { background: #e74c3c; color: #fff; box-shadow: 0 0 15px rgba(231, 76, 60, 0.5); }
 
+  /* ТАБЛИЦА */
   .table-container { width: 100%; overflow-x: auto; margin-top: 1.5rem; background: rgba(0,0,0,0.4); border-radius: 12px; border: 1px solid var(--border); }
   table { width: 100%; border-collapse: collapse; text-align: left; }
   th, td { padding: 15px 20px; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
@@ -69,6 +71,16 @@
   .timer.alive { color: var(--accent); text-shadow: var(--glow); animation: pulse 1.5s infinite; }
   @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
   
+  /* ПАКИ */
+  .party-card { background: rgba(0,0,0,0.5); border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-bottom: 15px; transition: 0.3s; }
+  .party-card:hover { border-color: var(--accent); box-shadow: 0 0 15px rgba(57, 255, 20, 0.1); }
+  .party-title { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 10px; }
+  .party-title h3 { margin: 0; font-size: 1.2rem; }
+  .party-members { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+  .member-row { display: flex; justify-content: space-between; background: rgba(57, 255, 20, 0.03); padding: 8px 12px; border-radius: 5px; border-left: 2px solid var(--accent); }
+  .member-name { font-weight: 600; color: #fff; }
+  .member-class { color: var(--muted); font-size: 0.85em; font-style: italic; }
+
   .mumble-block { background: linear-gradient(135deg, rgba(57, 255, 20, 0.08), rgba(0, 0, 0, 0.4)); border: 1px solid var(--border-strong); border-radius: 12px; padding: 1.8rem; margin-top: 2rem; position: relative; overflow: hidden; }
   .mumble-block::before { content:''; position: absolute; top:0; left:0; width: 4px; height: 100%; background: var(--accent); box-shadow: var(--glow); }
   .mumble-line { margin-bottom: 0.5rem; font-size: 0.95rem; }
@@ -131,7 +143,7 @@
 <header>
   <div class="container">
     <a href="#hero" class="brand"><img src="logo.png" alt="GangSquad logo" onerror="this.style.display='none'">GANGSQUAD</a>
-    <nav><a href="#about">О клане</a><a href="#epics">Эпики</a><a href="#mumble">Mumble</a><a href="#join">Набор</a><a href="#telegram">Telegram</a></nav>
+    <nav><a href="#about">О клане</a><a href="#epics">Эпики</a><a href="#parties">Паки</a><a href="#mumble">Mumble</a><a href="#join">Набор</a></nav>
     <div style="display: flex; gap: 10px; align-items: center;">
       <div id="guest-buttons" style="display: none;"><button onclick="openAuth('login')" class="btn" style="border-color: #fff; color: #fff;">Войти</button></div>
       <div id="user-buttons" style="display: none; gap: 10px;">
@@ -183,10 +195,9 @@
     </div>
   </section>
 
+  <!-- ТАЙМЕРЫ -->
   <section id="epics" class="container">
     <h2>Расписание Эпических Боссов (GMT+3)</h2>
-    
-    <!-- ПАНЕЛЬ УПРАВЛЕНИЯ (ВИДНА ТОЛЬКО С ?admin=1) -->
     <div class="admin-panel" id="adminPanel">
       <h3>⚙️ Панель управления таймерами</h3>
       <div class="admin-controls">
@@ -196,15 +207,22 @@
         <button class="btn-admin" onclick="setBossStatus('alive')">✅ Жив (Респ)</button>
         <button class="btn-admin btn-dead" onclick="setBossStatus('dead')">💀 Мертв (Убит)</button>
       </div>
-      <p style="font-size: 0.8rem; color: var(--muted); margin-top: 10px;">* При нажатии "Мертв" таймер запустится автоматически на стандартный респ.</p>
     </div>
-
-    <p style="color: var(--muted); margin-bottom: 1rem;">Таймеры обновляются автоматически. Если босс мертв — вы увидите точное время до его респа.</p>
+    <p style="color: var(--muted); margin-bottom: 1rem;">Таймеры обновляются автоматически.</p>
     <div class="table-container">
       <table>
         <thead><tr><th>Босс</th><th>Ур.</th><th>Статус</th><th>Таймер до респа</th></tr></thead>
         <tbody id="boss-timer-body"></tbody>
       </table>
+    </div>
+  </section>
+
+  <!-- СОСТАВЫ ПАКОВ -->
+  <section id="parties" class="container">
+    <h2>Составы паков (КП)</h2>
+    <p style="color: var(--muted); margin-bottom: 1.5rem;">Ниже представлены сформированные паки клана. Вы можете подать заявку в любой из них.</p>
+    <div id="parties-list">
+      <p class="empty-msg" style="color: var(--muted); text-align: center;">Загрузка данных о паках...</p>
     </div>
   </section>
 
@@ -270,51 +288,36 @@
   document.getElementById('year').textContent = new Date().getFullYear();
 
   // --- ЛОГИКА ТАЙМЕРОВ ---
-  // Время респа в минутах для Scryde x50
   const bossesData = [
     { id: 'qa', name: 'Queen Ant', lvl: 85, respawnMinutes: 60 },
     { id: 'valakas', name: 'Valakas', lvl: 85, respawnMinutes: 180 },
-    { id: 'antharas', name: 'Antharas', lvl: 85, respawnMinutes: 4320 }, // 3 дня
-    { id: 'baium', name: 'Baium', lvl: 83, respawnMinutes: 2880 }, // 2 дня
+    { id: 'antharas', name: 'Antharas', lvl: 85, respawnMinutes: 4320 },
+    { id: 'baium', name: 'Baium', lvl: 83, respawnMinutes: 2880 },
     { id: 'orfen', name: 'Orfen', lvl: 85, respawnMinutes: 180 },
     { id: 'beleth', name: 'Beleth', lvl: 85, respawnMinutes: 2880 },
-    { id: 'core', name: 'Core', lvl: 85, respawnMinutes: 1440 } // 1 день
+    { id: 'core', name: 'Core', lvl: 85, respawnMinutes: 1440 }
   ];
 
   let bossStatuses = JSON.parse(localStorage.getItem('gs_bosses')) || {};
-  
-  // Привязка к времени со скрина (03.12.26 20:30 GMT+3)
-  // Я записываю стартовое время смерти, чтобы таймеры начали считать от времени скрина
   bossesData.forEach(boss => {
     if (!bossStatuses[boss.id]) {
-      // Ставим дату со скрина, чтобы изначально показывало "Мертв"
+      // Привязка к времени со скрина (03.12.26 20:30 GMT+3)
       bossStatuses[boss.id] = { status: 'dead', deadTime: new Date('2026-12-03T20:30:00+03:00').getTime() };
     }
   });
 
-  // Заполняем селект админки
   const selectEl = document.getElementById('admin-boss-select');
-  bossesData.forEach(boss => {
-    selectEl.innerHTML += `<option value="${boss.id}">${boss.name}</option>`;
-  });
+  bossesData.forEach(boss => { selectEl.innerHTML += `<option value="${boss.id}">${boss.name}</option>`; });
 
-  // Отрисовка таблицы
   function renderBossTable() {
     const tbody = document.getElementById('boss-timer-body');
     tbody.innerHTML = '';
-    
     bossesData.forEach(boss => {
       const state = bossStatuses[boss.id];
-      let statusHtml = '';
-      let statusText = '';
-
-      if (state.status === 'alive' || !state.deadTime) {
-        statusHtml = `<span class="timer alive">🔴 ПОЯВИЛСЯ!</span>`;
-        statusText = 'В игре';
-      } else {
-        statusHtml = `<span class="timer" id="timer-${boss.id}">Расчет...</span>`;
-        statusText = 'Убит';
-      }
+      let statusHtml = state.status === 'alive' || !state.deadTime 
+        ? `<span class="timer alive">🔴 ПОЯВИЛСЯ!</span>` 
+        : `<span class="timer" id="timer-${boss.id}">Расчет...</span>`;
+      let statusText = state.status === 'dead' ? 'Убит' : 'В игре';
 
       tbody.innerHTML += `
         <tr>
@@ -322,13 +325,11 @@
           <td>${boss.lvl}</td>
           <td style="color: var(--muted); font-size: 0.9em;">${statusText}</td>
           <td>${statusHtml}</td>
-        </tr>
-      `;
+        </tr>`;
     });
     updateTimers();
   }
 
-  // Обновление таймеров
   function updateTimers() {
     const now = Date.now();
     bossesData.forEach(boss => {
@@ -342,10 +343,7 @@
           localStorage.setItem('gs_bosses', JSON.stringify(bossStatuses));
           renderBossTable();
         } else {
-          const d = Math.floor(diff / (1000 * 60 * 60 * 24));
-          const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-          const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-          const s = Math.floor((diff % (1000 * 60)) / 1000);
+          const d = Math.floor(diff / (1000 * 60 * 60 * 24)), h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)), m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60)), s = Math.floor((diff % (1000 * 60)) / 1000);
           let timeStr = '';
           if (d > 0) timeStr += `${d}д `;
           if (h > 0) timeStr += `${h}ч `;
@@ -356,29 +354,79 @@
     });
   }
 
-  // Логика работы Админ-панели
   function setBossStatus(type) {
     const bossId = selectEl.value;
     if (!bossId) { alert('Выберите босса!'); return; }
-
-    if (type === 'dead') {
-      bossStatuses[bossId] = { status: 'dead', deadTime: Date.now() };
-    } else {
-      bossStatuses[bossId] = { status: 'alive', deadTime: null };
-    }
+    bossStatuses[bossId] = type === 'dead' ? { status: 'dead', deadTime: Date.now() } : { status: 'alive', deadTime: null };
     localStorage.setItem('gs_bosses', JSON.stringify(bossStatuses));
     renderBossTable();
-    alert('Статус обновлен!');
   }
 
-  // Показ панели управления при ?admin=1
   const urlParams = new URLSearchParams(window.location.search);
-  if (urlParams.get('admin') === '1') {
-    document.getElementById('adminPanel').style.display = 'block';
-  }
+  if (urlParams.get('admin') === '1') document.getElementById('adminPanel').style.display = 'block';
 
   renderBossTable();
   setInterval(updateTimers, 1000);
+
+  // --- ЗАГРУЗКА ПАКОВ ---
+  async function loadPartiesForAll() {
+    const container = document.getElementById('parties-list');
+    try {
+      // Получаем паки
+      const { data: parties, error: partyError } = await supabaseClient.from('parties').select('*').order('name');
+      if (partyError) throw partyError;
+
+      // Получаем всех игроков с их твинами (классами)
+      const { data: profiles, error: profError } = await supabaseClient.from('profiles').select('*, twinks(*)');
+      if (profError) throw profError;
+
+      if (!parties || parties.length === 0) {
+        container.innerHTML = '<p style="text-align:center; color:var(--muted);">Пока нет сформированных паков. Создайте их в админке.</p>';
+        return;
+      }
+
+      container.innerHTML = '';
+      
+      parties.forEach(party => {
+        // Ищем игроков, привязанных к этому паку
+        const members = profiles.filter(p => p.party_id === party.id);
+        
+        let membersHtml = '';
+        if (members.length === 0) {
+          membersHtml = '<div style="color: var(--muted); font-size: 0.9em; grid-column: 1 / -1;">Состав пока пуст.</div>';
+        } else {
+          members.forEach(m => {
+            const mainTwink = m.twinks && m.twinks.length > 0 ? m.twinks.find(t => t.is_main) || m.twinks[0] : null;
+            const className = mainTwink ? mainTwink.class : 'Класс не указан';
+            const displayName = m.ingame_name || 'Без ника';
+            
+            membersHtml += `
+              <div class="member-row">
+                <span class="member-name">${displayName}</span>
+                <span class="member-class">${className}</span>
+              </div>
+            `;
+          });
+        }
+
+        container.innerHTML += `
+          <div class="party-card">
+            <div class="party-title">
+              <h3>🛡️ ${party.name}</h3>
+              <span style="color: var(--accent); font-weight: bold; font-size: 0.9rem;">${members.length} чел.</span>
+            </div>
+            <div class="party-members">
+              ${membersHtml}
+            </div>
+          </div>
+        `;
+      });
+
+    } catch (err) {
+      container.innerHTML = `<p style="text-align:center; color:#e74c3c;">Ошибка загрузки паков: ${err.message}</p>`;
+    }
+  }
+  loadPartiesForAll();
 
   // --- АВТОРИЗАЦИЯ ---
   async function checkSession() {
