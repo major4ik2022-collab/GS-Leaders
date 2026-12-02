@@ -58,7 +58,7 @@
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; }
   .card {
     background: rgba(10, 20, 15, 0.6); padding: 30px; border-radius: 15px; border: 1px solid rgba(80, 200, 120, 0.2);
-    transition: 0.3s; text-align: center; cursor: pointer; position: relative; z-index: 2;
+    transition: 0.3s; text-align: center; position: relative; z-index: 2; cursor: pointer;
   }
   .card:hover { transform: translateY(-8px); border-color: #50c878; box-shadow: 0 10px 30px rgba(0, 255, 100, 0.15); }
   .card h3 { font-size: 1.4rem; margin-bottom: 15px; }
@@ -96,8 +96,12 @@
 
   /* Модальные окна */
   .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 1000; justify-content: center; align-items: center; }
-  .modal-content { background: #050a07; padding: 40px; border-radius: 12px; width: 100%; max-width: 500px; border: 1px solid #50c878; position: relative; }
+  .modal-content { background: #050a07; padding: 40px; border-radius: 12px; width: 100%; max-width: 500px; border: 1px solid #50c878; position: relative; box-shadow: 0 0 50px rgba(80,200,120,0.2); }
   .modal-content h3 { margin-bottom: 20px; text-align: center; font-size: 1.5rem; }
+  .modal-content p, .modal-content li { color: #a0c0a0; margin-bottom: 15px; font-size: 1rem; font-family: 'Segoe UI', sans-serif; }
+  .modal-content ul { margin-left: 20px; margin-bottom: 20px; }
+  
+  /* Форма внутри модалки */
   .modal-content input, .modal-content textarea, .modal-content select { width: 100%; padding: 12px; margin-bottom: 15px; background: #000; border: 1px solid rgba(80, 200, 120, 0.3); color: #fff; border-radius: 5px; font-family: 'Segoe UI', sans-serif; }
   .modal-content button { width: 100%; padding: 12px; background: #50c878; color: #000; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; margin-top: 10px; font-family: 'Cinzel', serif; }
   .close-x { position: absolute; top: 10px; right: 15px; font-size: 1.5rem; color: #50c878; cursor: pointer; }
@@ -133,26 +137,25 @@
 <section id="about">
   <h2>О клане</h2>
   <div class="cards">
-    <div class="card" onclick="openRecruitModal('Помощь новичкам')">
+    <div class="card" onclick="openInfoModal('help')">
       <h3>Помощь и развитие</h3>
       <p>Поможем с освоением игры, подскажем по билдам, прокачке твинов и экипировке.</p>
     </div>
-    <div class="card" onclick="openRecruitModal('PvE и PvP контент')">
+    <div class="card" onclick="openInfoModal('pvp')">
       <h3>PvE и PvP</h3>
       <p>Совместные походы на эпических боссов, фарм инстансов, Олимпиада и стычки за споты.</p>
     </div>
-    <div class="card" onclick="openRecruitModal('Осады и КМы')">
+    <div class="card" onclick="openInfoModal('siege')">
       <h3>Осады и КМы</h3>
       <p>Обязательное участие в осадах замков, захвате КХ, эпиках и клановых мероприятиях (КМ).</p>
     </div>
-    <div class="card" onclick="openRecruitModal('Общение и связь')">
+    <div class="card" onclick="openInfoModal('comm')">
       <h3>Живое общение</h3>
       <p>Организованный Mumble для координации на праймах, адекватный коллектив и взаимовыручка.</p>
     </div>
   </div>
 </section>
 
-<!-- СЕКЦИЯ ПРАЙМА И МАМБЛА -->
 <section id="prime">
   <h2>Наш прайм и Эпики</h2>
   <p style="text-align: center; color: #a0c0a0; margin-bottom: 30px;">Мы собираемся в Mumble и играем вместе. Явка на осады и эпиков обязательна.</p>
@@ -219,11 +222,65 @@
   </div>
 </section>
 
+<!-- ИНФО-МОДАЛКИ -->
+<div id="modal-help" class="modal">
+  <div class="modal-content">
+    <span class="close-x" onclick="document.getElementById('modal-help').style.display='none'">&times;</span>
+    <h3>Помощь и развитие</h3>
+    <p>Мы не бросаем новичков на произвол судьбы. Если ты только начал или хочешь сменить класс:</p>
+    <ul>
+      <li>Подскажем актуальные билды под твой класс.</li>
+      <li>Поможем с выбором экипировки, камней и татуировок.</li>
+      <li>Проведем по квестам на саб-классы, нубл и 3-ю профессию.</li>
+      <li>Объясним, как работает рынок и крафт.</li>
+    </ul>
+  </div>
+</div>
+
+<div id="modal-pvp" class="modal">
+  <div class="modal-content">
+    <span class="close-x" onclick="document.getElementById('modal-pvp').style.display='none'">&times;</span>
+    <h3>PvE и PvP</h3>
+    <p>Наши активности:</p>
+    <ul>
+      <li><strong>Эпики:</strong> Фармим Антараса, Валакаса, Баюма, Фринту, Фрею по расписанию прайма.</li>
+      <li><strong>Инстансы:</strong> Регулярные походы в Лабу, Закена, Фринту.</li>
+      <li><strong>Олимпиада:</strong> Помогаем с хиро-фармом и заливами.</li>
+      <li><strong>PvP:</strong> Постоянные стычки за споты и вар-зоны.</li>
+    </ul>
+  </div>
+</div>
+
+<div id="modal-siege" class="modal">
+  <div class="modal-content">
+    <span class="close-x" onclick="document.getElementById('modal-siege').style.display='none'">&times;</span>
+    <h3>Осады и КМы</h3>
+    <p>Для нас осады — это святое. Мы участвуем в:</p>
+    <ul>
+      <li>Осадах замков (Дион, Годдард и др.).</li>
+      <li>Territory War (борьба за территории).</li>
+      <li>Temple War (война храмов).</li>
+      <li>Клановых мероприятиях (КМы) по координации в Mumble.</li>
+    </ul>
+    <p>Явка на осады строго обязательна. За пропуски без предупреждения — исключение.</p>
+  </div>
+</div>
+
+<div id="modal-comm" class="modal">
+  <div class="modal-content">
+    <span class="close-x" onclick="document.getElementById('modal-comm').style.display='none'">&times;</span>
+    <h3>Живое общение</h3>
+    <p>У нас есть Mumble-сервер. Мы общаемся голосом во время игры, шутим и обсуждаем планы на фарм.</p>
+    <p>Микрофон — не обязателен, но желателен. Главное — адекватность, отсутствие токсичности и желание помогать друг другу.</p>
+    <p style="margin-top: 15px; color: #50c878;">Сервер: s2.mumble-voip.com · Port 25886 · Pass 555333</p>
+  </div>
+</div>
+
 <!-- МОДАЛКА ЗАЯВКИ -->
 <div id="recruit-modal" class="modal">
   <div class="modal-content">
     <span class="close-x" onclick="document.getElementById('recruit-modal').style.display='none'">&times;</span>
-    <h3>Заявка / Вопрос: <span id="modal-type-title" style="color: #fff;"></span></h3>
+    <h3>Заявка: <span id="modal-type-title" style="color: #fff;"></span></h3>
     <form id="recruit-form" onsubmit="sendRecruitForm(event)">
       <input type="text" id="form-nick" placeholder="Ваш ник в игре" required>
       <input type="text" id="form-telegram" placeholder="Telegram (@username)" required>
@@ -259,9 +316,19 @@
   const SUPABASE_ANON_KEY = 'sb_publishable_AG6xNnRdIJVZXvvbH8_-3A_u58srwWe';
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+  function openInfoModal(type) {
+    document.getElementById('modal-' + type).style.display = 'flex';
+  }
+
   function openRecruitModal(type) {
     document.getElementById('modal-type-title').innerText = type;
     document.getElementById('recruit-modal').style.display = 'flex';
+  }
+
+  window.onclick = function(event) {
+    if (event.target.classList.contains('modal')) {
+      event.target.style.display = 'none';
+    }
   }
 
   function sendRecruitForm(e) {
@@ -273,7 +340,7 @@
     const comment = document.getElementById('form-comment').value;
     const recipient = document.getElementById('form-recipient').value;
 
-    const text = `Заявка/Вопрос в GangSquad!\nИнтересует: ${type}\nНик: ${nick}\nТГ: ${tg}\nКласс: ${cls}\nКомм: ${comment}`;
+    const text = `Заявка в GangSquad!\nТип: ${type}\nНик: ${nick}\nТГ: ${tg}\nКласс: ${cls}\nКомм: ${comment}`;
     const encodedText = encodeURIComponent(text);
     
     window.open(`https://t.me/${recipient}?text=${encodedText}`, '_blank');
