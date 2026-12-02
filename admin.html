@@ -17,24 +17,37 @@
     background-image: radial-gradient(circle at 50% 0%, rgba(0, 255, 100, 0.05) 0%, transparent 70%);
     min-height: 100vh;
   }
+  
+  /* Общий стиль заголовков */
+  h1, h2, h3 {
+    font-family: 'Cinzel', serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    background: linear-gradient(to bottom, #a8ffb2 0%, #50c878 50%, #0b3d1e 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.8)) drop-shadow(0 0 10px rgba(80, 200, 120, 0.5));
+    letter-spacing: 2px;
+  }
+
   .container { max-width: 900px; margin: 0 auto; background: rgba(10, 20, 15, 0.8); padding: 30px; border-radius: 12px; border: 1px solid rgba(80, 200, 120, 0.3); box-shadow: 0 0 30px rgba(0, 255, 100, 0.1);}
   .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; border-bottom: 1px solid rgba(80, 200, 120, 0.2); padding-bottom: 20px;}
-  h1 { font-family: 'Cinzel', serif; color: #50c878; margin: 0; font-size: 2rem; letter-spacing: 2px; text-shadow: 0 0 10px rgba(80, 200, 120, 0.5);}
-  h2 { color: #50c878; margin-top: 30px; margin-bottom: 20px; font-family: 'Cinzel', serif; letter-spacing: 1px;}
+  h1 { font-size: 2rem; margin: 0; }
+  h2 { margin-top: 30px; margin-bottom: 20px; }
   
-  .btn { display: inline-block; background: transparent; color: #50c878; padding: 10px 20px; border: 1px solid #50c878; border-radius: 5px; font-weight: bold; cursor: pointer; font-size: 0.9rem; text-decoration: none; transition: 0.3s; text-transform: uppercase; letter-spacing: 1px;}
+  .btn { display: inline-block; background: transparent; color: #50c878; padding: 10px 20px; border: 1px solid #50c878; border-radius: 5px; font-weight: bold; cursor: pointer; font-size: 0.9rem; text-decoration: none; transition: 0.3s; font-family: 'Cinzel', serif;}
   .btn:hover { background: #50c878; color: #000; box-shadow: 0 0 15px rgba(80, 200, 120, 0.5);}
   .btn-small { padding: 5px 15px; font-size: 0.8rem; }
   
   .admin-section { background: rgba(0,0,0,0.4); padding: 25px; border-radius: 8px; margin-bottom: 25px; border: 1px solid rgba(80, 200, 120, 0.1); }
-  input, select { width: 100%; padding: 12px; margin: 5px 0 15px 0; background: rgba(0,0,0,0.6); border: 1px solid rgba(80, 200, 120, 0.3); color: #fff; border-radius: 5px; }
+  input, select { width: 100%; padding: 12px; margin: 5px 0 15px 0; background: rgba(0,0,0,0.6); border: 1px solid rgba(80, 200, 120, 0.3); color: #fff; border-radius: 5px; font-family: 'Segoe UI', sans-serif; }
   input:focus, select:focus { outline: none; border-color: #50c878; box-shadow: 0 0 10px rgba(80, 200, 120, 0.3); }
   label { color: #a0c0a0; font-size: 0.9em; display: block; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px;}
   .form-row { display: flex; gap: 15px; flex-wrap: wrap; }
   .form-row > div { flex: 1; min-width: 200px; }
   
   .user-list-item { background: rgba(0,0,0,0.6); padding: 20px; margin-bottom: 15px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; border-left: 4px solid #50c878; flex-wrap: wrap; gap: 15px; }
-  .user-list-item strong { color: #fff; font-size: 1.2em; display: block; margin-bottom: 5px; }
+  .user-list-item strong { color: #fff; font-size: 1.2em; display: block; margin-bottom: 5px; font-family: 'Cinzel', serif;}
   .user-list-item span { color: #a0c0a0; font-size: 0.9em; }
   
   #auth-error { color: #e74c3c; text-align: center; margin-top: 50px; font-size: 1.5rem; display: none; font-family: 'Cinzel', serif; }
@@ -119,10 +132,8 @@
 
     profiles.forEach(p => {
       const displayName = p.ingame_name || p.username || 'Без ника';
-
       achSelect.innerHTML += `<option value="${p.id}">${displayName}</option>`;
       salSelect.innerHTML += `<option value="${p.id}">${displayName}</option>`;
-
       let roleText = p.role === 'leader' ? 'Лидер' : (p.role === 'pl' ? 'ПЛ' : 'Участник');
       
       list.innerHTML += `
