@@ -18,7 +18,7 @@
     background-image: radial-gradient(circle at 50% 0%, rgba(0, 255, 100, 0.05) 0%, transparent 70%);
   }
 
-  /* Общий стиль для всех заголовков */
+  /* Общий геральдический стиль заголовков */
   h1, h2, h3 {
     font-family: 'Cinzel', serif;
     font-weight: 700;
@@ -27,6 +27,7 @@
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     filter: drop-shadow(0 4px 6px rgba(0,0,0,0.8)) drop-shadow(0 0 10px rgba(80, 200, 120, 0.5));
+    letter-spacing: 2px;
   }
 
   /* Шапка */
@@ -39,10 +40,7 @@
   }
   .logo-container { display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; margin-bottom: 15px; }
   .clan-logo-img { width: 130px; height: auto; mix-blend-mode: screen; filter: drop-shadow(0 0 15px rgba(80, 200, 120, 0.6)); }
-  
-  /* Главный заголовок */
   h1 { font-size: 3.5rem; letter-spacing: 8px; margin: 0; }
-  
   .subtitle { font-size: 1rem; color: #50c878; letter-spacing: 3px; margin-bottom: 30px; text-transform: uppercase; font-family: 'Segoe UI', sans-serif; -webkit-text-fill-color: #50c878; background: none; filter: none;}
   .banner-container { max-width: 1000px; margin: 0 auto; border-radius: 12px; overflow: hidden; border: 1px solid rgba(80, 200, 120, 0.3); }
   .banner-img { width: 100%; display: block; }
@@ -52,10 +50,11 @@
   nav a { color: #50c878; text-decoration: none; margin: 0 20px; font-weight: 600; text-transform: uppercase; font-family: 'Cinzel', serif;}
   nav a:hover { color: #fff; text-shadow: 0 0 10px #50c878; }
 
-  /* Секции и Карточки */
+  /* Секции */
   section { max-width: 1000px; margin: 0 auto; padding: 60px 20px; }
   section h2 { font-size: 2.5rem; margin-bottom: 40px; text-align: center; letter-spacing: 3px; }
-  
+
+  /* Карточки */
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; }
   .card {
     background: rgba(10, 20, 15, 0.6); padding: 30px; border-radius: 15px; border: 1px solid rgba(80, 200, 120, 0.2);
@@ -64,6 +63,30 @@
   .card:hover { transform: translateY(-8px); border-color: #50c878; box-shadow: 0 10px 30px rgba(0, 255, 100, 0.15); }
   .card h3 { font-size: 1.4rem; margin-bottom: 15px; }
   .card p { color: #a0c0a0; font-size: 1rem; }
+
+  /* Прайм */
+  .prime-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+  .prime-item {
+    background: rgba(10, 20, 15, 0.6); padding: 20px; border-radius: 8px; border-left: 3px solid #50c878; text-align: center; transition: 0.3s;
+  }
+  .prime-item:hover { background: rgba(20, 40, 30, 0.8); box-shadow: 0 0 15px rgba(80, 200, 120, 0.2); }
+  .prime-item.highlight { border-left-color: #00ff55; background: rgba(0, 255, 85, 0.05); }
+  .prime-item h4 { color: #fff; margin-bottom: 5px; font-size: 1.1rem; font-family: 'Segoe UI', sans-serif; text-transform: none; -webkit-text-fill-color: #fff; background: none; filter: none;}
+  .prime-item p { color: #a0c0a0; font-size: 0.95rem; margin-bottom: 5px; }
+  .prime-item .epic { color: #50c878; font-size: 0.85rem; display: block; margin-top: 8px; border-top: 1px solid rgba(80, 200, 120, 0.2); padding-top: 8px; }
+
+  /* Блок Mumble */
+  .mumble-info {
+    background: rgba(10, 20, 15, 0.8); border: 1px solid rgba(80, 200, 120, 0.3);
+    border-radius: 8px; padding: 25px; margin-top: 30px; text-align: center; box-shadow: 0 0 20px rgba(0, 255, 100, 0.1);
+  }
+  .mumble-info p { margin-bottom: 10px; color: #a0c0a0; }
+  .mumble-info strong { color: #50c878; }
+  .mumble-copy-btn {
+    background: transparent; color: #50c878; border: 1px solid #50c878;
+    padding: 8px 15px; border-radius: 4px; cursor: pointer; font-size: 0.9rem; margin-top: 10px; transition: all 0.3s;
+  }
+  .mumble-copy-btn:hover { background: #50c878; color: #000; }
 
   /* Кнопки */
   .btn { display: inline-block; background: transparent; color: #50c878; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold; border: 1px solid #50c878; cursor: pointer; text-transform: uppercase; transition: 0.3s; font-family: 'Cinzel', serif; position: relative; z-index: 5; }
@@ -102,6 +125,7 @@
 
 <nav>
   <a href="#about">О клане</a>
+  <a href="#prime">Прайм</a>
   <a href="#recruit">Набор</a>
   <a href="#contacts">Контакты</a>
 </nav>
@@ -125,6 +149,46 @@
       <h3>Живое общение</h3>
       <p>Организованный Mumble для координации на праймах, адекватный коллектив и взаимовыручка.</p>
     </div>
+  </div>
+</section>
+
+<!-- СЕКЦИЯ ПРАЙМА -->
+<section id="prime">
+  <h2>Наш прайм и Эпики</h2>
+  <p style="text-align: center; color: #a0c0a0; margin-bottom: 30px;">Мы собираемся в Mumble и играем вместе. Явка на осады и эпиков обязательна.</p>
+  <div class="prime-grid">
+    <div class="prime-item">
+      <h4>Понедельник</h4>
+      <p>20:00 – 23:00</p>
+      <span class="epic">Эпики: Анквин, Антарас</span>
+    </div>
+    <div class="prime-item">
+      <h4>Вторник</h4>
+      <p>20:00 – 23:00</p>
+      <span class="epic">Эпики: Баюм, Орфен</span>
+    </div>
+    <div class="prime-item">
+      <h4>Среда</h4>
+      <p>20:00 – 23:00</p>
+      <span class="epic">Эпики: Белеф, Коре</span>
+    </div>
+    <div class="prime-item">
+      <h4>Четверг</h4>
+      <p>20:00 – 23:00</p>
+      <span class="epic">Эпики: Анквин, Валакас</span>
+    </div>
+    <div class="prime-item highlight">
+      <h4>Воскресенье</h4>
+      <p>18:00 – 19:00 — Temple War<br>20:00 – 22:00 — Осада замка</p>
+    </div>
+  </div>
+
+  <div class="mumble-info">
+    <p>🎙️ <strong>Наш голосовой сервер Mumble:</strong></p>
+    <p>Адрес: <strong>s2.mumble-voip.com</strong></p>
+    <p>Port: <strong>25886</strong> &nbsp;|&nbsp; Пароль: <strong>555333</strong></p>
+    <button class="mumble-copy-btn" onclick="copyMumble()">Скопировать данные</button>
+    <p id="copy-status" style="color: #2ecc71; margin-top: 10px; font-size: 0.9rem; display: none;">Данные скопированы!</p>
   </div>
 </section>
 
@@ -216,6 +280,15 @@
     
     document.getElementById('recruit-form').reset();
     document.getElementById('recruit-modal').style.display = 'none';
+  }
+
+  function copyMumble() {
+    const text = "s2.mumble-voip.com, Port 25886, Pass 555333";
+    navigator.clipboard.writeText(text).then(() => {
+      const status = document.getElementById('copy-status');
+      status.style.display = 'block';
+      setTimeout(() => { status.style.display = 'none'; }, 3000);
+    });
   }
 
   async function signUp() {
