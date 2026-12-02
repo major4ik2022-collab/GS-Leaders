@@ -92,12 +92,9 @@
   }
 
   async function loadUsers() {
-    // Получаем профили
+    // Получаем профили (теперь с ingame_name)
     const { data: profiles } = await supabaseClient.from('profiles').select('*').order('username', { ascending: true });
     
-    // Получаем всех твинов, чтобы взять ники Основ
-    const { data: twinks } = await supabaseClient.from('twinks').select('user_id, nickname, is_main');
-
     const achSelect = document.getElementById('ach-user-id');
     const salSelect = document.getElementById('sal-user-id');
     achSelect.innerHTML = '<option value="">Выберите игрока...</option>';
@@ -107,16 +104,12 @@
     list.innerHTML = '';
 
     profiles.forEach(p => {
-      // Ищем основу игрока в твинках
-      const mainChar = twinks ? twinks.find(t => t.user_id === p.id && t.is_main) : null;
-      // Если основа есть, берем её ник. Если нет — берем username из профиля
-      const displayName = mainChar ? mainChar.nickname : (p.username || 'Без ника');
+      // Берем ingame_name, если он есть. Иначе username, иначе "Без ника"
+      const displayName = p.ingame_name || p.username || 'Без ника';
 
-      // Добавляем в выпадающие списки
       achSelect.innerHTML += `<option value="${p.id}">${displayName}</option>`;
       salSelect.innerHTML += `<option value="${p.id}">${displayName}</option>`;
 
-      // Выводим в список управления
       let roleText = p.role === 'leader' ? 'Лидер' : (p.role === 'pl' ? 'ПЛ' : 'Участник');
       
       list.innerHTML += `
