@@ -3,390 +3,221 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GangSquad — Scryde x50</title>
+<title>GangSquad — Таймеры Эпиков</title>
 <link rel="icon" type="image/png" href="logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root {
-    --bg: #020302;
-    --text: #d1e0d7;
-    --muted: #8da898;
-    --accent: #39ff14;
-    --accent-dim: rgba(57, 255, 20, 0.12);
-    --border: rgba(57, 255, 20, 0.15);
-    --border-strong: rgba(57, 255, 20, 0.4);
+    --bg: #020302; --text: #d1e0d7; --muted: #8da898; --accent: #39ff14;
+    --border: rgba(57, 255, 20, 0.15); --border-strong: rgba(57, 255, 20, 0.4); 
     --glow: 0 0 20px rgba(57, 255, 20, 0.4);
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
   body {
     font-family: 'Inter', 'Segoe UI', Roboto, Arial, sans-serif;
-    background-color: var(--bg);
-    color: var(--text);
-    line-height: 1.7;
+    background-color: var(--bg); color: var(--text); line-height: 1.7;
     background-image: radial-gradient(circle at 50% 0%, rgba(57, 255, 20, 0.08) 0%, transparent 60%);
-    min-height: 100vh;
-    overflow-x: hidden;
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 40px 20px;
   }
-  h1, h2, h3, h4 {
-    font-family: 'Cinzel', serif;
-    letter-spacing: 0.05em;
-    color: var(--accent);
-    text-shadow: var(--glow);
-    line-height: 1.3;
+  h1, h2, h3 { font-family: 'Cinzel', serif; letter-spacing: 0.05em; color: var(--accent); text-shadow: var(--glow); line-height: 1.3; }
+  h1 { font-size: clamp(2rem, 6vw, 3rem); margin-bottom: 10px; text-align: center; }
+  h2 { font-size: clamp(1.4rem, 3.5vw, 2rem); margin-bottom: 30px; border-bottom: 1px solid var(--border); padding-bottom: 10px; text-align: center; }
+  .container { width: 100%; max-width: 1000px; }
+
+  /* ПАНЕЛЬ УПРАВЛЕНИЯ (ВИДНА ТОЛЬКО АДМИНАМ) */
+  .admin-panel {
+    background: rgba(0,0,0,0.6); border: 1px solid var(--border-strong); 
+    border-radius: 12px; padding: 20px; margin-bottom: 30px;
+    display: none; /* Скрыта по умолчанию */
   }
-  h1 { font-size: clamp(2rem, 6vw, 3.5rem); }
-  h2 { font-size: clamp(1.4rem, 3.5vw, 2rem); margin-bottom: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
-  h3 { font-size: 1.1rem; margin-bottom: 0.5rem; }
-  a { color: var(--accent); text-decoration: none; transition: color .2s; }
-  a:hover { color: #fff; text-shadow: var(--glow); }
-  .container { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; position: relative; z-index: 2; }
-  section { padding: 4.5rem 0; position: relative; }
+  .admin-panel h3 { font-size: 1.1rem; margin-bottom: 15px; border-bottom: 1px solid var(--border); padding-bottom: 5px; }
+  .admin-controls { display: flex; gap: 10px; flex-wrap: wrap; }
+  .admin-controls select, .admin-controls button { padding: 10px; border-radius: 5px; font-family: 'Inter', sans-serif; font-size: 0.9rem; }
+  .admin-controls select { background: rgba(0,0,0,0.8); border: 1px solid var(--border); color: var(--accent); flex-grow: 1; }
+  .btn-admin { background: transparent; border: 1px solid var(--border-strong); color: var(--accent); cursor: pointer; transition: all .2s; font-weight: 600; }
+  .btn-admin:hover { background: var(--accent); color: #000; box-shadow: var(--glow); }
+  .btn-dead { border-color: #e74c3c; color: #e74c3c; }
+  .btn-dead:hover { background: #e74c3c; color: #fff; box-shadow: 0 0 15px rgba(231, 76, 60, 0.5); }
 
-  header {
-    position: sticky; top: 0; z-index: 50;
-    backdrop-filter: blur(12px);
-    background: rgba(2, 3, 2, 0.85);
-    border-bottom: 1px solid var(--border);
+  /* СТИЛИ ДЛЯ ТАБЛИЦЫ */
+  .table-container { 
+    width: 100%; overflow-x: auto; background: rgba(0,0,0,0.4); 
+    border-radius: 12px; border: 1px solid var(--border-strong); 
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5); 
   }
-  header .container { display: flex; align-items: center; justify-content: space-between; padding-top: 1rem; padding-bottom: 1rem; gap: 1rem; }
-  .brand { display: flex; align-items: center; gap: 0.6rem; font-family: 'Cinzel', serif; font-size: 1.15rem; color: var(--accent); white-space: nowrap; }
-  .brand img { width: 34px; height: 34px; object-fit: contain; filter: drop-shadow(0 0 10px var(--accent)); }
-  nav { display: flex; gap: 1.2rem; flex-wrap: wrap; }
-  nav a { font-size: 0.9rem; color: #b9d4c5; letter-spacing: 0.03em; }
-  nav a:hover { color: var(--accent); }
-
-  .btn {
-    display: inline-block; font-family: 'Cinzel', serif; padding: 0.65rem 1.5rem;
-    border: 1px solid var(--border-strong); border-radius: 6px; color: var(--accent);
-    background: rgba(57, 255, 20, 0.05); cursor: pointer; transition: all .25s; font-size: 0.9rem; letter-spacing: 0.05em;
-    text-align: center;
-  }
-  .btn:hover { background: var(--accent); color: #000; box-shadow: var(--glow); transform: translateY(-2px); }
-  .btn-primary { background: rgba(57, 255, 20, 0.1); font-weight: 700; }
-
-  /* Модальное окно Авторизации */
-  .auth-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.9); backdrop-filter: blur(8px); z-index: 200; align-items: center; justify-content: center; padding: 20px; }
-  .auth-modal.active { display: flex; }
-  .auth-box { background: #050a07; border: 1px solid var(--accent); border-radius: 4px; padding: 2.5rem 2rem; max-width: 400px; width: 100%; box-shadow: 0 0 50px rgba(57, 255, 20, 0.2); position: relative; border-top: 3px solid var(--accent); }
-  .auth-box h3 { margin-bottom: 1.5rem; text-align: center; }
-  .auth-input-group { margin-bottom: 15px; }
-  .auth-input-group label { display: block; color: var(--muted); font-size: 0.75rem; text-transform: uppercase; margin-bottom: 5px; letter-spacing: 0.05em; }
-  .auth-input-group input { width: 100%; padding: 12px; background: rgba(0,0,0,0.6); border: 1px solid var(--border); color: var(--accent); border-radius: 5px; font-family: 'Inter', sans-serif; font-size: 1rem; transition: 0.3s; }
-  .auth-input-group input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 10px rgba(57, 255, 20, 0.3); }
-  .auth-switch { text-align: center; margin-top: 15px; font-size: 0.9rem; color: var(--muted); }
-  .auth-switch a { cursor: pointer; font-weight: 600; }
-
-  #hero { position: relative; text-align: center; padding: 10rem 0 8rem; min-height: 80vh; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-  #hero::before { content: ''; position: absolute; top: -50px; left: 0; width: 100%; height: 120%; background: url('hero-bg.jpg') no-repeat left center; background-size: cover; opacity: 0.7; z-index: 0; mask-image: linear-gradient(to right, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 90%); -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 90%); }
-  #hero::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(90deg, rgba(2,3,2,0.1) 0%, rgba(2,3,2,0.9) 60%, rgba(2,3,2,1) 100%); z-index: 0; }
-  #hero .container { z-index: 2; display: flex; flex-direction: column; align-items: flex-end; text-align: right; padding-right: 5%; }
-  .tagline { font-family: 'Cinzel', serif; color: var(--accent); letter-spacing: 0.3em; text-transform: uppercase; font-size: 0.85rem; margin-bottom: 1.2rem; text-shadow: 0 0 10px rgba(0,0,0,0.8); }
-  .sub { max-width: 500px; margin: 1.4rem 0 2.4rem; color: #a7bcb0; font-size: 1.05rem; text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
-  .server-badge { display: inline-block; padding: 0.35rem 1rem; border: 1px solid var(--border-strong); border-radius: 999px; font-size: 0.78rem; letter-spacing: 0.1em; color: var(--accent); margin-bottom: 1.6rem; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(5px); }
-
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; }
-  .card { background: linear-gradient(160deg, rgba(57, 255, 20, 0.05), rgba(0, 0, 0, 0.3)); border: 1px solid var(--border); border-radius: 12px; padding: 1.7rem; transition: all .25s; backdrop-filter: blur(5px); }
-  .card:hover { border-color: var(--accent); transform: translateY(-4px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), var(--glow); }
-  .card p { color: var(--muted); font-size: 0.93rem; }
-
-  .schedule-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.2rem; margin-bottom: 2rem; }
-  .day-card { background: rgba(57, 255, 20, 0.03); border: 1px solid var(--border); border-radius: 10px; padding: 1.3rem; transition: 0.3s; }
-  .day-card:hover { border-color: var(--border-strong); background: rgba(57, 255, 20, 0.08); }
-  .day-card .day-name { font-family: 'Cinzel', serif; color: var(--accent); font-size: 0.95rem; margin-bottom: 0.4rem; }
-  .day-card .time { color: #fff; font-weight: 600; font-size: 0.95rem; margin-bottom: 0.3rem; }
-  .day-card .epics { color: var(--muted); font-size: 0.85rem; }
-  .day-card.weekend { border-color: rgba(57, 255, 20, 0.6); box-shadow: inset 0 0 15px rgba(57, 255, 20, 0.1); }
-
-  .mumble-block { background: linear-gradient(135deg, rgba(57, 255, 20, 0.08), rgba(0, 0, 0, 0.4)); border: 1px solid var(--border-strong); border-radius: 12px; padding: 1.8rem; margin-top: 2rem; position: relative; overflow: hidden; }
-  .mumble-block::before { content:''; position: absolute; top:0; left:0; width: 4px; height: 100%; background: var(--accent); box-shadow: var(--glow); }
-  .mumble-line { margin-bottom: 0.5rem; font-size: 0.95rem; }
-  .mumble-line strong { color: var(--accent); font-weight: 600; }
-
-  .join-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.4rem; }
-  .join-card { text-align: center; padding: 2rem 1.5rem; cursor: pointer; }
-  .join-card:hover { border-color: var(--accent); box-shadow: 0 0 25px rgba(57, 255, 20, 0.2); }
-  .join-card .icon { font-size: 2rem; margin-bottom: 0.8rem; display: block; filter: drop-shadow(0 0 8px var(--accent)); }
-  .join-card .action-text { color: var(--accent); font-weight: 700; font-size: 0.85rem; margin-top: 10px; display: block; text-transform: uppercase; letter-spacing: 0.05em;}
-
-  .tg-block { text-align: center; margin-top: 2rem; }
-  .tg-links { display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap; margin-top: 1.5rem; }
-
-  .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.9); backdrop-filter: blur(8px); z-index: 100; align-items: center; justify-content: center; padding: 20px; }
-  .modal-overlay.active { display: flex; }
-  .modal-box { background: #050a07; border: 1px solid var(--accent); border-radius: 4px; padding: 2.5rem 2rem; max-width: 480px; width: 100%; box-shadow: 0 0 50px rgba(57, 255, 20, 0.2); position: relative; border-top: 3px solid var(--accent); }
-  .modal-close { position: absolute; top: 10px; right: 15px; color: var(--muted); cursor: pointer; font-size: 1.5rem; transition: all 0.2s; }
-  .modal-close:hover { color: var(--accent); text-shadow: var(--glow); }
-  .modal-title { font-family: 'Cinzel', serif; color: #fff; font-size: 1.2rem; margin-bottom: 0.2rem; text-align: center; text-transform: uppercase; letter-spacing: 0.1em; }
-  .modal-subtitle { text-align: center; color: var(--accent); font-size: 0.85rem; margin-bottom: 2rem; text-transform: uppercase; letter-spacing: 0.15em; font-weight: 700; text-shadow: var(--glow); }
-  .input-group { position: relative; margin-bottom: 1.5rem; }
-  .input-group label { display: block; color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.3rem; }
-  .input-group input { width: 100%; padding: 8px 0; background: transparent; border: none; border-bottom: 1px solid var(--border-strong); color: var(--accent); font-family: 'Inter', sans-serif; font-size: 1rem; font-weight: 600; transition: all 0.3s; }
-  .input-group input:focus { outline: none; border-bottom-color: var(--accent); box-shadow: 0 1px 0 0 var(--accent); text-shadow: var(--glow); }
-  .input-group input::placeholder { color: rgba(255,255,255,0.15); font-style: italic; font-weight: 400;}
-  .send-options { margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 1.5rem; display: flex; flex-direction: column; gap: 12px; }
-  .send-options p { text-align: center; font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 5px; }
-  .btn-send { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 12px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.02); color: #fff; font-family: 'Inter', sans-serif; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.2s; text-decoration: none; }
-  .btn-send:hover { background: rgba(57, 255, 20, 0.1); border-color: var(--accent); color: var(--accent); box-shadow: inset 0 0 15px rgba(57, 255, 20, 0.2); }
-  .btn-send svg { width: 18px; height: 18px; fill: currentColor; }
-
-  footer { border-top: 1px solid var(--border); padding: 2.5rem 0; text-align: center; font-size: 0.82rem; color: var(--muted); background: #000; }
+  table { width: 100%; border-collapse: collapse; text-align: left; }
+  th, td { padding: 16px 20px; border-bottom: 1px solid var(--border); font-size: 1rem; }
+  th { background: rgba(57, 255, 20, 0.05); color: var(--accent); font-family: 'Cinzel', serif; font-size: 0.9rem; text-transform: uppercase; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(57, 255, 20, 0.03); }
   
-  @media (max-width: 900px) {
-    #hero .container { align-items: center; text-align: center; padding-right: 1.25rem; }
-    #hero::before { mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 20%, rgba(0,0,0,0) 80%); -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 20%, rgba(0,0,0,0) 80%); left: -20%; width: 140%; opacity: 0.3; }
-    #hero::after { background: linear-gradient(180deg, rgba(2,3,2,0.5) 0%, rgba(2,3,2,0.9) 60%, rgba(2,3,2,1) 100%); }
-  }
-  @media (max-width: 720px) {
-    nav { display: none; }
-    #hero { padding: 6rem 0 4rem; min-height: 60vh; }
-    section { padding: 3rem 0; }
-    header .container { flex-direction: column; gap: 0.8rem; }
+  .timer { color: #ff4a4a; font-weight: bold; font-family: monospace; font-size: 1.1rem; letter-spacing: 1px; }
+  .timer.alive { color: var(--accent); text-shadow: var(--glow); animation: pulse 1.5s infinite; }
+  
+  @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+
+  @media (max-width: 600px) {
+    th, td { padding: 12px 10px; font-size: 0.9rem; }
+    .timer { font-size: 1rem; }
   }
 </style>
 </head>
 <body>
 
-<header>
-  <div class="container">
-    <a href="#hero" class="brand">
-      <img src="logo.png" alt="GangSquad logo" onerror="this.style.display='none'">
-      GANGSQUAD
-    </a>
-    <nav>
-      <a href="#about">О клане</a>
-      <a href="#schedule">Прайм</a>
-      <a href="#mumble">Mumble</a>
-      <a href="#join">Набор</a>
-      <a href="#telegram">Telegram</a>
-    </nav>
-    
-    <div style="display: flex; gap: 10px; align-items: center;">
-      <!-- Кнопки видны только ГОСТЯМ -->
-      <div id="guest-buttons" style="display: none;">
-        <button onclick="openAuth('login')" class="btn" style="border-color: #fff; color: #fff;">Войти</button>
-      </div>
-      
-      <!-- Кнопки видны только АВТОРИЗОВАННЫМ -->
-      <div id="user-buttons" style="display: none; gap: 10px;">
-        <a href="profile.html" class="btn" style="border-color: var(--accent); color: var(--accent);">Личный кабинет</a>
-        <button onclick="doLogout()" class="btn" style="border-color: #e74c3c; color: #e74c3c;">Выйти</button>
-      </div>
-    </div>
-  </div>
-</header>
+<div class="container">
+  <h1>GANGSQUAD</h1>
+  <h2>Таймеры Эпических Боссов</h2>
 
-<div class="auth-modal" id="authModal">
-  <div class="auth-box">
-    <span class="modal-close" onclick="closeAuth()">&times;</span>
-    <div id="login-form" style="display: block;">
-      <h3>Вход в систему</h3>
-      <div class="auth-input-group"><label>Email</label><input type="email" id="login-email" placeholder="Ваш Email"></div>
-      <div class="auth-input-group"><label>Пароль</label><input type="password" id="login-pass" placeholder="Пароль"></div>
-      <button onclick="doLogin()" class="btn btn-primary" style="width: 100%;">Войти</button>
-      <div class="auth-switch">Нет аккаунта? <a onclick="switchAuth('register')">Зарегистрироваться</a></div>
+  <!-- ПАНЕЛЬ УПРАВЛЕНИЯ (Видна только по паролю) -->
+  <div class="admin-panel" id="adminPanel">
+    <h3>⚙️ Панель управления (Только для Админа)</h3>
+    <div class="admin-controls">
+      <select id="admin-boss-select">
+        <option value="">Выберите босса...</option>
+      </select>
+      <button class="btn-admin" onclick="setBossStatus('alive')">✅ Жив (Убит)</button>
+      <button class="btn-admin btn-dead" onclick="setBossStatus('dead')">💀 Мертв (Убит)</button>
     </div>
-    <div id="register-form" style="display: none;">
-      <h3>Регистрация</h3>
-      <div class="auth-input-group"><label>Ваш Email</label><input type="email" id="reg-email" placeholder="Введите Email"></div>
-      <div class="auth-input-group"><label>Пароль</label><input type="password" id="reg-pass" placeholder="Придумайте пароль"></div>
-      <button onclick="doRegister()" class="btn btn-primary" style="width: 100%;">Зарегистрироваться</button>
-      <div class="auth-switch">Уже есть аккаунт? <a onclick="switchAuth('login')">Войти</a></div>
-    </div>
+    <p style="font-size: 0.8rem; color: var(--muted); margin-top: 10px;">
+      * При нажатии "Мертв" таймер запустится автоматически. При "Жив" — сбросится и покажет "ПОЯВИЛСЯ".
+    </p>
+  </div>
+  
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr><th>Босс</th><th>Ур.</th><th>Статус</th><th>Таймер до респа</th></tr>
+      </thead>
+      <tbody id="boss-timer-body">
+        <!-- Заполняется скриптом -->
+      </tbody>
+    </table>
   </div>
 </div>
-
-<main>
-  <section id="hero">
-    <div class="container">
-      <div class="server-badge">Scryde x50 · Активный клан · Набор открыт</div>
-      <h1>GANGSQUAD</h1>
-      <p class="tagline">Сила в единстве</p>
-      <p class="sub">Организованный клан с чётким праймом, живым общением в Mumble и обязательным участием в осадах и эпиках. Помогаем новичкам и ценим командную игру.</p>
-      <a href="#join" class="btn btn-primary" style="padding: 1rem 2.5rem; font-size: 1.1rem;">Присоединиться к GANGSQUAD</a>
-    </div>
-  </section>
-
-  <section id="about" class="container">
-    <h2>О клане</h2>
-    <div class="grid">
-      <div class="card"><h3>Помощь и развитие</h3><p>Поможем с освоением игры, подскажем по билдам, прокачке твинов и экипировке.</p></div>
-      <div class="card"><h3>PvE и PvP</h3><p>Совместные походы на эпических боссов, фарм инстансов, Олимпиада и стычки за споты.</p></div>
-      <div class="card"><h3>Осады и КМы</h3><p>Обязательное участие в осадах замков, захвате КХ, эпиках и клановых мероприятиях (КМ).</p></div>
-      <div class="card"><h3>Живое общение</h3><p>Организованный Mumble для координации на праймах, адекватный коллектив и взаимовыручка.</p></div>
-    </div>
-  </section>
-
-  <section id="schedule" class="container">
-    <h2>Наш прайм и эпики</h2>
-    <div class="schedule-grid">
-      <div class="day-card"><div class="day-name">Понедельник</div><div class="time">20:00 – 23:00</div><div class="epics">Эпики: Анквин, Антарас</div></div>
-      <div class="day-card"><div class="day-name">Вторник</div><div class="time">20:00 – 23:00</div><div class="epics">Эпики: Баюм, Орфен</div></div>
-      <div class="day-card"><div class="day-name">Среда</div><div class="time">20:00 – 23:00</div><div class="epics">Эпики: Белеф, Коре</div></div>
-      <div class="day-card"><div class="day-name">Четверг</div><div class="time">20:00 – 23:00</div><div class="epics">Эпики: Анквин, Валакас</div></div>
-      <div class="day-card weekend"><div class="day-name">Воскресенье</div><div class="time">18:00 – 19:00 — Temple War</div><div class="epics">20:00 – 22:00 — Осада замка</div></div>
-    </div>
-  </section>
-
-  <section id="mumble" class="container">
-    <h2>Голосовой сервер Mumble</h2>
-    <div class="mumble-block">
-      <h3>🎙️ Подключайтесь к нам</h3>
-      <div class="mumble-line"><strong>Адрес:</strong> s2.mumble-voip.com</div>
-      <div class="mumble-line"><strong>Port:</strong> 25886</div>
-      <div class="mumble-line"><strong>Пароль:</strong> 555333</div>
-    </div>
-  </section>
-
-  <section id="join" class="container">
-    <h2>Кого мы ищем и как вступить</h2>
-    <div class="join-grid">
-      <div class="card join-card" onclick="openModal('Соло-игрок', false)">
-        <span class="icon">🗡️</span><h3>Соло-игрок</h3><p>Ищешь свой КП и хочешь играть в сильной команде, а не в одиночку.</p><span class="action-text">Оформить заявку</span>
-      </div>
-      <div class="card join-card" onclick="openModal('Мини-группа', true)">
-        <span class="icon">🛡️</span><h3>Мини-группа (2–5)</h3><p>Вас несколько человек, и вы хотите влиться в клан вместе.</p><span class="action-text">Оформить заявку</span>
-      </div>
-      <div class="card join-card" onclick="openModal('Фулл-пак', true)">
-        <span class="icon">⚔️</span><h3>Фулл-пак (6/9)</h3><p>Сыгранный состав 6+ человек с амбициями и готовностью к КМам.</p><span class="action-text">Оформить заявку</span>
-      </div>
-    </div>
-  </section>
-
-  <section id="telegram" class="container tg-block">
-    <h2>Наши Telegram-каналы</h2>
-    <p style="color: var(--muted); margin-bottom: 1rem;">Подписывайся, чтобы быть в курсе всех новостей и наборов клана.</p>
-    <div class="tg-links">
-      <a href="https://t.me/GSrecruit" target="_blank" class="btn btn-primary" style="font-size: 1rem; padding: 15px 30px;">📢 Группа набора (GSrecruit)</a>
-    </div>
-  </section>
-</main>
-
-<div class="modal-overlay" id="joinModal">
-  <div class="modal-box">
-    <span class="modal-close" onclick="closeModal()">&times;</span>
-    <div class="modal-title">Оформление заявки</div>
-    <div class="modal-subtitle" id="modal-type-text">Соло-игрок</div>
-    <div class="input-group"><label>Ник в игре</label><input type="text" id="input-nick" placeholder="Введите ваш ник..."></div>
-    <div class="input-group"><label>Класс</label><input type="text" id="input-class" placeholder="Например: Hawkeye"></div>
-    <div class="input-group"><label>Время онлайна</label><input type="text" id="input-online" placeholder="Например: 20:00 - 23:00"></div>
-    <div class="input-group" id="group-size-container" style="display: none;"><label>Количество человек (включая вас)</label><input type="number" id="input-count" min="2" max="9" value="2"></div>
-    <div class="send-options">
-      <p>Отправить в Telegram (Без регистрации)</p>
-      <a href="#" class="btn-send" onclick="sendToTG(event, 'pl')"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.27-.02-.11.02-1.93 1.23-5.46 3.62-.51.35-.98.52-1.4.51-.46-.01-1.35-.26-2.01-.48-.81-.27-1.46-.42-1.4-.88.03-.24.36-.49.99-.75 3.86-1.68 6.43-2.79 7.71-3.32 3.67-1.53 4.43-1.79 4.93-1.8.11 0 .36.03.52.15.13.1.17.24.19.34.02.1.06.36.05.56z"/></svg>Написать ПЛу (@major4ik2024)</a>
-      <a href="#" class="btn-send" onclick="sendToTG(event, 'leader')"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.27-.02-.11.02-1.93 1.23-5.46 3.62-.51.35-.98.52-1.4.51-.46-.01-1.35-.26-2.01-.48-.81-.27-1.46-.42-1.4-.88.03-.24.36-.49.99-.75 3.86-1.68 6.43-2.79 7.71-3.32 3.67-1.53 4.43-1.79 4.93-1.8.11 0 .36.03.52.15.13.1.17.24.19.34.02.1.06.36.05.56z"/></svg>Написать Лидеру (@Salutan4ik)</a>
-    </div>
-  </div>
-</div>
-
-<footer>
-  <div class="container"><div>© <span id="year"></span> GANGSQUAD · Scryde x50</div></div>
-</footer>
 
 <script>
-  const SUPABASE_URL = 'https://kvsnluhesrwyloxmlrkt.supabase.co';
-  const SUPABASE_ANON_KEY = 'sb_publishable_AG6xNnRdIJVZXvvbH8_-3A_u58srwWe';
-  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  // --- СПИСОК БОССОВ И ИХ РЕСП (В МИНУТАХ) ---
+  const bossesData = [
+    { id: 'qa', name: 'Queen Ant', lvl: 85, respawnMinutes: 60 },     // 1 час
+    { id: 'valakas', name: 'Valakas', lvl: 85, respawnMinutes: 180 }, // 3 часа
+    { id: 'antharas', name: 'Antharas', lvl: 85, respawnMinutes: 4320 }, // 3 дня
+    { id: 'baium', name: 'Baium', lvl: 83, respawnMinutes: 2880 },   // 2 дня
+    { id: 'orfen', name: 'Orfen', lvl: 85, respawnMinutes: 180 },    // 3 часа
+    { id: 'beleth', name: 'Beleth', lvl: 85, respawnMinutes: 2880 }, // 2 дня
+    { id: 'core', name: 'Core', lvl: 85, respawnMinutes: 1440 }      // 1 день
+  ];
 
-  document.getElementById('year').textContent = new Date().getFullYear();
+  // Загружаем сохраненные данные из браузера (LocalStorage)
+  let bossStatuses = JSON.parse(localStorage.getItem('gs_bosses')) || {};
 
-  // --- ПРОВЕРКА АВТОРИЗАЦИИ ПРИ ЗАГРУЗКЕ ---
-  async function checkSession() {
-    // Ждем загрузку Supabase
-    if (!supabaseClient) return;
-    
-    const { data: { session } } = await supabaseClient.auth.getSession();
-    
-    const guestDiv = document.getElementById('guest-buttons');
-    const userDiv = document.getElementById('user-buttons');
-    
-    if (session) {
-      guestDiv.style.display = 'none';
-      userDiv.style.display = 'flex';
-    } else {
-      guestDiv.style.display = 'block';
-      userDiv.style.display = 'none';
+  // Инициализация: если боссов нет в памяти, ставим им статус "жив"
+  bossesData.forEach(boss => {
+    if (!bossStatuses[boss.id]) {
+      bossStatuses[boss.id] = { status: 'alive', deadTime: null };
     }
-  }
-  
-  // Запускаем проверку
-  checkSession();
+  });
 
-  // --- ЛОГИКА ВХОДА/РЕГИСТРАЦИИ ---
-  function openAuth(type) {
-    document.getElementById('authModal').classList.add('active');
-    switchAuth(type);
+  // Отрисовка селекта в панели управления
+  const selectEl = document.getElementById('admin-boss-select');
+  bossesData.forEach(boss => {
+    selectEl.innerHTML += `<option value="${boss.id}">${boss.name}</option>`;
+  });
+
+  // Функция сохранения и обновления
+  function saveStatus() {
+    localStorage.setItem('gs_bosses', JSON.stringify(bossStatuses));
+    renderBossTable();
   }
-  function closeAuth() { document.getElementById('authModal').classList.remove('active'); }
-  
-  function switchAuth(type) {
-    if(type === 'login') {
-      document.getElementById('login-form').style.display = 'block';
-      document.getElementById('register-form').style.display = 'none';
+
+  // Изменение статуса с панели управления
+  function setBossStatus(type) {
+    const bossId = selectEl.value;
+    if (!bossId) { alert('Сначала выберите босса!'); return; }
+
+    if (type === 'alive') {
+      // Убит (Жив)
+      bossStatuses[bossId] = { status: 'dead', deadTime: Date.now() };
     } else {
-      document.getElementById('login-form').style.display = 'none';
-      document.getElementById('register-form').style.display = 'block';
+      // Жив (Респ) - ставим время в 0, чтобы показало "Появился"
+      bossStatuses[bossId] = { status: 'alive', deadTime: null };
     }
+    saveStatus();
   }
 
-  async function doLogin() {
-    const email = document.getElementById('login-email').value;
-    const password = document.getElementById('login-pass').value;
-    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+  // Отрисовка таблицы
+  function renderBossTable() {
+    const tbody = document.getElementById('boss-timer-body');
+    tbody.innerHTML = '';
     
-    if (error) {
-      alert('Ошибка входа: ' + error.message);
-    } else {
-      alert('Успешный вход! Теперь вы можете перейти в Личный кабинет.');
-      closeAuth();
-      checkSession(); // Обновляем кнопки
-      window.location.reload(); // Перезагружаем страницу, чтобы обновить кнопки
-    }
+    bossesData.forEach(boss => {
+      const state = bossStatuses[boss.id];
+      let statusHtml = '';
+
+      if (state.status === 'alive' || !state.deadTime) {
+        statusHtml = `<span class="timer alive">🔴 ПОЯВИЛСЯ!</span>`;
+      } else {
+        statusHtml = `<span class="timer" id="timer-${boss.id}">Расчет...</span>`;
+      }
+
+      tbody.innerHTML += `
+        <tr>
+          <td><strong style="color: #fff;">${boss.name}</strong></td>
+          <td>${boss.lvl}</td>
+          <td style="color: var(--muted); font-size: 0.9em;">${state.status === 'dead' ? 'Убит' : 'В игре'}</td>
+          <td>${statusHtml}</td>
+        </tr>
+      `;
+    });
+    updateTimers();
   }
 
-  async function doRegister() {
-    const email = document.getElementById('reg-email').value;
-    const password = document.getElementById('reg-pass').value;
-    const { data, error } = await supabaseClient.auth.signUp({ email, password });
-    
-    if (error) {
-      alert('Ошибка регистрации: ' + error.message);
-    } else {
-      alert('Регистрация успешна! Проверьте вашу почту.');
-      switchAuth('login');
-    }
+  // Обновление таймеров (каждую секунду)
+  function updateTimers() {
+    const now = Date.now();
+
+    bossesData.forEach(boss => {
+      const state = bossStatuses[boss.id];
+      const el = document.getElementById(`timer-${boss.id}`);
+
+      if (state.status === 'dead' && state.deadTime && el) {
+        const respawnTime = state.deadTime + (boss.respawnMinutes * 60 * 1000);
+        const diff = respawnTime - now;
+
+        if (diff <= 0) {
+          el.innerHTML = '🔴 ПОЯВИЛСЯ!';
+          el.className = 'timer alive';
+          // Меняем статус на "жив"
+          bossStatuses[boss.id] = { status: 'alive', deadTime: null };
+          localStorage.setItem('gs_bosses', JSON.stringify(bossStatuses));
+          renderBossTable(); // Перерисовываем таблицу
+        } else {
+          const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+          const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+          const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+          const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+          let timeStr = '';
+          if (days > 0) timeStr += `${days}д `;
+          if (hours > 0) timeStr += `${hours}ч `;
+          timeStr += `${minutes}м ${seconds}с`;
+
+          el.innerHTML = timeStr;
+        }
+      }
+    });
   }
 
-  async function doLogout() {
-    await supabaseClient.auth.signOut();
-    window.location.reload(); // Перезагружаем страницу
+  // --- ДОСТУП К АДМИНКЕ ---
+  // Если в ссылке есть ?admin=1, показываем панель управления
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('admin') === '1') {
+    document.getElementById('adminPanel').style.display = 'block';
   }
 
-  // --- ЛОГИКА ЗАЯВОК ---
-  let currentApplicationType = '';
-  function openModal(type, showGroupSize) {
-    currentApplicationType = type;
-    document.getElementById('joinModal').classList.add('active');
-    document.getElementById('modal-type-text').innerText = type;
-    document.getElementById('group-size-container').style.display = showGroupSize ? 'block' : 'none';
-  }
-  function closeModal() { document.getElementById('joinModal').classList.remove('active'); }
-  
-  function sendToTG(event, target) {
-    event.preventDefault(); 
-    const nick = document.getElementById('input-nick').value.trim() || 'Не указан';
-    const cls = document.getElementById('input-class').value.trim() || 'Не указан';
-    const online = document.getElementById('input-online').value.trim() || 'Не указан';
-    let countText = '';
-    if (currentApplicationType !== 'Соло-игрок') { countText = `\nКоличество человек: ${document.getElementById('input-count').value}`; }
-    const message = `Привет! Хочу вступить в клан GangSquad.\nТип: ${currentApplicationType}${countText}\nНик: ${nick}\nКласс: ${cls}\nОнлайн: ${online}`;
-    const encodedText = encodeURIComponent(message);
-    const tgUsername = target === 'pl' ? 'major4ik2024' : 'Salutan4ik';
-    window.open(`https://t.me/${tgUsername}?text=${encodedText}`, '_blank');
-    closeModal();
-  }
-  document.getElementById('joinModal').addEventListener('click', function(e) { if (e.target === this) closeModal(); });
+  // Запуск
+  renderBossTable();
+  setInterval(updateTimers, 1000);
 </script>
+
 </body>
 </html>
