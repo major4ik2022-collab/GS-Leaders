@@ -18,7 +18,6 @@
   }
   .container { max-width: 1000px; margin: 0 auto; }
   
-  /* Общий стиль заголовков */
   h1, h2, h3 {
     font-family: 'Cinzel', serif;
     font-weight: 700;
@@ -75,7 +74,6 @@
   .char-card .info strong { color: #fff; font-size: 1.1em; display: block; font-family: 'Cinzel', serif;}
   .char-card .info span:not(.badge) { color: #a0c0a0; font-size: 0.9em; }
 
-  /* Четкие и контрастные плашки */
   .badge { 
     display: inline-block; 
     background: #00ff55; 
@@ -208,6 +206,7 @@
     if (!session) { window.location.href = 'index.html'; return; }
     currentUser = session.user;
     document.getElementById('user-email').innerText = currentUser.email;
+    
     const { data: profile } = await supabaseClient.from('profiles').select('*').eq('id', currentUser.id).single();
     currentProfile = profile;
     if (profile && (profile.role === 'leader' || profile.role === 'pl')) {
@@ -225,15 +224,31 @@
   }
 
   async function loadTwinks() {
-    const { data, error } = await supabaseClient.from('twinks').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: true });
     const mainsList = document.getElementById('mains-list');
     const twinksList = document.getElementById('twinks-list');
-    if (error) { mainsList.innerHTML = 'Ошибка: ' + error.message; return; }
-    mainsList.innerHTML = ''; twinksList.innerHTML = '';
+    
+    const { data, error } = await supabaseClient.from('twinks').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: true });
+    if (error) { 
+      mainsList.innerHTML = 'Ошибка: ' + error.message; 
+      twinksList.innerHTML = 'Ошибка загрузки';
+      return; 
+    }
+    
+    mainsList.innerHTML = ''; 
+    twinksList.innerHTML = '';
+    
+    if (!data || data.length === 0) {
+      mainsList.innerHTML = '<p class="empty-msg">Основа не указана.</p>';
+      twinksList.innerHTML = '<p class="empty-msg">Твинов нет.</p>';
+      return;
+    }
+
     const mains = data.filter(t => t.is_main === true);
     const twinks = data.filter(t => t.is_main !== true);
+
     if (mains.length === 0) mainsList.innerHTML = '<p class="empty-msg">Основа не указана.</p>';
-    else mains.forEach(t => { mainsList.innerHTML += `<div class="char-card main"><div class="info"><strong>${t.nickname} <span class="badge">ОСНОВА</span></strong><span>${t.class || 'Класс не указан'}</span></div><button class="btn btn-small btn-danger" onclick="deleteTwink(${t.id})">Удалить</button></div>`; });
+    else mains.forEach(t => { mainsList.innerHTML += `<div class="char-card main"><div class="info"><strong>${t.nickname}</strong><span class="badge">ОСНОВА</span><span>${t.class || 'Класс не указан'}</span></div><button class="btn btn-small btn-danger" onclick="deleteTwink(${t.id})">Удалить</button></div>`; });
+    
     if (twinks.length === 0) twinksList.innerHTML = '<p class="empty-msg">Твинов нет.</p>';
     else twinks.forEach(t => { twinksList.innerHTML += `<div class="char-card"><div class="info"><strong>${t.nickname}</strong><span>${t.class || 'Класс не указан'}</span></div><button class="btn btn-small btn-danger" onclick="deleteTwink(${t.id})">Удалить</button></div>`; });
   }
@@ -242,4 +257,125 @@
     e.preventDefault();
     const nickname = document.getElementById('twink-nickname').value;
     const cls = document.getElementById('twink-class').value;
-    const isMain = document.getElementById
+    const isMain = document.getElementById('twink-is-main').checked;
+    
+    const { error } = await supabaseClient.from('twinks').insert([{ 
+      user_id: currentUser.id, 
+      nickname, 
+      class: cls, 
+      is_main: isMain 
+    }]);
+    
+    if (error) { alert('Ошибка: ' + error.message); return; }
+
+    if (isMain) {
+      await supabaseClient.from('twinks')
+        .update({ is_main: false })
+        .eq('user_id', currentUser.id)
+        .neq('nickname', nickname);
+
+      await supabaseClient.from('profiles')
+        .update({ ingame_name: nickname })
+        .eq('id', currentUser.id);
+    }
+
+    document.getElementById('add-twink-form').reset();
+    document.getElementById('twink-is-main').checked = false;
+    loadAll();
+  }
+
+  async function deleteTwink(id) {
+    if (!confirm('Удалить персонажа?')) return;
+
+    const { data: twinkToDelete } = await supabaseClient
+      .from('twinks')
+      .select('*')
+      .eq('id', id)
+      .single();
+
+    await supabaseClient.from('twinks').delete().eq('id', id);
+
+    if (twinkToDelete && twinkToDelete.is_main) {
+      await supabaseClient.from('profiles')
+        .update({ ingame_name: null })
+        .eq('id', currentUser.id);
+    }
+
+    loadAll();
+  }
+
+  async function loadParty() {
+    const partyInfo = document.getElementById('my-party-info');
+    const membersList = document.getElementById('party-members-list');
+    
+    if (!currentProfile || !currentProfile.party_id) {
+      partyInfo.innerHTML = '<p class="empty-msg">Ты пока не состоишь в паке.</p>';
+      membersList.innerHTML = '<p class="empty-msg">Участников нет.</p>';
+      return;
+    }
+    
+    const { data: party } = await supabaseClient.from('parties').select('*').eq('id', currentProfile.party_id).single();
+    partyInfo.innerHTML = `<h3>Название: <span style="color:#50c878;">${party ? party.name : 'Не найдено'}</span></h3>`;
+    
+    const { data: members, error } = await supabaseClient.from('profiles').select('*').eq('party_id', currentProfile.party_id);
+    if (error || !members) {
+      membersList.innerHTML = '<p class="empty-msg">Ошибка загрузки участников пака.</p>';
+      return;
+    }
+
+    membersList.innerHTML = '';
+    members.forEach(m => {
+      const displayName = m.ingame_name && m.ingame_name.trim() !== '' ? m.ingame_name : 'Без ника';
+      const roleText = m.role === 'leader' ? '<span class="badge badge-leader">ЛИДЕР</span>' : (m.role === 'pl' ? '<span class="badge badge-role">ПЛ</span>' : '');
+      membersList.innerHTML += `<div class="list-item"><div><strong>${displayName}</strong> ${roleText}</div></div>`;
+    });
+  }
+
+  async function loadClanMembers() {
+    const list = document.getElementById('clan-members-list');
+    const { data: members, error } = await supabaseClient.from('profiles').select('*').order('username', { ascending: true });
+    
+    if (error || !members) {
+      list.innerHTML = '<p class="empty-msg">Ошибка загрузки сокланов.</p>';
+      return;
+    }
+
+    list.innerHTML = '';
+    members.forEach(m => {
+      const displayName = m.ingame_name && m.ingame_name.trim() !== '' ? m.ingame_name : 'Без ника';
+      let roleBadge = '';
+      if (m.role === 'leader') roleBadge = '<span class="badge badge-leader">ЛИДЕР</span>';
+      else if (m.role === 'pl') roleBadge = '<span class="badge badge-role">ПЛ</span>';
+      
+      const roleDesc = m.role === 'member' ? 'Рядовой' : (m.role === 'pl' ? 'ПЛ' : (m.role === 'leader' ? 'Лидер' : ''));
+      list.innerHTML += `<div class="list-item"><div><strong>${displayName}</strong> ${roleBadge}<br><span>${roleDesc}</span></div></div>`;
+    });
+  }
+
+  async function loadAchievements() {
+    const list = document.getElementById('achievements-list');
+    const { data, error } = await supabaseClient.from('achievements').select('*').eq('user_id', currentUser.id).order('date_awarded', { ascending: false });
+    if (error) { list.innerHTML = '<p class="empty-msg">Ошибка загрузки ачивок.</p>'; return; }
+    if (!data || data.length === 0) { list.innerHTML = '<p class="empty-msg">Пока нет ачивок.</p>'; return; }
+    list.innerHTML = '';
+    data.forEach(a => { list.innerHTML += `<div class="achievement-card"><h4>🏆 ${a.title}</h4><p>${a.description || 'Описание отсутствует'}</p></div>`; });
+  }
+
+  async function loadSalaries() {
+    const list = document.getElementById('salaries-list');
+    const { data, error } = await supabaseClient.from('salaries').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false });
+    if (error) { list.innerHTML = '<p class="empty-msg">Ошибка загрузки зарплат.</p>'; return; }
+    if (!data || data.length === 0) { list.innerHTML = '<p class="empty-msg">Пока нет начислений.</p>'; return; }
+    list.innerHTML = '';
+    data.forEach(s => { list.innerHTML += `<div class="salary-card"><h4>💰 ${s.amount} adena</h4><p>${s.month} · Статус: ${s.status}</p></div>`; });
+  }
+
+  async function signOut() {
+    await supabaseClient.auth.signOut();
+    window.location.href = 'index.html';
+  }
+
+  checkUser();
+</script>
+</body>
+</html>
