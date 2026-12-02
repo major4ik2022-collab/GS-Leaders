@@ -13,6 +13,11 @@
   .twink-card { background: #14171f; padding: 15px; margin-bottom: 10px; border-radius: 5px; border-left: 4px solid #b8860b; display: flex; justify-content: space-between; align-items: center; }
   .twink-card strong { color: #fff; font-size: 1.1em; }
   .twink-card span { color: #aaa; font-size: 0.9em; }
+  .achievement-card { background: #1e281e; padding: 15px; margin-bottom: 10px; border-radius: 5px; border-left: 4px solid #2ecc71; }
+  .achievement-card h4 { color: #2ecc71; margin-bottom: 5px; }
+  .achievement-card p { color: #ccc; font-size: 0.9em; }
+  .salary-card { background: #281e1e; padding: 15px; margin-bottom: 10px; border-radius: 5px; border-left: 4px solid #e74c3c; display: flex; justify-content: space-between; align-items: center; }
+  .salary-card h4 { color: #e74c3c; margin-bottom: 5px; }
   .btn { display: inline-block; background: #b8860b; color: #0d0f14; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold; border: none; cursor: pointer; margin-top: 10px; }
   .btn:hover { background: #d4af37; }
   .btn-danger { background: #c0392b; color: white; padding: 5px 10px; font-size: 0.8em; margin-top: 0; }
@@ -22,6 +27,7 @@
   .form-row > div { flex: 1; }
   .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
   #user-email { color: #d4af37; font-weight: bold; }
+  .empty-msg { color: #777; font-style: italic; }
 </style>
 </head>
 <body>
@@ -41,18 +47,18 @@
   <h2>Добавить твина</h2>
   <form id="add-twink-form" onsubmit="addTwink(event)">
     <div class="form-row">
-      <div>
-        <input type="text" id="twink-nickname" placeholder="Ник твина" required>
-      </div>
-      <div>
-        <input type="text" id="twink-class" placeholder="Класс (например, Hawkeye)">
-      </div>
-      <div>
-        <input type="number" id="twink-level" placeholder="Уровень (например, 80)">
-      </div>
+      <div><input type="text" id="twink-nickname" placeholder="Ник твина" required></div>
+      <div><input type="text" id="twink-class" placeholder="Класс (например, Hawkeye)"></div>
+      <div><input type="number" id="twink-level" placeholder="Уровень (например, 80)"></div>
     </div>
-    <button type="submit" class="btn">Добавить</button>
+    <button type="submit" class="btn">Добавить твина</button>
   </form>
+
+  <h2>Мои ачивки</h2>
+  <div id="achievements-list">Загрузка...</div>
+
+  <h2>Мои зарплаты</h2>
+  <div id="salaries-list">Загрузка...</div>
 </div>
 
 <script>
@@ -64,29 +70,30 @@
 
   async function checkUser() {
     const { data: { session } } = await supabaseClient.auth.getSession();
-    if (!session) {
-      window.location.href = 'index.html';
-      return;
-    }
+    if (!session) { window.location.href = 'index.html'; return; }
     currentUser = session.user;
     document.getElementById('user-email').innerText = currentUser.email;
-    loadTwinks();
+    loadAll();
   }
 
+  async function loadAll() {
+    await loadTwinks();
+    await loadAchievements();
+    await loadSalaries();
+  }
+
+  // --- ТВИНЫ ---
   async function loadTwinks() {
     const { data, error } = await supabaseClient.from('twinks').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: true });
     const list = document.getElementById('twinks-list');
     if (error) { list.innerHTML = 'Ошибка загрузки: ' + error.message; return; }
-    if (data.length === 0) { list.innerHTML = 'У тебя пока нет твинов. Добавь первого!'; return; }
+    if (data.length === 0) { list.innerHTML = '<p class="empty-msg">У тебя пока нет твинов.</p>'; return; }
     
     list.innerHTML = '';
     data.forEach(twink => {
       list.innerHTML += `
         <div class="twink-card">
-          <div>
-            <strong>${twink.nickname}</strong><br>
-            <span>${twink.class || 'Класс не указан'} · Ур. ${twink.level || '?'}</span>
-          </div>
+          <div><strong>${twink.nickname}</strong><br><span>${twink.class || 'Класс не указан'} · Ур. ${twink.level || '?'}</span></div>
           <button class="btn btn-danger" onclick="deleteTwink(${twink.id})">Удалить</button>
         </div>
       `;
@@ -98,11 +105,7 @@
     const nickname = document.getElementById('twink-nickname').value;
     const cls = document.getElementById('twink-class').value;
     const level = parseInt(document.getElementById('twink-level').value) || null;
-    
-    const { error } = await supabaseClient.from('twinks').insert([
-      { user_id: currentUser.id, nickname: nickname, class: cls, level: level }
-    ]);
-    
+    const { error } = await supabaseClient.from('twinks').insert([{ user_id: currentUser.id, nickname, class: cls, level }]);
     if (error) { alert('Ошибка: ' + error.message); return; }
     document.getElementById('add-twink-form').reset();
     loadTwinks();
@@ -112,6 +115,44 @@
     if (!confirm('Удалить твина?')) return;
     await supabaseClient.from('twinks').delete().eq('id', id);
     loadTwinks();
+  }
+
+  // --- АЧИВКИ ---
+  async function loadAchievements() {
+    const { data, error } = await supabaseClient.from('achievements').select('*').eq('user_id', currentUser.id).order('date_awarded', { ascending: false });
+    const list = document.getElementById('achievements-list');
+    if (error) { list.innerHTML = 'Ошибка: ' + error.message; return; }
+    if (data.length === 0) { list.innerHTML = '<p class="empty-msg">Пока нет ачивок. Прояви себя на осаде!</p>'; return; }
+    
+    list.innerHTML = '';
+    data.forEach(ach => {
+      list.innerHTML += `
+        <div class="achievement-card">
+          <h4>🏆 ${ach.title}</h4>
+          <p>${ach.description || 'Описание отсутствует'}</p>
+        </div>
+      `;
+    });
+  }
+
+  // --- ЗАРПЛАТЫ ---
+  async function loadSalaries() {
+    const { data, error } = await supabaseClient.from('salaries').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false });
+    const list = document.getElementById('salaries-list');
+    if (error) { list.innerHTML = 'Ошибка: ' + error.message; return; }
+    if (data.length === 0) { list.innerHTML = '<p class="empty-msg">Пока нет начислений.</p>'; return; }
+    
+    list.innerHTML = '';
+    data.forEach(sal => {
+      list.innerHTML += `
+        <div class="salary-card">
+          <div>
+            <h4>💰 ${sal.amount} adena</h4>
+            <p>${sal.month} · Статус: ${sal.status}</p>
+          </div>
+        </div>
+      `;
+    });
   }
 
   async function signOut() {
