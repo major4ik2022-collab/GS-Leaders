@@ -6,22 +6,24 @@
 <title>GangSquad — Scryde x50 · Набор открыт</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
+  /* Базовые стили (Зеленая гамма) */
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
     font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    background-color: #0a0b10;
-    color: #e6e6e6;
+    background-color: #0a0f0d; /* Глубокий темно-зеленый фон */
+    color: #d1e0d7; /* Светло-зеленоватый текст */
     line-height: 1.7;
     overflow-x: hidden;
   }
 
+  /* Шапка */
   header {
     position: relative;
     text-align: center;
     padding: 60px 20px 40px;
-    background: radial-gradient(circle at center, #1f1825 0%, #0a0b10 70%);
-    border-bottom: 2px solid #b8860b;
+    background: radial-gradient(circle at center, #14261c 0%, #0a0f0d 70%);
+    border-bottom: 2px solid #2e8b57; /* Изумрудная рамка */
     overflow: hidden;
   }
   header::before {
@@ -34,27 +36,28 @@
   }
   .header-content { position: relative; z-index: 1; }
   
+  /* Главный заголовок */
   h1 {
     font-size: 4.5rem;
     font-weight: 900;
-    color: #ffd700;
+    color: #50c878; /* Яркий изумруд */
     letter-spacing: 4px;
     text-transform: uppercase;
     margin-bottom: 10px;
     font-family: 'Impact', 'Arial Black', sans-serif;
-    -webkit-text-stroke: 2px #4a0000;
+    -webkit-text-stroke: 2px #0b3d1e; /* Темно-зеленая окантовка */
     text-shadow: 
-      3px 3px 0px #8b0000,
-      -1px -1px 0 #8b0000,  
-      1px -1px 0 #8b0000,
-      -1px 1px 0 #8b0000,
-      1px 1px 0 #8b0000,
-      0 0 25px rgba(139, 0, 0, 0.6);
+      3px 3px 0px #1e5631,
+      -1px -1px 0 #1e5631,  
+      1px -1px 0 #1e5631,
+      -1px 1px 0 #1e5631,
+      1px 1px 0 #1e5631,
+      0 0 25px rgba(46, 139, 87, 0.6); /* Легкое свечение */
   }
   
   .subtitle {
     font-size: 1.2rem;
-    color: #bbb;
+    color: #8fbc8f; /* Темно-морской зеленый */
     letter-spacing: 2px;
     margin-bottom: 30px;
     text-shadow: 1px 1px 2px black;
@@ -64,24 +67,25 @@
     margin: 0 auto;
     border-radius: 12px;
     overflow: hidden;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), 0 0 15px rgba(184, 134, 11, 0.2);
-    border: 1px solid #333;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), 0 0 15px rgba(46, 139, 87, 0.2);
+    border: 1px solid #1e5631;
   }
   .banner-img { width: 100%; display: block; }
 
+  /* Навигация */
   nav {
-    background: rgba(20, 23, 31, 0.95);
+    background: rgba(14, 26, 19, 0.95);
     backdrop-filter: blur(5px);
     padding: 15px;
     text-align: center;
     position: sticky;
     top: 0;
     z-index: 100;
-    border-bottom: 1px solid #333;
+    border-bottom: 1px solid #1e5631;
     box-shadow: 0 4px 10px rgba(0,0,0,0.5);
   }
   nav a {
-    color: #d4af37;
+    color: #50c878;
     text-decoration: none;
     margin: 0 20px;
     font-weight: 600;
@@ -90,12 +94,13 @@
     letter-spacing: 1px;
     transition: color 0.3s, text-shadow 0.3s;
   }
-  nav a:hover { color: #fff; text-shadow: 0 0 8px #d4af37; }
+  nav a:hover { color: #fff; text-shadow: 0 0 8px #50c878; }
 
+  /* Секции */
   section { max-width: 1000px; margin: 0 auto; padding: 80px 20px; }
   section h2 {
     font-size: 2.2rem;
-    color: #d4af37;
+    color: #50c878;
     margin-bottom: 40px;
     text-align: center;
     position: relative;
@@ -107,57 +112,61 @@
     display: block;
     width: 60px;
     height: 3px;
-    background: #b8860b;
+    background: #2e8b57;
     margin: 15px auto 0;
     border-radius: 2px;
   }
 
+  /* Карточки */
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; }
   .card {
-    background: linear-gradient(145deg, #161921, #0f1116);
+    background: linear-gradient(145deg, #111a15, #0a0f0d);
     padding: 30px;
     border-radius: 10px;
-    border: 1px solid #2a2d36;
+    border: 1px solid #1e5631;
     transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
     text-align: center;
     cursor: pointer;
   }
   .card:hover {
     transform: translateY(-5px);
-    border-color: #b8860b;
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+    border-color: #50c878;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5), 0 0 15px rgba(80, 200, 120, 0.2);
   }
   .card .icon { font-size: 3rem; margin-bottom: 15px; display: block; }
-  .card h3 { color: #d4af37; font-size: 1.3rem; margin-bottom: 15px; }
-  .card p { color: #aaa; font-size: 1rem; }
+  .card h3 { color: #50c878; font-size: 1.3rem; margin-bottom: 15px; }
+  .card p { color: #8fbc8f; font-size: 1rem; }
 
+  /* Прайм */
   .prime-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
   .prime-item {
-    background: #161921;
+    background: #111a15;
     padding: 20px;
     border-radius: 8px;
-    border-left: 4px solid #b8860b;
+    border-left: 4px solid #2e8b57;
     text-align: center;
   }
-  .prime-item.highlight { border-left-color: #e74c3c; background: #1e1414; }
+  .prime-item.highlight { border-left-color: #50c878; background: #14261c; }
   .prime-item h4 { color: #fff; margin-bottom: 5px; font-size: 1.1rem; }
-  .prime-item p { color: #aaa; font-size: 0.95rem; margin-bottom: 5px; }
-  .prime-item .epic { color: #d4af37; font-size: 0.85rem; display: block; margin-top: 8px; border-top: 1px solid #333; padding-top: 8px; }
+  .prime-item p { color: #8fbc8f; font-size: 0.95rem; margin-bottom: 5px; }
+  .prime-item .epic { color: #50c878; font-size: 0.85rem; display: block; margin-top: 8px; border-top: 1px solid #1e5631; padding-top: 8px; }
 
+  /* Цитата */
   .quote-block {
     text-align: center;
     padding: 60px 20px;
-    background: url('https://www.transparenttextures.com/patterns/dark-matter.png') #0d0f14;
-    border-top: 1px solid #222;
-    border-bottom: 1px solid #222;
+    background: url('https://www.transparenttextures.com/patterns/dark-matter.png') #0a0f0d;
+    border-top: 1px solid #1e5631;
+    border-bottom: 1px solid #1e5631;
   }
-  .quote-block p { font-size: 1.5rem; font-style: italic; color: #d4af37; max-width: 800px; margin: 0 auto; }
-  .quote-block span { display: block; margin-top: 15px; color: #666; font-size: 1rem; }
+  .quote-block p { font-size: 1.5rem; font-style: italic; color: #50c878; max-width: 800px; margin: 0 auto; }
+  .quote-block span { display: block; margin-top: 15px; color: #4a6b56; font-size: 1rem; }
 
+  /* Кнопки */
   .btn {
     display: inline-block;
-    background: #b8860b;
-    color: #0a0b10;
+    background: #2e8b57; /* Изумрудная кнопка */
+    color: #0a0f0d;
     padding: 15px 35px;
     text-decoration: none;
     border-radius: 5px;
@@ -168,12 +177,12 @@
     transition: background 0.3s, transform 0.2s, box-shadow 0.3s;
     border: none;
     cursor: pointer;
-    box-shadow: 0 4px 15px rgba(184, 134, 11, 0.3);
+    box-shadow: 0 4px 15px rgba(46, 139, 87, 0.3);
   }
   .btn:hover {
-    background: #d4af37;
+    background: #50c878;
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(212, 175, 55, 0.5);
+    box-shadow: 0 6px 20px rgba(80, 200, 120, 0.5);
   }
   .btn-telegram { background: #0088cc; color: white; box-shadow: 0 4px 15px rgba(0, 136, 204, 0.3); }
   .btn-telegram:hover { background: #00a0eb; }
@@ -182,20 +191,21 @@
   
   .btn-group-center { text-align: center; margin-top: 30px; }
 
+  /* Блок с Mumble */
   .mumble-info {
-    background: #161921;
-    border: 1px solid #333;
+    background: #111a15;
+    border: 1px solid #1e5631;
     border-radius: 8px;
     padding: 20px;
     margin-top: 20px;
     text-align: center;
   }
-  .mumble-info p { margin-bottom: 10px; color: #ccc; }
-  .mumble-info strong { color: #d4af37; }
+  .mumble-info p { margin-bottom: 10px; color: #8fbc8f; }
+  .mumble-info strong { color: #50c878; }
   .mumble-copy-btn {
-    background: #333;
+    background: #1e5631;
     color: #fff;
-    border: 1px solid #555;
+    border: 1px solid #2e8b57;
     padding: 8px 15px;
     border-radius: 4px;
     cursor: pointer;
@@ -203,36 +213,38 @@
     margin-top: 10px;
     transition: background 0.3s;
   }
-  .mumble-copy-btn:hover { background: #555; }
+  .mumble-copy-btn:hover { background: #2e8b57; }
 
   footer {
     text-align: center;
     padding: 40px 20px;
-    background: #050608;
-    border-top: 1px solid #222;
-    color: #666;
+    background: #050806;
+    border-top: 1px solid #1e5631;
+    color: #4a6b56;
     font-size: 0.9rem;
   }
-  footer a { color: #0088cc; text-decoration: none; }
+  footer a { color: #50c878; text-decoration: none; }
   footer a:hover { text-decoration: underline; }
 
+  /* Модальные окна */
   .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 1000; justify-content: center; align-items: center; backdrop-filter: blur(5px); }
-  .modal-content { background: #161921; padding: 40px; border-radius: 10px; width: 100%; max-width: 500px; border: 1px solid #b8860b; box-shadow: 0 0 30px rgba(184, 134, 11, 0.2); position: relative; }
-  .modal-content h3 { color: #d4af37; margin-bottom: 20px; text-align: center; font-size: 1.5rem; }
-  .modal-content p { color: #ccc; margin-bottom: 15px; font-size: 1rem; }
-  .modal-content ul { color: #ccc; margin-left: 20px; margin-bottom: 20px; }
-  .modal-content input { width: 100%; padding: 12px; margin-bottom: 15px; background: #0a0b10; border: 1px solid #333; color: white; border-radius: 5px; }
-  .modal-content input:focus { outline: none; border-color: #b8860b; }
-  .modal-content button { width: 100%; padding: 12px; background: #b8860b; color: black; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; margin-top: 10px; font-size: 1rem; transition: background 0.3s; }
-  .modal-content button:hover { background: #d4af37; }
+  .modal-content { background: #111a15; padding: 40px; border-radius: 10px; width: 100%; max-width: 500px; border: 1px solid #2e8b57; box-shadow: 0 0 30px rgba(46, 139, 87, 0.2); position: relative; }
+  .modal-content h3 { color: #50c878; margin-bottom: 20px; text-align: center; font-size: 1.5rem; }
+  .modal-content p { color: #8fbc8f; margin-bottom: 15px; font-size: 1rem; }
+  .modal-content ul { color: #8fbc8f; margin-left: 20px; margin-bottom: 20px; }
+  .modal-content input { width: 100%; padding: 12px; margin-bottom: 15px; background: #0a0f0d; border: 1px solid #1e5631; color: white; border-radius: 5px; }
+  .modal-content input:focus { outline: none; border-color: #50c878; }
+  .modal-content button { width: 100%; padding: 12px; background: #2e8b57; color: #0a0f0d; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; margin-top: 10px; font-size: 1rem; transition: background 0.3s; }
+  .modal-content button:hover { background: #50c878; }
   .modal-content .close-btn { background: #333; color: white; }
   .modal-content .close-btn:hover { background: #555; }
   
-  .close-x { position: absolute; top: 10px; right: 15px; font-size: 1.5rem; color: #888; cursor: pointer; transition: color 0.3s; }
+  .close-x { position: absolute; top: 10px; right: 15px; font-size: 1.5rem; color: #8fbc8f; cursor: pointer; transition: color 0.3s; }
   .close-x:hover { color: #fff; }
 
+  /* Панель авторизации */
   #auth-section { position: absolute; top: 25px; right: 25px; z-index: 10; display: flex; align-items: center; gap: 10px; }
-  .user-email { color: #d4af37; font-weight: bold; font-size: 0.9rem; }
+  .user-email { color: #50c878; font-weight: bold; font-size: 0.9rem; }
   .auth-btn-small { padding: 8px 15px; font-size: 0.9rem; }
 </style>
 </head>
@@ -253,15 +265,15 @@
 </header>
 
 <nav>
-  <a href="#about">О клане</a>
-  <a href="#prime">Прайм</a>
-  <a href="#recruit">Набор</a>
-  <a href="#contacts">Контакты</a>
+  <a href="#about">🦅 О клане</a>
+  <a href="#prime">🦉 Прайм</a>
+  <a href="#recruit">🦅 Набор</a>
+  <a href="#contacts">🦅 Контакты</a>
 </nav>
 
 <section id="about">
   <h2>О клане</h2>
-  <p style="text-align: center; max-width: 800px; margin: 0 auto 40px; color: #ccc; font-size: 1.1rem;">
+  <p style="text-align: center; max-width: 800px; margin: 0 auto 40px; color: #8fbc8f; font-size: 1.1rem;">
     ⚔️ <strong>GANG SQUAD</strong> — это не просто список ников. Это команда, которая играет на результат и получает удовольствие от процесса. Мы набираем как опытных игроков, так и новичков, готовых учиться.
   </p>
   <div class="cards">
@@ -295,7 +307,7 @@
 
 <section id="prime">
   <h2>Наш прайм и Эпики</h2>
-  <p style="text-align: center; color: #aaa; margin-bottom: 30px;">Мы собираемся в Mumble и играем вместе. Явка на осады и эпиков обязательна.</p>
+  <p style="text-align: center; color: #8fbc8f; margin-bottom: 30px;">Мы собираемся в Mumble и играем вместе. Явка на осады и эпиков обязательна.</p>
   <div class="prime-grid">
     <div class="prime-item">
       <h4>Понедельник</h4>
@@ -323,7 +335,6 @@
     </div>
   </div>
 
-  <!-- Блок с Mumble (исправлено) -->
   <div class="mumble-info">
     <p>🎙️ <strong>Наш голосовой сервер Mumble:</strong></p>
     <p>Адрес: <strong>s2.mumble-voip.com</strong></p>
@@ -347,14 +358,14 @@
 
 <section id="contacts">
   <h2>Связаться с нами</h2>
-  <p style="text-align: center; color: #ccc; margin-bottom: 30px;">Заполни форму, и офицер свяжется с тобой в Telegram. Отвечаем в течение суток.</p>
+  <p style="text-align: center; color: #8fbc8f; margin-bottom: 30px;">Заполни форму, и офицер свяжется с тобой в Telegram. Отвечаем в течение суток.</p>
   
   <div class="btn-group-center" style="margin-bottom: 30px;">
-    <a href="https://forms.google.com" target="_blank" class="btn" style="background: #b8860b;">Заполнить форму</a>
+    <a href="https://forms.google.com" target="_blank" class="btn">Заполнить форму</a>
   </div>
 
   <div style="text-align: center;">
-    <p style="margin-bottom: 15px; color: #aaa;">Или напиши напрямую:</p>
+    <p style="margin-bottom: 15px; color: #8fbc8f;">Или напиши напрямую:</p>
     <a href="https://t.me/GSrecruit" target="_blank" class="btn btn-group" style="margin: 5px;">Группа набора</a>
     <a href="https://t.me/Salutan4ik" target="_blank" class="btn btn-telegram" style="margin: 5px;">Лидер (Чемодан)</a>
     <a href="https://t.me/Major4ik2024" target="_blank" class="btn btn-telegram" style="margin: 5px;">ПЛ (AMG-POWER)</a>
@@ -362,12 +373,12 @@
 </section>
 
 <footer>
-  <p>GangSquad · Scryde x50 · 2026</p>
+  <p>🦅 GangSquad · Scryde x50 · 2026</p>
   <p style="margin-top: 10px;">Клан-лидер: <strong>Чемодан</strong> · ПЛ: <strong>AMG-POWER</strong></p>
-  <p style="margin-top: 5px; font-size: 0.8rem; color: #555;">Mumble: s2.mumble-voip.com · Port 25886 · Pass 555333</p>
+  <p style="margin-top: 5px; font-size: 0.8rem; color: #4a6b56;">Mumble: s2.mumble-voip.com · Port 25886 · Pass 555333</p>
 </footer>
 
-<!-- МОДАЛЬНЫЕ ОКНА -->
+<!-- Модальные окна -->
 <div id="info-help" class="modal">
   <div class="modal-content">
     <span class="close-x" onclick="closeInfo('info-help')">&times;</span>
@@ -402,9 +413,9 @@
     <ul>
       <li>Осадах замков (Дион, Годдард и др.).</li>
       <li>Territory War (борьба за территории).</li>
-      <li>Temple War (война храмов) — каждый вторник и воскресенье.</li>
+      <li>Temple War (война храмов).</li>
     </ul>
-    <p>Явка на осады строго обязательна. За пропуски — штрафы или исключение.</p>
+    <p>Явка на осады строго обязательна.</p>
   </div>
 </div>
 
@@ -414,7 +425,7 @@
     <h3>🎙️ Живое общение</h3>
     <p>У нас есть Mumble-сервер. Мы общаемся голосом во время игры, шутим и обсуждаем планы.</p>
     <p>Микрофон — не обязателен, но желателен. Главное — адекватность и отсутствие токсичности.</p>
-    <p style="margin-top: 15px; color: #d4af37;">Сервер: s2.mumble-voip.com · Port 25886 · Pass 555333</p>
+    <p style="margin-top: 15px; color: #50c878;">Сервер: s2.mumble-voip.com · Port 25886 · Pass 555333</p>
   </div>
 </div>
 
@@ -479,7 +490,7 @@
       document.getElementById('auth-section').innerHTML = `
         <span class="user-email">${user.email}</span>
         <a href="profile.html" class="btn auth-btn-small" style="background:#0088cc;">Кабинет</a>
-        <button class="btn auth-btn-small" style="background:#b8860b;" onclick="signOut()">Выйти</button>
+        <button class="btn auth-btn-small" style="background:#2e8b57;" onclick="signOut()">Выйти</button>
       `;
     }
   }
