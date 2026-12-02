@@ -206,12 +206,13 @@
   let currentUser = null;
   let currentProfile = null;
 
-  function openTab(tabId, btn) {
+  // Жестко закрепляем openTab в глобальной области видимости
+  window.openTab = function(tabId, btn) {
     document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
     document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
     document.getElementById(tabId).classList.add('active');
     btn.classList.add('active');
-  }
+  };
 
   async function checkUser() {
     const { data: { session } } = await supabaseClient.auth.getSession();
@@ -341,7 +342,7 @@
     members.forEach(m => {
       const displayName = (m.ingame_name && m.ingame_name.trim() !== '') ? m.ingame_name : ((m.username && m.username.trim() !== '') ? m.username : 'Без ника');
       const roleText = m.role === 'leader' ? '<span class="badge badge-leader">ЛИДЕР</span>' : (m.role === 'pl' ? '<span class="badge badge-role">ПЛ</span>' : '');
-      membersList.innerHTML += `<div class="list-item"><div><strong>${displayName}</strong> ${roleText}</div></div>`;
+      membersList.innerHTML += `<div class="list-item"><div><strong>${displayName}</strong>${roleText}</div></div>`;
     });
   }
 
@@ -381,4 +382,20 @@
     if (error) { list.innerHTML = '<p class="empty-msg">Ошибка загрузки зарплат.</p>'; return; }
     if (!data || data.length === 0) { list.innerHTML = '<p class="empty-msg">Пока нет начислений.</p>'; return; }
     list.innerHTML = '';
-    data
+    data.forEach(s => { list.innerHTML += `<div class="salary-card"><h4>💰 ${s.amount} adena</h4><p>${s.month} · Статус: ${s.status}</p></div>`; });
+  }
+
+  async function loadEvents() {
+    const list = document.getElementById('events-list');
+    try {
+      const { data, error } = await supabaseClient.from('events').select('*').order('event_date', { ascending: true });
+      if (error || !data || data.length === 0) {
+        list.innerHTML = '<p class="empty-msg">Ближайших событий пока нет.</p>';
+        return;
+      }
+      list.innerHTML = '';
+      data.forEach(ev => {
+        const dateFormatted = new Date(ev.event_date).toLocaleString('ru-RU', { dateStyle: 'medium', timeStyle: 'short' });
+        list.innerHTML += `
+          <div class="achievement-card" style="border-left-color: #f39c12; background: rgba(243, 156, 18, 0.05);">
+            <h4 style="color: #f39
