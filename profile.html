@@ -229,16 +229,55 @@
     const nickname = document.getElementById('twink-nickname').value;
     const cls = document.getElementById('twink-class').value;
     const isMain = document.getElementById('twink-is-main').checked;
-    const { error } = await supabaseClient.from('twinks').insert([{ user_id: currentUser.id, nickname, class: cls, is_main: isMain }]);
+    
+    // 1. Добавляем персонажа
+    const { error } = await supabaseClient.from('twinks').insert([{ 
+      user_id: currentUser.id, 
+      nickname, 
+      class: cls, 
+      is_main: isMain 
+    }]);
+    
     if (error) { alert('Ошибка: ' + error.message); return; }
+
+    // 2. Если это основа, автоматически обновляем ingame_name в profiles
+    if (isMain) {
+      await supabaseClient.from('twinks')
+        .update({ is_main: false })
+        .eq('user_id', currentUser.id)
+        .neq('nickname', nickname);
+
+      await supabaseClient.from('profiles')
+        .update({ ingame_name: nickname })
+        .eq('id', currentUser.id);
+    }
+
     document.getElementById('add-twink-form').reset();
-    loadTwinks();
+    document.getElementById('twink-is-main').checked = false;
+    loadAll();
   }
 
   async function deleteTwink(id) {
     if (!confirm('Удалить персонажа?')) return;
+
+    // Узнаем, удаляем ли мы основу
+    const { data: twinkToDelete } = await supabaseClient
+      .from('twinks')
+      .select('*')
+      .eq('id', id)
+      .single();
+
+    // Удаляем персонажа
     await supabaseClient.from('twinks').delete().eq('id', id);
-    loadTwinks();
+
+    // Если это была основа, очищаем ingame_name в profiles
+    if (twinkToDelete && twinkToDelete.is_main) {
+      await supabaseClient.from('profiles')
+        .update({ ingame_name: null })
+        .eq('id', currentUser.id);
+    }
+
+    loadAll();
   }
 
   async function loadParty() {
