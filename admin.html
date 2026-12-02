@@ -62,7 +62,7 @@
   </div>
 
   <div id="admin-content">
-    <!-- УПРАВЛЕНИЕ ПАКАМИ И СОСТАВОМ -->
+    <!-- УПРАВЛЕНИЕ ПАКАМИ -->
     <div class="admin-section">
       <h2>⚔️ Управление паками (КП)</h2>
       <form id="create-party-form" onsubmit="createParty(event)" style="margin-bottom: 20px;">
@@ -74,7 +74,7 @@
       <div id="parties-admin-list">Загрузка паков...</div>
     </div>
 
-    <!-- НОВЫЙ БЛОК: ДОБАВЛЕНИЕ ПО НИКУ -->
+    <!-- ДОБАВЛЕНИЕ ПО НИКУ С ПРОФЕССИЕЙ -->
     <div class="admin-section" style="border-color: var(--border-strong); box-shadow: 0 0 15px rgba(57, 255, 20, 0.1);">
       <h2>📝 Добавить в пак по нику (Без регистрации)</h2>
       <form id="add-member-form" onsubmit="addMemberByNick(event)">
@@ -87,6 +87,104 @@
             <label>Выберите пак (КП)</label>
             <select id="member-party-id" required></select>
           </div>
+          <div>
+            <label>Профессия</label>
+            <select id="member-class" required>
+              <option value="">Выберите класс...</option>
+              <optgroup label="Танки / Рыцари">
+                <option value="Paladin">Paladin (Паладин)</option>
+                <option value="Dark Avenger">Dark Avenger (Темный Мститель)</option>
+                <option value="Temple Knight">Temple Knight (Рыцарь Евы)</option>
+                <option value="Shillien Knight">Shillien Knight (Рыцарь Шилен)</option>
+                <option value="Phoenix Knight">Phoenix Knight (Рыцарь Феникса)</option>
+                <option value="Hell Knight">Hell Knight (Рыцарь Ада)</option>
+                <option value="Eva's Templar">Eva's Templar (Храмовник Евы)</option>
+                <option value="Shillien Templar">Shillien Templar (Храмовник Шилен)</option>
+              </optgroup>
+              <optgroup label="Воины ближнего боя">
+                <option value="Gladiator">Gladiator (Гладиатор)</option>
+                <option value="Warlord">Warlord (Варлорд)</option>
+                <option value="Destroyer">Destroyer (Разрушитель)</option>
+                <option value="Tyrant">Tyrant (Тиран)</option>
+                <option value="Duelist">Duelist (Дуэлист)</option>
+                <option value="Dreadnought">Dreadnought (Полководец)</option>
+                <option value="Titan">Titan (Титан)</option>
+                <option value="Grand Khavatari">Grand Khavatari (Гранд Хавкатари)</option>
+              </optgroup>
+              <optgroup label="Кинжальщики (Дагеры)">
+                <option value="Treasure Hunter">Treasure Hunter (Искатель Сокровищ)</option>
+                <option value="Plains Walker">Plains Walker (Странник Равнин)</option>
+                <option value="Abyss Walker">Abyss Walker (Странник Бездны)</option>
+                <option value="Adventurer">Adventurer (Авантюрист)</option>
+                <option value="Wind Rider">Wind Rider (Странник Ветра)</option>
+                <option value="Ghost Hunter">Ghost Hunter (Призрачный Охотник)</option>
+              </optgroup>
+              <optgroup label="Лучники">
+                <option value="Hawkeye">Hawkeye (Снайпер)</option>
+                <option value="Silver Ranger">Silver Ranger (Серебряный Рейнджер)</option>
+                <option value="Phantom Ranger">Phantom Ranger (Фантомный Рейнджер)</option>
+                <option value="Sagittarius">Sagittarius (Стрелец)</option>
+                <option value="Moonlight Sentinel">Moonlight Sentinel (Страж Лунного Света)</option>
+                <option value="Ghost Sentinel">Ghost Sentinel (Страж Теней)</option>
+              </optgroup>
+              <optgroup label="Маги (Нюкеры)">
+                <option value="Sorcerer">Sorcerer (Чародей)</option>
+                <option value="Necromancer">Necromancer (Некромант)</option>
+                <option value="Spellsinger">Spellsinger (Певец Заклинаний)</option>
+                <option value="Spellhowler">Spellhowler (Заклинатель Ветра)</option>
+                <option value="Archmage">Archmage (Архимаг)</option>
+                <option value="Soultaker">Soultaker (Пожиратель Душ)</option>
+                <option value="Mystic Muse">Mystic Muse (Магистр Магии)</option>
+                <option value="Storm Screamer">Storm Screamer (Повелитель Бури)</option>
+              </optgroup>
+              <optgroup label="Призыватели (Саммонеры)">
+                <option value="Warlock">Warlock (Чернокнижник)</option>
+                <option value="Elemental Summoner">Elemental Summoner (Повелитель Стихий)</option>
+                <option value="Phantom Summoner">Phantom Summoner (Призрачный Призыватель)</option>
+                <option value="Arcana Lord">Arcana Lord (Владыка Арканов)</option>
+                <option value="Elemental Master">Elemental Master (Мастер Стихий)</option>
+                <option value="Spectral Master">Spectral Master (Призрачный Мастер)</option>
+              </optgroup>
+              <optgroup label="Хилы и Бафферы">
+                <option value="Bishop">Bishop (Епископ)</option>
+                <option value="Prophet">Prophet (Проповедник)</option>
+                <option value="Elven Elder">Elven Elder (Старейшина Эльфов)</option>
+                <option value="Shillien Elder">Shillien Elder (Старейшина Шилен)</option>
+                <option value="Cardinal">Cardinal (Кардинал)</option>
+                <option value="Hierophant">Hierophant (Апостол)</option>
+                <option value="Eva's Saint">Eva's Saint (Жрец Евы)</option>
+                <option value="Shillien Saint">Shillien Saint (Жрец Шилен)</option>
+              </optgroup>
+              <optgroup label="Песни и Танцы (Барды)">
+                <option value="Swordsinger">Swordsinger (Певец Меча)</option>
+                <option value="Bladedancer">Bladedancer (Танцор Клинка)</option>
+                <option value="Sword Muse">Sword Muse (Виртуоз)</option>
+                <option value="Spectral Dancer">Spectral Dancer (Призрачный Танцор)</option>
+              </optgroup>
+              <optgroup label="Орки">
+                <option value="Overlord">Overlord (Повелитель)</option>
+                <option value="Warcryer">Warcryer (Глас Судьбы)</option>
+                <option value="Dominator">Dominator (Деспот)</option>
+                <option value="Doomcryer">Doomcryer (Глас Рока)</option>
+              </optgroup>
+              <optgroup label="Гномы">
+                <option value="Bounty Hunter">Bounty Hunter (Охотник за Головами)</option>
+                <option value="Warsmith">Warsmith (Кузнец)</option>
+                <option value="Fortune Seeker">Fortune Seeker (Кладоискатель)</option>
+                <option value="Maestro">Maestro (Мастер)</option>
+              </optgroup>
+              <optgroup label="Камаэли">
+                <option value="Berserker">Berserker (Берсерк)</option>
+                <option value="Soul Breaker">Soul Breaker (Разрушитель Душ)</option>
+                <option value="Arbalester">Arbalester (Арбалетчик)</option>
+                <option value="Inspector">Inspector (Инспектор)</option>
+                <option value="Doombringer">Doombringer (Несущий Погибель)</option>
+                <option value="Soul Hound">Soul Hound (Гончая Душ)</option>
+                <option value="Trickster">Trickster (Трикстер)</option>
+                <option value="Judicator">Judicator (Судья)</option>
+              </optgroup>
+            </select>
+          </div>
           <div style="display: flex; align-items: flex-end;">
             <button type="submit" class="btn btn-primary" style="width: 100%;">Добавить игрока</button>
           </div>
@@ -94,6 +192,7 @@
       </form>
     </div>
 
+    <!-- АЧИВКИ -->
     <div class="admin-section">
       <h2>🏆 Выдать ачивку</h2>
       <form id="award-achievement-form" onsubmit="awardAchievement(event)">
@@ -106,6 +205,7 @@
       </form>
     </div>
 
+    <!-- ЗАРПЛАТЫ -->
     <div class="admin-section">
       <h2>💰 Управление зарплатами</h2>
       <form id="award-salary-form" onsubmit="awardSalary(event)" style="margin-bottom: 20px;">
@@ -126,6 +226,7 @@
       </div>
     </div>
 
+    <!-- УПРАВЛЕНИЕ СОСТАВОМ -->
     <div class="admin-section">
       <h2>👥 Управление составом и правами</h2>
       <div id="users-admin-list">Загрузка...</div>
@@ -193,13 +294,14 @@
     loadAllData();
   }
 
-  // ДОБАВЛЕНИЕ ПО НИКУ
+  // ДОБАВЛЕНИЕ ПО НИКУ С ПРОФЕССИЕЙ
   async function addMemberByNick(e) {
     e.preventDefault();
     const nick = document.getElementById('member-nick').value.trim();
     const partyId = document.getElementById('member-party-id').value;
+    const className = document.getElementById('member-class').value;
 
-    if (!nick || !partyId) { alert('Заполните все поля!'); return; }
+    if (!nick || !partyId || !className) { alert('Заполните все поля!'); return; }
 
     // Ищем игрока в базе по нику
     const { data: existingUser } = await supabaseClient
@@ -209,19 +311,33 @@
       .maybeSingle();
 
     if (existingUser) {
-      // Если игрок найден - обновляем его профиль
-      const { error } = await supabaseClient.from('profiles').update({ party_id: parseInt(partyId) }).eq('id', existingUser.id);
+      // Если игрок найден - обновляем его профиль (пак и ник)
+      const { error } = await supabaseClient.from('profiles').update({ 
+        party_id: parseInt(partyId),
+        ingame_name: nick 
+      }).eq('id', existingUser.id);
+      
+      // Также обновляем класс в таблице twinks
+      await supabaseClient.from('twinks').update({ class: className }).eq('user_id', existingUser.id).eq('is_main', true);
+
       if (error) alert('Ошибка: ' + error.message);
-      else { alert(`Игрок ${existingUser.ingame_name} добавлен в пак!`); document.getElementById('add-member-form').reset(); loadUsers(); }
+      else { alert(`Игрок ${nick} добавлен в пак!`); document.getElementById('add-member-form').reset(); loadUsers(); }
     } else {
-      // Если игрока нет - создаем "фейкового" игрока в базе (без привязки к аккаунту)
-      const { error } = await supabaseClient.from('profiles').insert([{ 
+      // Если игрока нет - создаем "фейкового" игрока в базе
+      const { data: newProfile, error } = await supabaseClient.from('profiles').insert([{ 
         ingame_name: nick, 
         party_id: parseInt(partyId),
         role: 'member'
-      }]);
+      }]).select('id').single();
+      
       if (error) alert('Ошибка: ' + error.message);
-      else { alert(`Игрок ${nick} добавлен в пак!`); document.getElementById('add-member-form').reset(); loadUsers(); }
+      else if (newProfile) { 
+        // Создаем ему твинка (основу) с указанным классом
+        await supabaseClient.from('twinks').insert([{ user_id: newProfile.id, nickname: nick, class: className, is_main: true }]);
+        alert(`Игрок ${nick} добавлен в пак!`); 
+        document.getElementById('add-member-form').reset(); 
+        loadUsers(); 
+      }
     }
   }
 
@@ -286,7 +402,7 @@
   }
 
   async function deleteProfile(id) {
-    if (!confirm('Удалить игрока из базы? (Если он зарегистрирован, его аккаунт останется, но пропадет из списка)')) return;
+    if (!confirm('Удалить игрока из базы?')) return;
     await supabaseClient.from('profiles').delete().eq('id', id);
     loadUsers();
   }
