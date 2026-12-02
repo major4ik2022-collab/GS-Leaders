@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  /* --- БАЗОВЫЕ СТИЛИ --- */
+  /* Базовые стили */
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
@@ -22,7 +22,7 @@
       radial-gradient(circle at 85% 30%, rgba(0, 255, 100, 0.08) 0%, transparent 50%);
   }
 
-  /* --- ШАПКА --- */
+  /* Шапка */
   header {
     position: relative;
     text-align: center;
@@ -57,7 +57,7 @@
   }
   .banner-img { width: 100%; display: block; }
 
-  /* --- НАВИГАЦИЯ --- */
+  /* Навигация */
   nav {
     background: rgba(3, 5, 4, 0.9); backdrop-filter: blur(10px); padding: 15px; text-align: center;
     position: sticky; top: 0; z-index: 100; border-bottom: 1px solid rgba(80, 200, 120, 0.2);
@@ -68,7 +68,7 @@
   }
   nav a:hover { color: #fff; text-shadow: 0 0 10px #50c878; }
 
-  /* --- СЕКЦИИ --- */
+  /* Секции */
   section { max-width: 1000px; margin: 0 auto; padding: 60px 20px; position: relative; z-index: 2;}
   section h2 {
     font-size: 2.5rem; color: #fff; margin-bottom: 40px; text-align: center;
@@ -78,7 +78,7 @@
     content: ''; display: block; width: 80px; height: 2px; background: #50c878; margin: 15px auto 0; box-shadow: 0 0 10px #50c878;
   }
 
-  /* --- КАРТОЧКИ --- */
+  /* Карточки */
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; }
   .card {
     background: rgba(10, 20, 15, 0.6); backdrop-filter: blur(5px); padding: 30px;
@@ -95,7 +95,7 @@
   .card h3 { color: #50c878; font-size: 1.4rem; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px;}
   .card p { color: #a0c0a0; font-size: 1rem; }
 
-  /* --- ПРАЙМ --- */
+  /* Прайм */
   .prime-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
   .prime-item {
     background: rgba(10, 20, 15, 0.6); backdrop-filter: blur(5px); padding: 20px;
@@ -107,7 +107,7 @@
   .prime-item p { color: #a0c0a0; font-size: 0.95rem; margin-bottom: 5px; }
   .prime-item .epic { color: #50c878; font-size: 0.85rem; display: block; margin-top: 8px; border-top: 1px solid rgba(80, 200, 120, 0.2); padding-top: 8px; }
 
-  /* --- ЦИТАТА --- */
+  /* Цитата */
   .quote-block {
     text-align: center; padding: 60px 20px;
     background: linear-gradient(to right, transparent, rgba(80, 200, 120, 0.05), transparent);
@@ -116,7 +116,7 @@
   .quote-block p { font-size: 1.5rem; font-style: italic; color: #50c878; max-width: 800px; margin: 0 auto; text-shadow: 0 0 10px rgba(80, 200, 120, 0.3);}
   .quote-block span { display: block; margin-top: 15px; color: #4a6b56; font-size: 1rem; }
 
-  /* --- КНОПКИ --- */
+  /* Кнопки */
   .btn {
     display: inline-block; background: transparent; color: #50c878; padding: 15px 35px;
     text-decoration: none; border-radius: 5px; font-weight: bold; font-size: 1.1rem;
@@ -131,7 +131,7 @@
   .btn-group:hover { background: #2AABEE; color: #fff; box-shadow: 0 0 30px rgba(42, 171, 238, 0.6); }
   .btn-group-center { text-align: center; margin-top: 30px; }
 
-  /* --- МАМБЛ --- */
+  /* Мамбл */
   .mumble-info {
     background: rgba(10, 20, 15, 0.8); border: 1px solid rgba(80, 200, 120, 0.3);
     border-radius: 8px; padding: 25px; margin-top: 30px; text-align: center; box-shadow: 0 0 20px rgba(0, 255, 100, 0.1);
@@ -151,7 +151,7 @@
   footer a { color: #50c878; text-decoration: none; transition: 0.3s;}
   footer a:hover { text-shadow: 0 0 10px #50c878; }
 
-  /* --- МОДАЛЬНЫЕ ОКНА --- */
+  /* Модальные окна */
   .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 1000; justify-content: center; align-items: center; backdrop-filter: blur(10px); }
   .modal-content { background: #050a07; padding: 40px; border-radius: 12px; width: 100%; max-width: 500px; border: 1px solid #50c878; box-shadow: 0 0 50px rgba(80, 200, 120, 0.2); position: relative; }
   .modal-content h3 { color: #50c878; margin-bottom: 20px; text-align: center; font-size: 1.5rem; text-transform: uppercase; letter-spacing: 2px;}
@@ -270,7 +270,7 @@
   </div>
 </section>
 
-<!-- СЕКЦИЯ НАБОРА (ИЗМЕНЕНА) -->
+<!-- СЕКЦИЯ НАБОРА -->
 <section id="recruit">
   <h2>Кого мы ищем</h2>
   <div class="cards">
@@ -359,14 +359,12 @@
   function openInfo(id) { document.getElementById(id).style.display = 'flex'; }
   function closeInfo(id) { document.getElementById(id).style.display = 'none'; }
 
-  // Открытие модалки заявки
   function openRecruitModal(type) {
     document.getElementById('modal-type-title').innerText = type;
     document.getElementById('recruit-modal').style.display = 'flex';
   }
 
-  // Функция отправки заявки в Telegram (через Webhook или бота)
-  // Для этого нужно вставить токен бота и chat_id
+  // Функция отправки заявки в Telegram
   async function sendRecruitForm(e) {
     e.preventDefault();
     const type = document.getElementById('modal-type-title').innerText;
@@ -375,9 +373,16 @@
     const cls = document.getElementById('form-class').value;
     const comment = document.getElementById('form-comment').value;
 
-    // ЗДЕСЬ НУЖНО ВСТАВИТЬ СВОИ ДАННЫЕ ОТ БОТА TELEGRAM
+    // ВСТАВЬ СЮДА СВОИ ДАННЫЕ ОТ БОТА
     const BOT_TOKEN = 'ТВОЙ_ТОКЕН_БОТА'; 
     const CHAT_ID = 'ТВОЙ_CHAT_ID';
+
+    if (BOT_TOKEN === 'ТВОЙ_ТОКЕН_БОТА') {
+       alert('Заявка сформирована! (Внимание: Владелец сайта еще не настроил отправку в ТГ)');
+       document.getElementById('recruit-form').reset();
+       document.getElementById('recruit-modal').style.display = 'none';
+       return;
+    }
 
     const text = `🔔 *Новая заявка!*\n\n*Тип:* ${type}\n*Ник:* ${nick}\n*ТГ:* ${tg}\n*Класс:* ${cls}\n*Комментарий:* ${comment}`;
 
@@ -409,7 +414,6 @@
     });
   }
 
-  // Авторизация
   async function signUp() {
     const email = document.getElementById('email').value;
     const password = document.getElementById('password').value;
@@ -428,11 +432,4 @@
 
   async function signOut() {
     await supabaseClient.auth.signOut();
-    document.getElementById('auth-section').innerHTML = `<button id="login-btn" class="btn auth-btn-small" onclick="document.getElementById('auth-modal').style.display='flex'">Войти</button>`;
-  }
-
-  function updateUI(user) {
-    if (user) {
-      document.getElementById('auth-section').innerHTML = `
-        <span class="user-email">${user.email}</span>
-        <a href="profile
+    document.getElementById('auth-section').innerHTML = `<button id="login-btn" class="btn auth-btn-small" onclick="document.getElementById('auth-modal').style
