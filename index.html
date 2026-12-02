@@ -363,7 +363,7 @@
     document.getElementById('recruit-modal').style.display = 'flex';
   }
 
-  // Функция отправки заявки
+  // Функция отправки заявки напрямую в Telegram
   function sendRecruitForm(e) {
     e.preventDefault();
     const type = document.getElementById('modal-type-title').innerText;
@@ -378,9 +378,7 @@
     // Кодируем текст для ссылки
     const encodedText = encodeURIComponent(text);
 
-    // Открываем Телеграм пользователя (ты или лидер)
-    // Твой ТГ: @Major4ik2024
-    // Лидер: @Salutan4ik
+    // Открываем Телеграм твоего ПЛа (можно поменять на лидера)
     window.open(`https://t.me/Major4ik2024?text=${encodedText}`, '_blank');
     
     // Сброс формы и закрытие
@@ -397,7 +395,7 @@
     });
   }
 
-  // Авторизация
+  // Авторизация (ЗАКРЫТА ЗДЕСЬ ПОЛНОСТЬЮ)
   async function signUp() {
     const email = document.getElementById('email').value;
     const password = document.getElementById('password').value;
@@ -424,4 +422,12 @@
       document.getElementById('auth-section').innerHTML = `
         <span class="user-email">${user.email}</span>
         <a href="profile.html" class="btn auth-btn-small" style="background:#0088cc; border:none;">Кабинет</a>
-        <button class="btn auth-btn-small" style="background:#50c878; color:#000; border:n
+        <button class="btn auth-btn-small" style="background:#50c878; color:#000; border:none;" onclick="signOut()">Выйти</button>
+      `;
+    }
+  }
+
+  supabaseClient.auth.getSession().then(({ data: { session } }) => { if (session) updateUI(session.user); });
+</script>
+</body>
+</html>
