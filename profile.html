@@ -10,21 +10,32 @@
   .container { max-width: 800px; margin: 0 auto; background: #1a1d26; padding: 30px; border-radius: 8px; border: 1px solid #b8860b; }
   h1 { color: #d4af37; margin-bottom: 10px; }
   h2 { color: #d4af37; margin-top: 30px; margin-bottom: 15px; border-bottom: 1px solid #333; padding-bottom: 10px; }
+  h3 { color: #aaa; margin-top: 15px; margin-bottom: 10px; font-size: 1.1em; }
+  
   .twink-card { background: #14171f; padding: 15px; margin-bottom: 10px; border-radius: 5px; border-left: 4px solid #b8860b; display: flex; justify-content: space-between; align-items: center; }
+  .twink-card.main { border-left-color: #e74c3c; background: #1e1414; }
   .twink-card strong { color: #fff; font-size: 1.1em; }
   .twink-card span { color: #aaa; font-size: 0.9em; }
+  .badge { display: inline-block; background: #e74c3c; color: white; font-size: 0.7em; padding: 2px 6px; border-radius: 3px; margin-left: 5px; vertical-align: middle; }
+  
   .achievement-card { background: #1e281e; padding: 15px; margin-bottom: 10px; border-radius: 5px; border-left: 4px solid #2ecc71; }
   .achievement-card h4 { color: #2ecc71; margin-bottom: 5px; }
   .achievement-card p { color: #ccc; font-size: 0.9em; }
+  
   .salary-card { background: #281e1e; padding: 15px; margin-bottom: 10px; border-radius: 5px; border-left: 4px solid #e74c3c; display: flex; justify-content: space-between; align-items: center; }
   .salary-card h4 { color: #e74c3c; margin-bottom: 5px; }
+  
   .btn { display: inline-block; background: #b8860b; color: #0d0f14; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold; border: none; cursor: pointer; margin-top: 10px; }
   .btn:hover { background: #d4af37; }
   .btn-danger { background: #c0392b; color: white; padding: 5px 10px; font-size: 0.8em; margin-top: 0; }
   .btn-danger:hover { background: #e74c3c; }
+  
   input, select { width: 100%; padding: 10px; margin: 5px 0 15px 0; background: #0d0f14; border: 1px solid #333; color: white; border-radius: 4px; box-sizing: border-box; }
   .form-row { display: flex; gap: 10px; }
   .form-row > div { flex: 1; }
+  .checkbox-row { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; color: #ccc; }
+  .checkbox-row input { width: auto; margin: 0; }
+  
   .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
   #user-email { color: #d4af37; font-weight: bold; }
   .empty-msg { color: #777; font-style: italic; }
@@ -41,17 +52,23 @@
     </div>
   </div>
   
-  <h2>Мои твины</h2>
+  <h2>Основы</h2>
+  <div id="mains-list">Загрузка...</div>
+
+  <h2>Твины</h2>
   <div id="twinks-list">Загрузка...</div>
 
-  <h2>Добавить твина</h2>
+  <h2>Добавить персонажа</h2>
   <form id="add-twink-form" onsubmit="addTwink(event)">
     <div class="form-row">
-      <div><input type="text" id="twink-nickname" placeholder="Ник твина" required></div>
+      <div><input type="text" id="twink-nickname" placeholder="Ник персонажа" required></div>
       <div><input type="text" id="twink-class" placeholder="Класс (например, Hawkeye)"></div>
-      <div><input type="number" id="twink-level" placeholder="Уровень (например, 80)"></div>
     </div>
-    <button type="submit" class="btn">Добавить твина</button>
+    <div class="checkbox-row">
+      <input type="checkbox" id="twink-is-main">
+      <label for="twink-is-main">Это моя основа (Main)</label>
+    </div>
+    <button type="submit" class="btn">Добавить</button>
   </form>
 
   <h2>Мои ачивки</h2>
@@ -82,37 +99,78 @@
     await loadSalaries();
   }
 
-  // --- ТВИНЫ ---
+  // --- ТВИНЫ И ОСНОВЫ ---
   async function loadTwinks() {
     const { data, error } = await supabaseClient.from('twinks').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: true });
-    const list = document.getElementById('twinks-list');
-    if (error) { list.innerHTML = 'Ошибка загрузки: ' + error.message; return; }
-    if (data.length === 0) { list.innerHTML = '<p class="empty-msg">У тебя пока нет твинов.</p>'; return; }
     
-    list.innerHTML = '';
-    data.forEach(twink => {
-      list.innerHTML += `
-        <div class="twink-card">
-          <div><strong>${twink.nickname}</strong><br><span>${twink.class || 'Класс не указан'} · Ур. ${twink.level || '?'}</span></div>
-          <button class="btn btn-danger" onclick="deleteTwink(${twink.id})">Удалить</button>
-        </div>
-      `;
-    });
+    const mainsList = document.getElementById('mains-list');
+    const twinksList = document.getElementById('twinks-list');
+    
+    if (error) { 
+      mainsList.innerHTML = 'Ошибка: ' + error.message; 
+      twinksList.innerHTML = 'Ошибка: ' + error.message; 
+      return; 
+    }
+
+    // Очищаем списки
+    mainsList.innerHTML = '';
+    twinksList.innerHTML = '';
+    
+    const mains = data.filter(t => t.is_main === true);
+    const twinks = data.filter(t => t.is_main !== true);
+
+    // Выводим Основы
+    if (mains.length === 0) {
+      mainsList.innerHTML = '<p class="empty-msg">Основа не указана.</p>';
+    } else {
+      mains.forEach(twink => {
+        mainsList.innerHTML += `
+          <div class="twink-card main">
+            <div>
+              <strong>${twink.nickname}</strong><span class="badge">ОСНОВА</span><br>
+              <span>${twink.class || 'Класс не указан'}</span>
+            </div>
+            <button class="btn btn-danger" onclick="deleteTwink(${twink.id})">Удалить</button>
+          </div>
+        `;
+      });
+    }
+
+    // Выводим Твинов
+    if (twinks.length === 0) {
+      twinksList.innerHTML = '<p class="empty-msg">Твинов нет.</p>';
+    } else {
+      twinks.forEach(twink => {
+        twinksList.innerHTML += `
+          <div class="twink-card">
+            <div>
+              <strong>${twink.nickname}</strong><br>
+              <span>${twink.class || 'Класс не указан'}</span>
+            </div>
+            <button class="btn btn-danger" onclick="deleteTwink(${twink.id})">Удалить</button>
+          </div>
+        `;
+      });
+    }
   }
 
   async function addTwink(e) {
     e.preventDefault();
     const nickname = document.getElementById('twink-nickname').value;
     const cls = document.getElementById('twink-class').value;
-    const level = parseInt(document.getElementById('twink-level').value) || null;
-    const { error } = await supabaseClient.from('twinks').insert([{ user_id: currentUser.id, nickname, class: cls, level }]);
+    const isMain = document.getElementById('twink-is-main').checked;
+    
+    const { error } = await supabaseClient.from('twinks').insert([
+      { user_id: currentUser.id, nickname: nickname, class: cls, is_main: isMain }
+    ]);
+    
     if (error) { alert('Ошибка: ' + error.message); return; }
     document.getElementById('add-twink-form').reset();
     loadTwinks();
   }
 
   async function deleteTwink(id) {
-    if (!confirm('Удалить твина?')) return;
+    if (!confirm('Удалить персонажа?')) return;
     await supabaseClient.from('twinks').delete().eq('id', id);
     loadTwinks();
   }
