@@ -4,28 +4,26 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GangSquad — Scryde x50 · Набор открыт</title>
-<!-- Иконка сайта (favicon) -->
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 10 A40 40 0 1 1 10 50 L30 50 A20 20 0 1 0 50 30 Z' fill='%2350c878' stroke='%230b3d1e' stroke-width='5'/%3E%3C/svg%3E">
+<!-- Иконка сайта (если загрузишь logo.png, она подтянется) -->
+<link rel="icon" type="image/png" href="logo.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  /* Базовые стили (Зеленая гамма) */
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
     font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    background-color: #0a0f0d; /* Глубокий темно-зеленый фон */
-    color: #d1e0d7; /* Светло-зеленоватый текст */
+    background-color: #0a0f0d;
+    color: #d1e0d7;
     line-height: 1.7;
     overflow-x: hidden;
   }
 
-  /* Шапка */
   header {
     position: relative;
     text-align: center;
     padding: 60px 20px 40px;
     background: radial-gradient(circle at center, #14261c 0%, #0a0f0d 70%);
-    border-bottom: 2px solid #2e8b57; /* Изумрудная рамка */
+    border-bottom: 2px solid #2e8b57;
     overflow: hidden;
   }
   header::before {
@@ -48,36 +46,42 @@
     flex-wrap: wrap;
   }
 
-  /* Векторный значок клана (SVG) */
-  .clan-logo-svg {
+  /* Твоя картинка значка */
+  .clan-logo-img {
     width: 100px;
     height: 100px;
+    object-fit: contain;
     filter: drop-shadow(0 0 15px rgba(80, 200, 120, 0.8));
     flex-shrink: 0;
   }
 
-  /* Главный заголовок */
+  /* Иконка орла */
+  .eagle-icon {
+    font-size: 3.5rem;
+    filter: drop-shadow(0 0 10px rgba(80, 200, 120, 0.6));
+  }
+
   h1 {
     font-size: 4.5rem;
     font-weight: 900;
-    color: #50c878; /* Яркий изумруд */
+    color: #50c878;
     letter-spacing: 4px;
     text-transform: uppercase;
     margin: 0;
     font-family: 'Impact', 'Arial Black', sans-serif;
-    -webkit-text-stroke: 2px #0b3d1e; /* Темно-зеленая окантовка */
+    -webkit-text-stroke: 2px #0b3d1e;
     text-shadow: 
       3px 3px 0px #1e5631,
       -1px -1px 0 #1e5631,  
       1px -1px 0 #1e5631,
       -1px 1px 0 #1e5631,
       1px 1px 0 #1e5631,
-      0 0 25px rgba(46, 139, 87, 0.6); /* Легкое свечение */
+      0 0 25px rgba(46, 139, 87, 0.6);
   }
   
   .subtitle {
     font-size: 1.2rem;
-    color: #8fbc8f; /* Темно-морской зеленый */
+    color: #8fbc8f;
     letter-spacing: 2px;
     margin-bottom: 30px;
     text-shadow: 1px 1px 2px black;
@@ -92,7 +96,6 @@
   }
   .banner-img { width: 100%; display: block; }
 
-  /* Навигация */
   nav {
     background: rgba(14, 26, 19, 0.95);
     backdrop-filter: blur(5px);
@@ -116,7 +119,6 @@
   }
   nav a:hover { color: #fff; text-shadow: 0 0 8px #50c878; }
 
-  /* Секции */
   section { max-width: 1000px; margin: 0 auto; padding: 80px 20px; }
   section h2 {
     font-size: 2.2rem;
@@ -137,7 +139,6 @@
     border-radius: 2px;
   }
 
-  /* Карточки */
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; }
   .card {
     background: linear-gradient(145deg, #111a15, #0a0f0d);
@@ -157,7 +158,6 @@
   .card h3 { color: #50c878; font-size: 1.3rem; margin-bottom: 15px; }
   .card p { color: #8fbc8f; font-size: 1rem; }
 
-  /* Прайм */
   .prime-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
   .prime-item {
     background: #111a15;
@@ -171,7 +171,6 @@
   .prime-item p { color: #8fbc8f; font-size: 0.95rem; margin-bottom: 5px; }
   .prime-item .epic { color: #50c878; font-size: 0.85rem; display: block; margin-top: 8px; border-top: 1px solid #1e5631; padding-top: 8px; }
 
-  /* Цитата */
   .quote-block {
     text-align: center;
     padding: 60px 20px;
@@ -182,10 +181,9 @@
   .quote-block p { font-size: 1.5rem; font-style: italic; color: #50c878; max-width: 800px; margin: 0 auto; }
   .quote-block span { display: block; margin-top: 15px; color: #4a6b56; font-size: 1rem; }
 
-  /* Кнопки */
   .btn {
     display: inline-block;
-    background: #2e8b57; /* Изумрудная кнопка */
+    background: #2e8b57;
     color: #0a0f0d;
     padding: 15px 35px;
     text-decoration: none;
@@ -211,7 +209,6 @@
   
   .btn-group-center { text-align: center; margin-top: 30px; }
 
-  /* Блок с Mumble */
   .mumble-info {
     background: #111a15;
     border: 1px solid #1e5631;
@@ -246,7 +243,6 @@
   footer a { color: #50c878; text-decoration: none; }
   footer a:hover { text-decoration: underline; }
 
-  /* Модальные окна */
   .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 1000; justify-content: center; align-items: center; backdrop-filter: blur(5px); }
   .modal-content { background: #111a15; padding: 40px; border-radius: 10px; width: 100%; max-width: 500px; border: 1px solid #2e8b57; box-shadow: 0 0 30px rgba(46, 139, 87, 0.2); position: relative; }
   .modal-content h3 { color: #50c878; margin-bottom: 20px; text-align: center; font-size: 1.5rem; }
@@ -262,7 +258,6 @@
   .close-x { position: absolute; top: 10px; right: 15px; font-size: 1.5rem; color: #8fbc8f; cursor: pointer; transition: color 0.3s; }
   .close-x:hover { color: #fff; }
 
-  /* Панель авторизации */
   #auth-section { position: absolute; top: 25px; right: 25px; z-index: 10; display: flex; align-items: center; gap: 10px; }
   .user-email { color: #50c878; font-weight: bold; font-size: 0.9rem; }
   .auth-btn-small { padding: 8px 15px; font-size: 0.9rem; }
@@ -276,16 +271,10 @@
   </div>
   
   <div class="header-content">
-    <!-- Логотип (SVG) и название -->
+    <!-- Логотип и название с орлом -->
     <div class="logo-container">
-      <svg class="clan-logo-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-        <!-- Тень/окантовка -->
-        <path d="M50 10 A40 40 0 1 1 10 50 L30 50 A20 20 0 1 0 50 30 Z" fill="#0b3d1e" transform="translate(2, 2)"/>
-        <!-- Основная буква G -->
-        <path d="M50 10 A40 40 0 1 1 10 50 L30 50 A20 20 0 1 0 50 30 Z" fill="#50c878" stroke="#0b3d1e" stroke-width="3"/>
-        <!-- Внутренний вырез для стиля L2 -->
-        <path d="M50 30 A20 20 0 1 0 50 70 L50 50 L30 50" fill="none" stroke="#0a0f0d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
+      <img src="logo.png" alt="GangSquad Logo" class="clan-logo-img">
+      <span class="eagle-icon">🦅</span>
       <h1>GANGSQUAD</h1>
     </div>
     <div class="subtitle">Scryde x50 · Активный клан · Набор открыт</div>
