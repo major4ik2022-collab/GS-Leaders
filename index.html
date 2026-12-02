@@ -17,58 +17,33 @@
     line-height: 1.7;
     background-image: radial-gradient(circle at 50% 0%, rgba(0, 255, 100, 0.05) 0%, transparent 70%);
   }
-
-  /* Шапка */
-  header {
-    text-align: center;
-    padding: 40px 20px;
-    background: radial-gradient(circle at center, #0a1f12 0%, #030504 70%);
-    border-bottom: 1px solid rgba(80, 200, 120, 0.3);
-    position: relative;
-  }
+  header { text-align: center; padding: 40px 20px; background: radial-gradient(circle at center, #0a1f12 0%, #030504 70%); border-bottom: 1px solid rgba(80, 200, 120, 0.3); position: relative; }
   .logo-container { display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; margin-bottom: 15px; }
   .clan-logo-img { width: 130px; height: auto; mix-blend-mode: screen; filter: drop-shadow(0 0 15px rgba(80, 200, 120, 0.6)); }
-  h1 {
-    font-family: 'Cinzel', serif; font-weight: 700; font-size: 3.5rem; letter-spacing: 8px; text-transform: uppercase; margin: 0;
-    background: linear-gradient(to bottom, #a8ffb2 0%, #50c878 50%, #0b3d1e 100%);
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-  }
+  h1 { font-family: 'Cinzel', serif; font-weight: 700; font-size: 3.5rem; letter-spacing: 8px; text-transform: uppercase; margin: 0; background: linear-gradient(to bottom, #a8ffb2 0%, #50c878 50%, #0b3d1e 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
   .subtitle { font-size: 1rem; color: #50c878; letter-spacing: 3px; margin-bottom: 30px; text-transform: uppercase; }
   .banner-container { max-width: 1000px; margin: 0 auto; border-radius: 12px; overflow: hidden; border: 1px solid rgba(80, 200, 120, 0.3); }
   .banner-img { width: 100%; display: block; }
-
-  /* Навигация */
   nav { background: rgba(3, 5, 4, 0.9); padding: 15px; text-align: center; position: sticky; top: 0; z-index: 100; border-bottom: 1px solid rgba(80, 200, 120, 0.2); }
   nav a { color: #50c878; text-decoration: none; margin: 0 20px; font-weight: 600; text-transform: uppercase; }
   nav a:hover { color: #fff; text-shadow: 0 0 10px #50c878; }
-
-  /* Секции и Карточки */
   section { max-width: 1000px; margin: 0 auto; padding: 60px 20px; }
   section h2 { font-size: 2.5rem; color: #fff; margin-bottom: 40px; text-align: center; text-transform: uppercase; letter-spacing: 3px; text-shadow: 0 0 15px rgba(80, 200, 120, 0.6); }
-  
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; }
-  .card {
-    background: rgba(10, 20, 15, 0.6); padding: 30px; border-radius: 15px; border: 1px solid rgba(80, 200, 120, 0.2);
-    transition: 0.3s; text-align: center; cursor: pointer;
-  }
+  .card { background: rgba(10, 20, 15, 0.6); padding: 30px; border-radius: 15px; border: 1px solid rgba(80, 200, 120, 0.2); transition: 0.3s; text-align: center; cursor: pointer; }
   .card:hover { transform: translateY(-8px); border-color: #50c878; box-shadow: 0 10px 30px rgba(0, 255, 100, 0.15); }
   .card h3 { color: #50c878; font-size: 1.4rem; margin-bottom: 15px; text-transform: uppercase; }
   .card p { color: #a0c0a0; font-size: 1rem; }
-
-  /* Кнопки */
   .btn { display: inline-block; background: transparent; color: #50c878; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold; border: 1px solid #50c878; cursor: pointer; text-transform: uppercase; transition: 0.3s; }
   .btn:hover { background: #50c878; color: #000; box-shadow: 0 0 15px rgba(80, 200, 120, 0.5); }
   .btn-telegram { border-color: #0088cc; color: #0088cc; }
   .btn-telegram:hover { background: #0088cc; color: #fff; }
-
-  /* Модальные окна */
   .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 1000; justify-content: center; align-items: center; }
   .modal-content { background: #050a07; padding: 40px; border-radius: 12px; width: 100%; max-width: 500px; border: 1px solid #50c878; position: relative; }
   .modal-content h3 { color: #50c878; margin-bottom: 20px; text-align: center; }
   .modal-content input, .modal-content textarea, .modal-content select { width: 100%; padding: 12px; margin-bottom: 15px; background: #000; border: 1px solid rgba(80, 200, 120, 0.3); color: #fff; border-radius: 5px; }
   .modal-content button { width: 100%; padding: 12px; background: #50c878; color: #000; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; margin-top: 10px; }
   .close-x { position: absolute; top: 10px; right: 15px; font-size: 1.5rem; color: #50c878; cursor: pointer; }
-
   #auth-section { position: absolute; top: 25px; right: 25px; z-index: 10; display: flex; align-items: center; gap: 10px; }
   #auth-section span { color: #50c878; font-weight: bold; }
 </style>
@@ -79,7 +54,6 @@
   <div id="auth-section">
     <button id="login-btn" class="btn" onclick="document.getElementById('auth-modal').style.display='flex'">Войти</button>
   </div>
-  
   <div class="logo-container">
     <img src="logo.png" alt="GangSquad Logo" class="clan-logo-img">
     <h1>GANGSQUAD</h1>
@@ -99,40 +73,19 @@
 <section id="about">
   <h2>О клане</h2>
   <div class="cards">
-    <div class="card">
-      <h3>Помощь и развитие</h3>
-      <p>Поможем с освоением игры, подскажем по билдам и экипировке.</p>
-    </div>
-    <div class="card">
-      <h3>PvE и PvP</h3>
-      <p>Совместные походы на эпиков, фарм, Олимпиада и стычки за споты.</p>
-    </div>
-    <div class="card">
-      <h3>Осады и события</h3>
-      <p>Регулярное участие в осадах замков и Territory War.</p>
-    </div>
-    <div class="card">
-      <h3>Живое общение</h3>
-      <p>Активный Mumble, шутки, поддержка и командная игра.</p>
-    </div>
+    <div class="card"><h3>Помощь и развитие</h3><p>Поможем с освоением игры, подскажем по билдам и экипировке.</p></div>
+    <div class="card"><h3>PvE и PvP</h3><p>Совместные походы на эпиков, фарм, Олимпиада и стычки за споты.</p></div>
+    <div class="card"><h3>Осады и события</h3><p>Регулярное участие в осадах замков и Territory War.</p></div>
+    <div class="card"><h3>Живое общение</h3><p>Активный Mumble, шутки, поддержка и командная игра.</p></div>
   </div>
 </section>
 
 <section id="recruit">
   <h2>Кого мы ищем</h2>
   <div class="cards">
-    <div class="card" onclick="openRecruitModal('Соло-игрок')">
-      <h3>Соло-игрок</h3>
-      <p>Ищешь свой КП и хочешь играть в команде, а не в одиночку.</p>
-    </div>
-    <div class="card" onclick="openRecruitModal('Мини-группа (2-5)')">
-      <h3>Мини-группа (2-5)</h3>
-      <p>Вас несколько человек, и вы хотите влиться в клан вместе.</p>
-    </div>
-    <div class="card" onclick="openRecruitModal('Фулл-пак (6/9)')">
-      <h3>Фулл-пак (6/9)</h3>
-      <p>Сыгранный состав 6+ человек с амбициями.</p>
-    </div>
+    <div class="card" onclick="openRecruitModal('Соло-игрок')"><h3>Соло-игрок</h3><p>Ищешь свой КП и хочешь играть в команде, а не в одиночку.</p></div>
+    <div class="card" onclick="openRecruitModal('Мини-группа (2-5)')"><h3>Мини-группа (2-5)</h3><p>Вас несколько человек, и вы хотите влиться в клан вместе.</p></div>
+    <div class="card" onclick="openRecruitModal('Фулл-пак (6/9)')"><h3>Фулл-пак (6/9)</h3><p>Сыгранный состав 6+ человек с амбициями.</p></div>
   </div>
 </section>
 
@@ -145,7 +98,7 @@
   </div>
 </section>
 
-<!-- МОДАЛКА ДЛЯ ЗАЯВКИ -->
+<!-- МОДАЛКА ЗАЯВКИ С ВЫБОРОМ -->
 <div id="recruit-modal" class="modal">
   <div class="modal-content">
     <span class="close-x" onclick="document.getElementById('recruit-modal').style.display='none'">&times;</span>
@@ -156,7 +109,6 @@
       <input type="text" id="form-class" placeholder="Класс / Состав" required>
       <textarea id="form-comment" rows="3" placeholder="Комментарий (необязательно)"></textarea>
       
-      <!-- ВЫБОР ПОЛУЧАТЕЛЯ -->
       <label style="color: #a0c0a0; font-size: 0.9em; display: block; margin-bottom: 5px;">Кому отправить заявку?</label>
       <select id="form-recipient" required>
         <option value="Major4ik2024">ПЛ (AMG-POWER)</option>
@@ -182,18 +134,15 @@
 </div>
 
 <script>
-  // Подключение к базе данных
   const SUPABASE_URL = 'https://kvsnluhesrwyloxmlrkt.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_AG6xNnRdIJVZXvvbH8_-3A_u58srwWe';
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-  // Открытие заявки
   function openRecruitModal(type) {
     document.getElementById('modal-type-title').innerText = type;
     document.getElementById('recruit-modal').style.display = 'flex';
   }
 
-  // Отправка заявки
   function sendRecruitForm(e) {
     e.preventDefault();
     const type = document.getElementById('modal-type-title').innerText;
@@ -202,46 +151,34 @@
     const cls = document.getElementById('form-class').value;
     const comment = document.getElementById('form-comment').value;
     
-    // Получаем выбранного получателя из выпадающего списка
+    // Получаем выбранного получателя
     const recipient = document.getElementById('form-recipient').value;
 
     const text = `Заявка в GangSquad!\nТип: ${type}\nНик: ${nick}\nТГ: ${tg}\nКласс: ${cls}\nКомм: ${comment}`;
     const encodedText = encodeURIComponent(text);
     
-    // Открываем чат с ВЫБРАННЫМ человеком
     window.open(`https://t.me/${recipient}?text=${encodedText}`, '_blank');
     
     document.getElementById('recruit-form').reset();
     document.getElementById('recruit-modal').style.display = 'none';
   }
 
-  // --- АВТОРИЗАЦИЯ ---
   async function signUp() {
     const email = document.getElementById('email').value;
     const password = document.getElementById('password').value;
     if(!email || !password) { document.getElementById('auth-msg').innerText = 'Заполни все поля!'; return; }
-    
     const { error } = await supabaseClient.auth.signUp({ email, password });
-    if (error) {
-      document.getElementById('auth-msg').innerText = error.message;
-    } else {
-      document.getElementById('auth-msg').style.color = '#2ecc71';
-      document.getElementById('auth-msg').innerText = 'Успешно! Проверь почту.';
-    }
+    if (error) document.getElementById('auth-msg').innerText = error.message;
+    else { document.getElementById('auth-msg').style.color = '#2ecc71'; document.getElementById('auth-msg').innerText = 'Успешно! Проверь почту.'; }
   }
 
   async function signIn() {
     const email = document.getElementById('email').value;
     const password = document.getElementById('password').value;
     if(!email || !password) { document.getElementById('auth-msg').innerText = 'Заполни все поля!'; return; }
-
     const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-    if (error) {
-      document.getElementById('auth-msg').innerText = error.message;
-    } else {
-      document.getElementById('auth-modal').style.display = 'none';
-      updateUI(data.user);
-    }
+    if (error) document.getElementById('auth-msg').innerText = error.message;
+    else { document.getElementById('auth-modal').style.display = 'none'; updateUI(data.user); }
   }
 
   async function signOut() {
@@ -259,7 +196,6 @@
     }
   }
 
-  // Проверка сессии при загрузке
   supabaseClient.auth.getSession().then(({ data: { session } }) => { 
     if (session) updateUI(session.user); 
   });
