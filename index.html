@@ -40,7 +40,7 @@
   .logo-container { display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; margin-bottom: 15px; }
   .clan-logo-img { width: 130px; height: auto; mix-blend-mode: screen; filter: drop-shadow(0 0 15px rgba(80, 200, 120, 0.6)); }
   
-  /* Главный заголовок (он больше остальных) */
+  /* Главный заголовок */
   h1 { font-size: 3.5rem; letter-spacing: 8px; margin: 0; }
   
   .subtitle { font-size: 1rem; color: #50c878; letter-spacing: 3px; margin-bottom: 30px; text-transform: uppercase; font-family: 'Segoe UI', sans-serif; -webkit-text-fill-color: #50c878; background: none; filter: none;}
@@ -59,14 +59,14 @@
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; }
   .card {
     background: rgba(10, 20, 15, 0.6); padding: 30px; border-radius: 15px; border: 1px solid rgba(80, 200, 120, 0.2);
-    transition: 0.3s; text-align: center; cursor: pointer;
+    transition: 0.3s; text-align: center; cursor: pointer; position: relative; z-index: 2;
   }
   .card:hover { transform: translateY(-8px); border-color: #50c878; box-shadow: 0 10px 30px rgba(0, 255, 100, 0.15); }
   .card h3 { font-size: 1.4rem; margin-bottom: 15px; }
   .card p { color: #a0c0a0; font-size: 1rem; }
 
   /* Кнопки */
-  .btn { display: inline-block; background: transparent; color: #50c878; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold; border: 1px solid #50c878; cursor: pointer; text-transform: uppercase; transition: 0.3s; font-family: 'Cinzel', serif; }
+  .btn { display: inline-block; background: transparent; color: #50c878; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold; border: 1px solid #50c878; cursor: pointer; text-transform: uppercase; transition: 0.3s; font-family: 'Cinzel', serif; position: relative; z-index: 5; }
   .btn:hover { background: #50c878; color: #000; box-shadow: 0 0 15px rgba(80, 200, 120, 0.5); }
   .btn-telegram { border-color: #0088cc; color: #0088cc; }
   .btn-telegram:hover { background: #0088cc; color: #fff; }
@@ -109,19 +109,19 @@
 <section id="about">
   <h2>О клане</h2>
   <div class="cards">
-    <div class="card">
+    <div class="card" onclick="document.getElementById('recruit-modal').style.display='flex'">
       <h3>Помощь и развитие</h3>
       <p>Поможем с освоением игры, подскажем по билдам и экипировке.</p>
     </div>
-    <div class="card">
+    <div class="card" onclick="document.getElementById('recruit-modal').style.display='flex'">
       <h3>PvE и PvP</h3>
       <p>Совместные походы на эпиков, фарм, Олимпиада и стычки за споты.</p>
     </div>
-    <div class="card">
+    <div class="card" onclick="document.getElementById('recruit-modal').style.display='flex'">
       <h3>Осады и события</h3>
       <p>Регулярное участие в осадах замков и Territory War.</p>
     </div>
-    <div class="card">
+    <div class="card" onclick="document.getElementById('recruit-modal').style.display='flex'">
       <h3>Живое общение</h3>
       <p>Активный Mumble, шутки, поддержка и командная игра.</p>
     </div>
@@ -159,7 +159,7 @@
 <div id="recruit-modal" class="modal">
   <div class="modal-content">
     <span class="close-x" onclick="document.getElementById('recruit-modal').style.display='none'">&times;</span>
-    <h3>Заявка: <span id="modal-type-title" style="color: #fff;"></span></h3>
+    <h3>Заявка: <span id="modal-type-title" style="color: #fff;">В клан</span></h3>
     <form id="recruit-form" onsubmit="sendRecruitForm(event)">
       <input type="text" id="form-nick" placeholder="Ваш ник в игре" required>
       <input type="text" id="form-telegram" placeholder="Telegram (@username)" required>
