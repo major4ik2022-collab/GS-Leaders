@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тест шрифтов — GangSquad</title>
+<!-- Подключаем красивые шрифты из Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Montserrat:wght@300;900&family=Share+Tech+Mono&family=Roboto+Condensed:wght@900&display=swap" rel="stylesheet">
+
+<style>
+  body {
+    background-color: #030504;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    overflow: hidden;
+  }
+
+  /* Контейнер для логотипа и текста (как на сайте) */
+  .logo-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 50px;
+  }
+
+  /* Картинка с орлом */
+  .clan-logo-img {
+    width: 120px;
+    height: auto;
+    object-fit: contain;
+    mix-blend-mode: screen; 
+    filter: drop-shadow(0 0 15px rgba(80, 200, 120, 0.6)) contrast(1.1);
+    -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,1) 60%, rgba(0,0,0,0) 90%);
+    mask-image: radial-gradient(circle, rgba(0,0,0,1) 60%, rgba(0,0,0,0) 90%);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 3.5rem;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    transition: all 0.3s ease;
+  }
+
+  /* =========================================
+     ВАРИАНТ 1: Киберпанк-неон
+     ========================================= */
+  .style-1 {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 300;
+    color: #ffffff;
+    text-shadow: 
+      0 0 5px #50c878,
+      0 0 10px #50c878,
+      0 0 20px #50c878,
+      0 0 40px #50c878;
+  }
+
+  /* =========================================
+     ВАРИАНТ 2: Геральдический
+     ========================================= */
+  .style-2 {
+    font-family: 'Cinzel', serif;
+    font-weight: 700;
+    letter-spacing: 8px;
+    background: linear-gradient(to bottom, #a8ffb2 0%, #50c878 50%, #0b3d1e 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8));
+  }
+
+  /* =========================================
+     ВАРИАНТ 3: Хакерский / Терминал
+     ========================================= */
+  .style-3 {
+    font-family: 'Share Tech Mono', monospace;
+    font-weight: 400;
+    letter-spacing: 2px;
+    color: #50c878;
+    text-shadow: 0 0 10px rgba(80, 200, 120, 0.5);
+  }
+  .style-3::before { content: '> '; opacity: 0.5; }
+  .style-3::after { content: '_'; animation: blink 1s step-end infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* =========================================
+     ВАРИАНТ 4: В стиле Lineage 2
+     ========================================= */
+  .style-4 {
+    font-family: 'Roboto Condensed', sans-serif;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: #fff;
+    -webkit-text-stroke: 2px #50c878;
+    text-shadow: 
+      3px 3px 0px #0b3d1e,
+      -1px -1px 0 #0b3d1e,
+      1px -1px 0 #0b3d1e,
+      -1px 1px 0 #0b3d1e,
+      1px 1px 0 #0b3d1e,
+      0 0 20px rgba(80, 200, 120, 0.8);
+  }
+
+
+  /* Кнопки для теста */
+  .controls {
+    display: flex;
+    gap: 10px;
+    margin-top: 50px;
+  }
+  button {
+    background: transparent;
+    color: #50c878;
+    border: 1px solid #50c878;
+    padding: 10px 20px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: all 0.3s;
+  }
+  button:hover { background: #50c878; color: #000; }
+</style>
+</head>
+<body>
+
+  <div class="logo-container">
+    <!-- Твоя картинка с орлом -->
+    <img src="logo.png" alt="GangSquad Logo" class="clan-logo-img">
+    <!-- Сюда будет подставляться класс стиля -->
+    <h1 id="test-text" class="style-1">GANGSQUAD</h1>
+  </div>
+
+  <div class="controls">
+    <button onclick="changeStyle('style-1')">Вариант 1 (Неон)</button>
+    <button onclick="changeStyle('style-2')">Вариант 2 (Геральдика)</button>
+    <button onclick="changeStyle('style-3')">Вариант 3 (Хакер)</button>
+    <button onclick="changeStyle('style-4')">Вариант 4 (Lineage 2)</button>
+  </div>
+
+  <script>
+    function changeStyle(styleClass) {
+      const text = document.getElementById('test-text');
+      text.className = styleClass; // Меняем класс на выбранный
+    }
+  </script>
+
+</body>
+</html>
