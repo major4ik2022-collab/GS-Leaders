@@ -271,8 +271,8 @@
                <span style="background: rgba(57,255,20,0.1); border: 1px solid var(--accent); padding: 5px 10px; border-radius: 5px; font-weight: bold; color: var(--accent);">
                  📊 КМ: ${p.km_visits || 0}
                </span>
-               <button class="btn btn-small" onclick="addKmVisit('${p.id}', ${p.km_visits || 0}, 1)" style="border-color: #f39c12; color: #f39c12;">+1 КМ</button>
                <button class="btn btn-small" onclick="addKmVisit('${p.id}', ${p.km_visits || 0}, -1)" style="border-color: #e74c3c; color: #e74c3c;">-1 КМ</button>
+               <button class="btn btn-small" onclick="addKmVisit('${p.id}', ${p.km_visits || 0}, 1)" style="border-color: #f39c12; color: #f39c12;">+1 КМ</button>
                ${roleButtons}
             </div>
           </div>
