@@ -19,7 +19,7 @@
   .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; border-bottom: 1px solid var(--border); padding-bottom: 20px; flex-wrap: wrap; gap: 10px; }
   h1 { font-size: 2rem; margin: 0; }
   h2 { margin-top: 30px; margin-bottom: 20px; font-size: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
-  .btn { display: inline-block; background: transparent; color: var(--accent); padding: 10px 20px; border: 1px solid var(--border-strong); border-radius: 5px; font-weight: bold; cursor: pointer; font-size: 0.9rem; text-decoration: none; transition: 0.3s; font-family: 'Cinzel', serif; }
+  .btn { display: inline-block; background: transparent; color: var(--accent); padding: 10px 20px; border: 1px solid var(--border-strong); border-radius: 5px; font-weight: bold; cursor: pointer; font-size: 0.9rem; text-decoration: none; transition: 0.3s; font-family: 'Cinzel', serif; text-align: center; }
   .btn:hover { background: var(--accent); color: #000; box-shadow: var(--glow); transform: translateY(-2px); }
   .btn-small { padding: 5px 12px; font-size: 0.8rem; }
   .btn-danger { border-color: #e74c3c; color: #e74c3c; }
@@ -30,12 +30,47 @@
   label { color: var(--muted); font-size: 0.85em; display: block; margin-bottom: 3px; text-transform: uppercase; letter-spacing: 1px; }
   .form-row { display: flex; gap: 15px; flex-wrap: wrap; }
   .form-row > div { flex: 1; min-width: 200px; }
-  .user-list-item { background: rgba(0,0,0,0.6); padding: 20px; margin-bottom: 15px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; border-left: 4px solid var(--accent); border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 15px; transition: 0.3s; }
+  
+  /* СТИЛИ ДЛЯ КАРТОЧКИ ИГРОКА (СЕТКА) */
+  .user-list-item { 
+    background: rgba(0,0,0,0.6); 
+    padding: 20px; 
+    margin-bottom: 15px; 
+    border-radius: 8px; 
+    display: grid; 
+    grid-template-columns: 1fr auto; 
+    gap: 15px; 
+    border-left: 4px solid var(--accent); 
+    border-top: 1px solid var(--border); 
+    border-right: 1px solid var(--border); 
+    border-bottom: 1px solid var(--border); 
+    transition: 0.3s; 
+  }
   .user-list-item:hover { border-color: var(--border-strong); box-shadow: 0 0 15px rgba(57, 255, 20, 0.05); }
   .user-list-item strong { color: #fff; font-size: 1.1em; font-family: 'Cinzel', serif; }
   .user-list-item span { color: var(--muted); font-size: 0.85em; }
+  
+  .user-main { display: flex; flex-direction: column; gap: 5px; justify-content: center; }
+  .user-actions-top { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-start; justify-content: flex-end; }
+  
+  .user-controls { 
+    grid-column: 1 / -1; 
+    display: grid; 
+    grid-template-columns: 1fr 1fr auto auto; 
+    gap: 15px; 
+    align-items: end; 
+    background: rgba(0,0,0,0.3); 
+    padding: 10px; 
+    border-radius: 5px; 
+    margin-top: 5px;
+  }
+  .user-controls > div { display: flex; flex-direction: column; width: 100%; margin: 0; }
+  .user-controls input, .user-controls select { margin: 0; }
+  .user-controls .btn { margin: 0; height: 42px; display: flex; align-items: center; justify-content: center; }
+
   .badge { display: inline-block; background: var(--accent); color: #000; font-size: 0.7em; padding: 2px 6px; border-radius: 3px; margin-left: 5px; font-weight: bold; vertical-align: middle; box-shadow: 0 0 5px rgba(57, 255, 20, 0.5); }
   .badge-role { background: #0088cc; color: #fff; box-shadow: none; }
+  
   .table-container { width: 100%; overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; margin-top: 10px; }
   th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
@@ -45,6 +80,12 @@
   #admin-content { display: none; }
   .empty-msg { color: var(--muted); font-style: italic; text-align: center; margin: 15px 0; }
   .tab-filter.active { background: var(--accent); color: #000; box-shadow: var(--glow); }
+  
+  @media (max-width: 800px) {
+    .user-controls { grid-template-columns: 1fr; }
+    .user-list-item { grid-template-columns: 1fr; }
+    .user-actions-top { justify-content: flex-start; margin-top: 10px; }
+  }
 </style>
 </head>
 <body>
@@ -220,11 +261,8 @@
     list.innerHTML = ''; selectEl.innerHTML = '<option value="">Выберите пак...</option>';
     if (allParties.length === 0) { list.innerHTML = '<p class="empty-msg">Паков пока нет.</p>'; return; }
     allParties.forEach(p => {
-      // Кнопку удаления показываем только тем, кто может управлять
-      const deleteBtn = canManage()
-        ? `<button class="btn btn-small btn-danger" onclick="deleteParty(${p.id})">Удалить</button>`
-        : '';
-      list.innerHTML += `<div class="user-list-item"><strong>🛡️ ${p.name}</strong>${deleteBtn}</div>`;
+      const deleteBtn = canManage() ? `<button class="btn btn-small btn-danger" onclick="deleteParty(${p.id})">Удалить</button>` : '';
+      list.innerHTML += `<div class="user-list-item" style="display:flex; grid-template-columns: 1fr auto;"><strong>🛡️ ${p.name}</strong>${deleteBtn}</div>`;
       selectEl.innerHTML += `<option value="${p.id}">${p.name}</option>`;
     });
   }
@@ -241,17 +279,10 @@
   async function deleteParty(id) {
     if (!requireManage()) return;
     if (!confirm('Удалить пак? Игроки будут отвязаны от него.')) return;
-
-    // Сначала отвязываем игроков, чтобы не осталось "висячих" party_id
-    const { error: unlinkError } = await supabaseClient
-      .from('profiles')
-      .update({ party_id: null })
-      .eq('party_id', id);
+    const { error: unlinkError } = await supabaseClient.from('profiles').update({ party_id: null }).eq('party_id', id);
     if (unlinkError) { alert('Ошибка отвязки игроков: ' + unlinkError.message); return; }
-
     const { error } = await supabaseClient.from('parties').delete().eq('id', id);
     if (error) { alert('Ошибка удаления пака: ' + error.message); return; }
-
     loadAllData();
   }
 
@@ -304,34 +335,35 @@
       let partyOptions = '<option value="">Без пака</option>';
       allParties.forEach(pt => { partyOptions += `<option value="${pt.id}" ${p.party_id === pt.id ? 'selected' : ''}>${pt.name}</option>`; });
 
-      const roleButtons = currentRole === 'admin' ? `<div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      const roleButtons = currentRole === 'admin' ? `<div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end;">
           <button class="btn btn-small" onclick="changeRole('${p.id}', 'member')">Рядовой</button>
           <button class="btn btn-small" onclick="changeRole('${p.id}', 'pl')" style="border-color: #0088cc; color: #0088cc;">ПЛ</button>
           <button class="btn btn-small" onclick="changeRole('${p.id}', 'admin')" style="border-color: var(--accent); color: var(--accent);">Админ</button>
         </div>` : `<span style="color: var(--muted); font-size: 0.85rem;">(Только Админ меняет права)</span>`;
 
       allUsersCache.push(`
-        <div class="user-list-item" data-role="${p.role || 'member'}" data-party="${p.party_id || ''}" data-name="${displayName.toLowerCase()}" style="flex-direction: column; align-items: stretch; gap: 10px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-            <div>
-              <strong style="font-size: 1.2rem;">${displayName}</strong>
-              <span>Роль: <b>${p.role}</b> | Персонажи: ${twinksHtml}</span>
-            </div>
-            <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-               <span style="background: rgba(57,255,20,0.1); border: 1px solid var(--accent); padding: 5px 10px; border-radius: 5px; font-weight: bold; color: var(--accent);">
-                 📊 КМ: ${p.km_visits || 0}
-               </span>
-               <button class="btn btn-small" onclick="addKmVisit('${p.id}', ${p.km_visits || 0}, -1)" style="border-color: #e74c3c; color: #e74c3c;">-1 КМ</button>
-               <button class="btn btn-small" onclick="addKmVisit('${p.id}', ${p.km_visits || 0}, 1)" style="border-color: #f39c12; color: #f39c12;">+1 КМ</button>
-               ${roleButtons}
-            </div>
+        <div class="user-list-item" data-role="${p.role || 'member'}" data-party="${p.party_id || ''}" data-name="${displayName.toLowerCase()}">
+          
+          <div class="user-main">
+            <div><strong style="font-size: 1.2rem;">${displayName}</strong> <span>Роль: <b>${p.role}</b> | Персонажи: ${twinksHtml}</span></div>
           </div>
-          <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 5px;">
-            <div style="flex: 2; min-width: 200px;"><label>Изменить ник:</label><input type="text" id="nick-${p.id}" value="${p.ingame_name || ''}"></div>
-            <div style="flex: 2; min-width: 200px;"><label>Пак (КП):</label><select id="party-${p.id}">${partyOptions}</select></div>
-            <div style="flex: 1; min-width: 120px; display: flex; align-items: flex-end;"><button class="btn btn-small" style="width: 100%; height: 40px;" onclick="saveUserMeta('${p.id}')">Сохранить</button></div>
-            <div style="flex: 1; min-width: 120px; display: flex; align-items: flex-end;"><button class="btn btn-small btn-danger" style="width: 100%; height: 40px;" onclick="deleteProfile('${p.id}')">Удалить</button></div>
+
+          <div class="user-actions-top">
+            <span style="background: rgba(57,255,20,0.1); border: 1px solid var(--accent); padding: 5px 10px; border-radius: 5px; font-weight: bold; color: var(--accent); display: flex; align-items: center; height: 32px;">
+               📊 КМ: ${p.km_visits || 0}
+            </span>
+            <button class="btn btn-small" onclick="addKmVisit('${p.id}', ${p.km_visits || 0}, -1)" style="border-color: #e74c3c; color: #e74c3c;">-1 КМ</button>
+            <button class="btn btn-small" onclick="addKmVisit('${p.id}', ${p.km_visits || 0}, 1)" style="border-color: #f39c12; color: #f39c12;">+1 КМ</button>
+            ${roleButtons}
           </div>
+
+          <div class="user-controls">
+            <div><label>Изменить ник:</label><input type="text" id="nick-${p.id}" value="${p.ingame_name || ''}"></div>
+            <div><label>Пак (КП):</label><select id="party-${p.id}">${partyOptions}</select></div>
+            <button class="btn btn-small" onclick="saveUserMeta('${p.id}')">Сохранить</button>
+            <button class="btn btn-small btn-danger" onclick="deleteProfile('${p.id}')">Удалить</button>
+          </div>
+
         </div>`);
     });
 
@@ -373,7 +405,6 @@
   }
 
   async function changeRole(userId, newRole) {
-    // Менять роли может только Админ (не ПЛ)
     if (currentRole !== 'admin') { alert('Только Админ может менять права!'); return; }
     const { error } = await supabaseClient.from('profiles').update({ role: newRole }).eq('id', userId);
     if (error) alert('Ошибка: ' + error.message); else loadUsers();
@@ -389,15 +420,11 @@
   async function deleteProfile(id) {
     if (!requireManage()) return;
     if (!confirm('Удалить игрока? Будут удалены его персонажи, ачивки и начисления.')) return;
-
-    // Сначала дочерние таблицы, потом профиль
     await supabaseClient.from('twinks').delete().eq('user_id', id);
     await supabaseClient.from('achievements').delete().eq('user_id', id);
     await supabaseClient.from('salaries').delete().eq('user_id', id);
-
     const { error } = await supabaseClient.from('profiles').delete().eq('id', id);
     if (error) { alert('Ошибка удаления профиля: ' + error.message); return; }
-
     loadAllData();
   }
 
