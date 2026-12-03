@@ -295,19 +295,19 @@
 
   const DAY_NAMES = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
 
-  // Поиск ID босса по названию события
+  // УЛУЧШЕННЫЙ поиск ID босса по названию события (ищет кусочки слов)
   function findBossIdByTitle(title) {
     const t = title.toLowerCase();
-    if (t.includes('саламандр')) return 'salamandr';
-    if (t.includes('антарас')) return 'antharas';
-    if (t.includes('queen') || t.includes('ак')) return 'aq';
-    if (t.includes('валакас')) return 'valakas';
-    if (t.includes('орфен')) return 'orfen';
-    if (t.includes('линдвиор')) return 'lindvior';
-    if (t.includes('белеф')) return 'beleth';
+    if (t.includes('саламандр') || t.includes('salamander')) return 'salamandr';
+    if (t.includes('антарас') || t.includes('antharas')) return 'antharas';
+    if (t.includes('queen') || t.includes('ак') || t.includes('ant')) return 'aq';
+    if (t.includes('валакас') || t.includes('valakas')) return 'valakas';
+    if (t.includes('орфен') || t.includes('orfen')) return 'orfen';
+    if (t.includes('линдвиор') || t.includes('lindvior')) return 'lindvior';
+    if (t.includes('белеф') || t.includes('beleth')) return 'beleth';
     if (t.includes('коре') || t.includes('core')) return 'core';
-    if (t.includes('баюм')) return 'baium';
-    if (t.includes('фафурион')) return 'fafurion';
+    if (t.includes('баюм') || t.includes('baium')) return 'baium';
+    if (t.includes('фафурион') || t.includes('fafurion')) return 'fafurion';
     return null;
   }
 
@@ -425,7 +425,7 @@
           timerClass += ' alive';
         }
 
-        // Подставляем картинку босса, если нашли совпадение
+        // Подставляем картинку босса
         const bossId = findBossIdByTitle(ev.title);
         const imgHtml = bossId 
           ? `<img src="${bossId}.jpg" onerror="this.outerHTML='<div class=\\'fallback\\'>⚔️</div>'">` 
