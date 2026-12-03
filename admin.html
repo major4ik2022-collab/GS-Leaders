@@ -133,7 +133,7 @@
                 <option value="Осада Адена" data-time="20:00" data-window="0">🏰 Осада Адена</option>
                 <option value="Осада Иннадрила" data-time="20:00" data-window="0">🏰 Осада Иннадрила</option>
                 <option value="Осада Годдарда" data-time="20:00" data-window="0">🏰 Осада Годдарда</option>
-                <option value="Осада Руна" data-time="20:00" data-window="0">🏰 Осада Руна</option>
+                <option value="Осада Руны" data-time="20:00" data-window="0">🏰 Осада Руны</option>
                 <option value="Осада Шутгарта" data-time="20:00" data-window="0">🏰 Осада Шутгарта</option>
                 <option value="Территориальная война (ТВ)" data-time="17:45" data-window="0" data-sunday="true">⚔️ Территориальная война (ТВ)</option>
               </optgroup>
@@ -228,6 +228,14 @@
 
 <script>
   let currentUser = null, currentRole = 'member', allProfiles = [], allParties = [];
+
+  // Утилита для правильного склонения: 1 игрок / 2 игрока / 5 игроков
+  function plural(n, one, few, many) {
+    const mod10 = n % 10, mod100 = n % 100;
+    if (mod10 === 1 && mod100 !== 11) return one;
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return few;
+    return many;
+  }
 
   function getNowMsk() {
     const formatter = new Intl.DateTimeFormat('ru-RU', { timeZone: 'Europe/Moscow', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
@@ -339,11 +347,43 @@
 
   async function deleteParty(id) {
     if (!requireManage()) return;
-    if (!confirm('Удалить пак? Игроки будут отвязаны от него.')) return;
-    const { error: unlinkError } = await supabaseClient.from('profiles').update({ party_id: null }).eq('party_id', id);
-    if (unlinkError) { showToast('Ошибка отвязки игроков: ' + unlinkError.message, 'error'); return; }
+
+    // Считаем, сколько игроков привязано к паку
+    const party = allParties.find(p => p.id === id);
+    const partyName = party ? party.name : 'этот пак';
+    const { count, error: countError } = await supabaseClient
+      .from('profiles')
+      .select('id', { count: 'exact', head: true })
+      .eq('party_id', id);
+
+    if (countError) {
+      showToast('Ошибка проверки состава пака: ' + countError.message, 'error');
+      return;
+    }
+
+    const membersCount = count || 0;
+    const warning = membersCount > 0
+      ? `В паке «${partyName}» ${membersCount} ${plural(membersCount, 'игрок', 'игрока', 'игроков')}.\n\nВсе они будут отвязаны от пака (сами аккаунты и персонажи сохранятся).\n\nПродолжить?`
+      : `Удалить пустой пак «${partyName}»?`;
+
+    if (!confirm(warning)) return;
+
+    // Отвязываем игроков
+    const { error: unlinkError } = await supabaseClient
+      .from('profiles').update({ party_id: null }).eq('party_id', id);
+    if (unlinkError) {
+      showToast('Ошибка отвязки игроков: ' + unlinkError.message, 'error');
+      return;
+    }
+
+    // Удаляем пак
     const { error } = await supabaseClient.from('parties').delete().eq('id', id);
-    if (error) { showToast('Ошибка удаления пака: ' + error.message, 'error'); return; }
+    if (error) {
+      showToast('Ошибка удаления пака: ' + error.message, 'error');
+      return;
+    }
+
+    showToast(`Пак «${partyName}» удалён` + (membersCount > 0 ? `, отвязано игроков: ${membersCount}` : ''), 'success');
     loadAllData();
   }
 
@@ -440,8 +480,29 @@
 
   async function changeRole(userId, newRole) {
     if (currentRole !== 'admin') { showToast('Только Админ может менять права!', 'error'); return; }
+
+    // Запрет на понижение самого себя (чтобы случайно не потерять доступ)
+    if (userId === currentUser.id && newRole !== 'admin') {
+      showToast('Нельзя понизить собственную роль. Попросите другого админа.', 'error');
+      return;
+    }
+
+    // Если понижаем админа — проверим, не последний ли он
+    if (newRole !== 'admin') {
+      const target = allProfiles.find(p => p.id === userId);
+      if (target && target.role === 'admin') {
+        const adminCount = allProfiles.filter(p => p.role === 'admin').length;
+        if (adminCount <= 1) {
+          showToast('Нельзя понизить последнего админа в клане.', 'error');
+          return;
+        }
+        if (!confirm(`Понизить админа «${target.ingame_name || target.username || 'без ника'}» до роли «${newRole}»?`)) return;
+      }
+    }
+
     const { error } = await supabaseClient.from('profiles').update({ role: newRole }).eq('id', userId);
-    if (error) showToast('Ошибка: ' + error.message, 'error'); else loadUsers();
+    if (error) showToast('Ошибка: ' + error.message, 'error');
+    else { showToast('Роль обновлена!', 'success'); loadUsers(); }
   }
 
   async function saveUserMeta(userId) {
