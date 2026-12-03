@@ -144,7 +144,6 @@
 
     <div class="admin-section" style="border-color: var(--accent);">
       <h2>📅 Создать событие (Осада, КМ)</h2>
-      <!-- Добавил onsubmit="return false;" для теста, чтобы форма не перезагружалась -->
       <form id="create-event-form" onsubmit="createEvent(event)" style="margin-bottom: 20px;">
         <div class="form-row" style="margin-bottom: 10px;">
           <div style="flex: 2;">
@@ -204,7 +203,7 @@
             <input type="text" id="event-desc" placeholder="Например: Сбор в Mumble за 30 минут">
           </div>
           <div style="display: flex; align-items: flex-end;">
-            <button type="button" onclick="createEvent(event)" class="btn" style="width: 100%; height: 42px;">Создать событие</button>
+            <button type="button" onclick="createEvent()" class="btn" style="width: 100%; height: 42px;">Создать событие</button>
           </div>
         </div>
         <p style="color: var(--muted); font-size: 0.8rem; margin-top: 10px;">💡 Для эпиков время выставляется на начало окна респа (за 15 минут до указанного времени).</p>
@@ -272,7 +271,6 @@
     return `${parts.find(p => p.type === 'year').value}-${parts.find(p => p.type === 'month').value}-${parts.find(p => p.type === 'day').value}`;
   }
 
-  // Безопасная инициализация дат (в try/catch, чтобы не сломать скрипт)
   try {
     document.getElementById('event-date').value = getTodayMsk();
     const nowMsk = new Date(new Date().toLocaleString("en-US", {timeZone: "Europe/Moscow"}));
@@ -288,11 +286,9 @@
       
       if (!defaultTime) return;
 
-      // Устанавливаем время и дату (простой парсинг)
       document.getElementById('event-date').value = getTodayMsk();
       document.getElementById('event-time').value = defaultTime;
       
-      // Просто вписываем текст в описание, без сложных вычислений
       const descInput = document.getElementById('event-desc');
       if (opt.hasAttribute('data-end')) {
         descInput.value = `Ивент начинается в ${defaultTime} МСК и заканчивается в ${opt.getAttribute('data-end')} МСК.`;
@@ -534,8 +530,8 @@
   async function deleteSalary(id) { if (!requireManage()) return; if (!confirm('Удалить?')) return; await supabaseClient.from('salaries').delete().eq('id', id); loadSalariesTable(); }
   async function logout() { await supabaseClient.auth.signOut(); window.location.href = 'index.html'; }
 
-  async function createEvent(e) {
-    if (e) e.preventDefault(); // Блокируем перезагрузку страницы
+  // ИСПРАВЛЕННАЯ ФУНКЦИЯ СОЗДАНИЯ СОБЫТИЯ
+  async function createEvent() {
     if (!requireManage()) return;
     
     const title = document.getElementById('event-type').value;
@@ -548,7 +544,6 @@
       return;
     }
 
-    // Отправляем без часового пояса, база сама поставит нужный
     const dateTimeString = `${date}T${time}:00`;
 
     const { error } = await supabaseClient.from('events').insert([{ 
