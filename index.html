@@ -311,7 +311,6 @@
 
   // --- АВТОМАТИЧЕСКИЕ ТАЙМЕРЫ ---
   // day: 1 - Пн, 2 - Вт, 3 - Ср, 4 - Чт
-  // time: начало окна (за 15 мин до респа)
   const bossesData = [
     { id: 'qa', name: '👑 Queen Ant', lvl: 85, day: 1, time: '20:15', respawnMin: 30 },
     { id: 'antharas', name: '🐉 Antharas', lvl: 85, day: 1, time: '21:15', respawnMin: 30 },
@@ -336,7 +335,7 @@
     if (diffDays < 0) diffDays += 7;
     targetDate.setDate(targetDate.getDate() + diffDays);
 
-    // Если время сегодняшнего респа прошло (и 30 минут убийства тоже прошло) — переносим на неделю
+    // Если время респа прошло более чем на 30 минут — переносим на следующую неделю
     if (targetDate.getTime() + 30 * 60000 < now.getTime()) {
        targetDate.setDate(targetDate.getDate() + 7);
     }
@@ -352,7 +351,10 @@
     bossesData.forEach(boss => {
       const nextRespawnTime = getNextRespawn(boss.day, boss.time);
       const now = Date.now();
-      const isAlive = (nextRespawnTime - now) <= (boss.respawnMin * 60 * 1000) && (nextRespawnTime - now) > 0;
+      const timeDiff = nextRespawnTime - now;
+      
+      // Если до респа меньше 30 минут (или он только что реснулся) — значит он жив
+      const isAlive = timeDiff > 0 && timeDiff <= (boss.respawnMin * 60 * 1000);
       
       let statusHtml = '';
       let statusText = '';
@@ -381,11 +383,13 @@
         const nextRespawnTime = getNextRespawn(boss.day, boss.time);
         const diff = nextRespawnTime - now;
         
+        // Если таймер дотикал до 0, перерисовываем таблицу (чтобы статус сменился на "Появился")
         if (diff <= 0) {
            renderBossTable(); 
            return;
         }
 
+        // Если босс "Убит" (до респа больше 30 минут), но таймер еще тикает
         const d = Math.floor(diff / (1000 * 60 * 60 * 24));
         const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
         const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
