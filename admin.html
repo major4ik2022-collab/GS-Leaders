@@ -55,7 +55,7 @@
       <button onclick="logout()" class="btn btn-small" style="border-color: #e74c3c; color: #e74c3c;">Выйти</button>
     </div>
   </div>
-  
+
   <div id="auth-error">
     <h2>ДОСТУП ЗАПРЕЩЕН</h2>
     <p style="text-align: center; color: var(--muted); margin-top: 10px;">У вас нет прав для просмотра этой страницы.</p>
@@ -154,6 +154,18 @@
 
   let currentUser = null, currentRole = 'member', allProfiles = [], allParties = [];
 
+  // Проверка прав: управлять могут только admin и pl
+  function canManage() {
+    return currentRole === 'admin' || currentRole === 'pl';
+  }
+  function requireManage() {
+    if (!canManage()) {
+      alert('Недостаточно прав. Управлять паками и составом могут только Админ и ПЛ.');
+      return false;
+    }
+    return true;
+  }
+
   function getClassIcon(className) {
     if (!className) return '❓';
     const cls = className.toLowerCase();
@@ -176,7 +188,9 @@
     if (!session) { window.location.href = 'index.html'; return; }
     currentUser = session.user;
     const { data: profile } = await supabaseClient.from('profiles').select('role').eq('id', currentUser.id).single();
-    if (!profile || (profile.role !== 'leader' && profile.role !== 'pl')) {
+
+    // Доступ в админку: admin или pl
+    if (!profile || (profile.role !== 'admin' && profile.role !== 'pl')) {
       document.getElementById('auth-error').style.display = 'block'; return;
     }
     currentRole = profile.role;
@@ -194,13 +208,18 @@
     list.innerHTML = ''; selectEl.innerHTML = '<option value="">Выберите пак...</option>';
     if (allParties.length === 0) { list.innerHTML = '<p class="empty-msg">Паков пока нет.</p>'; return; }
     allParties.forEach(p => {
-      list.innerHTML += `<div class="user-list-item"><strong>🛡️ ${p.name}</strong><button class="btn btn-small btn-danger" onclick="deleteParty(${p.id})">Удалить</button></div>`;
+      // Кнопку удаления показываем только тем, кто может управлять
+      const deleteBtn = canManage()
+        ? `<button class="btn btn-small btn-danger" onclick="deleteParty(${p.id})">Удалить</button>`
+        : '';
+      list.innerHTML += `<div class="user-list-item"><strong>🛡️ ${p.name}</strong>${deleteBtn}</div>`;
       selectEl.innerHTML += `<option value="${p.id}">${p.name}</option>`;
     });
   }
 
   async function createParty(e) {
     e.preventDefault();
+    if (!requireManage()) return;
     const name = document.getElementById('party-name').value;
     const { error } = await supabaseClient.from('parties').insert([{ name }]);
     if (error) alert('Ошибка: ' + error.message);
@@ -208,18 +227,30 @@
   }
 
   async function deleteParty(id) {
-    if (!confirm('Удалить пак?')) return;
-    await supabaseClient.from('parties').delete().eq('id', id);
+    if (!requireManage()) return;
+    if (!confirm('Удалить пак? Игроки будут отвязаны от него.')) return;
+
+    // Сначала отвязываем игроков, чтобы не осталось "висячих" party_id
+    const { error: unlinkError } = await supabaseClient
+      .from('profiles')
+      .update({ party_id: null })
+      .eq('party_id', id);
+    if (unlinkError) { alert('Ошибка отвязки игроков: ' + unlinkError.message); return; }
+
+    const { error } = await supabaseClient.from('parties').delete().eq('id', id);
+    if (error) { alert('Ошибка удаления пака: ' + error.message); return; }
+
     loadAllData();
   }
 
   async function addMemberByNick(e) {
     e.preventDefault();
+    if (!requireManage()) return;
     const nick = document.getElementById('member-nick').value.trim();
     const partyId = document.getElementById('member-party-id').value;
     const className = document.getElementById('member-class').value;
     if (!nick || !partyId || !className) { alert('Заполните все поля!'); return; }
-    const pId = parseInt(partyId);
+    const pId = parseInt(partyId, 10);
     const { data: existingUser } = await supabaseClient.from('profiles').select('id').ilike('ingame_name', nick).maybeSingle();
 
     if (existingUser) {
@@ -247,18 +278,19 @@
     allProfiles.forEach(p => {
       const displayName = p.ingame_name && p.ingame_name.trim() !== '' ? p.ingame_name : 'Без ника';
       achSelect.innerHTML += `<option value="${p.id}">${displayName}</option>`; salSelect.innerHTML += `<option value="${p.id}">${displayName}</option>`;
-      
+
       const userTwinks = (twinks || []).filter(t => t.user_id === p.id);
       let twinksHtml = userTwinks.length > 0 ? userTwinks.map(t => `${getClassIcon(t.class)} ${t.nickname} (${t.class || 'без класса'})`).join(', ') : 'Нет персонажей';
 
       let partyOptions = '<option value="">Без пака</option>';
       allParties.forEach(pt => { partyOptions += `<option value="${pt.id}" ${p.party_id === pt.id ? 'selected' : ''}>${pt.name}</option>`; });
 
-      let roleButtons = currentRole === 'leader' ? `<div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      // Кнопки ролей — только для admin (главный), ПЛ их не видит
+      let roleButtons = currentRole === 'admin' ? `<div style="display: flex; gap: 8px; flex-wrap: wrap;">
           <button class="btn btn-small" onclick="changeRole('${p.id}', 'member')">Рядовой</button>
           <button class="btn btn-small" onclick="changeRole('${p.id}', 'pl')" style="border-color: #0088cc; color: #0088cc;">ПЛ</button>
-          <button class="btn btn-small" onclick="changeRole('${p.id}', 'leader')" style="border-color: var(--accent); color: var(--accent);">Лидер</button>
-        </div>` : `<span style="color: var(--muted); font-size: 0.85rem;">(Только Лидер меняет права)</span>`;
+          <button class="btn btn-small" onclick="changeRole('${p.id}', 'admin')" style="border-color: var(--accent); color: var(--accent);">Админ</button>
+        </div>` : `<span style="color: var(--muted); font-size: 0.85rem;">(Только Админ меняет права)</span>`;
 
       list.innerHTML += `
         <div class="user-list-item" style="flex-direction: column; align-items: stretch; gap: 10px;">
@@ -287,6 +319,7 @@
   }
 
   async function addKmVisit(userId, currentVisits, change) {
+    if (!requireManage()) return;
     let newValue = (currentVisits || 0) + change;
     if (newValue < 0) newValue = 0;
     const { error } = await supabaseClient.from('profiles').update({ km_visits: newValue }).eq('id', userId);
@@ -294,25 +327,37 @@
   }
 
   async function changeRole(userId, newRole) {
-    if (currentRole !== 'leader') { alert('Только Лидер может менять права!'); return; }
+    // Менять роли может только Админ (не ПЛ)
+    if (currentRole !== 'admin') { alert('Только Админ может менять права!'); return; }
     const { error } = await supabaseClient.from('profiles').update({ role: newRole }).eq('id', userId);
     if (error) alert('Ошибка: ' + error.message); else loadUsers();
   }
 
   async function saveUserMeta(userId) {
+    if (!requireManage()) return;
     const newNick = document.getElementById(`nick-${userId}`).value.trim(), newPartyId = document.getElementById(`party-${userId}`).value;
-    await supabaseClient.from('profiles').update({ ingame_name: newNick || null, party_id: newPartyId ? parseInt(newPartyId) : null }).eq('id', userId);
+    await supabaseClient.from('profiles').update({ ingame_name: newNick || null, party_id: newPartyId ? parseInt(newPartyId, 10) : null }).eq('id', userId);
     loadAllData();
   }
 
   async function deleteProfile(id) {
-    if (!confirm('Удалить игрока?')) return;
-    await supabaseClient.from('profiles').delete().eq('id', id);
-    loadUsers();
+    if (!requireManage()) return;
+    if (!confirm('Удалить игрока? Будут удалены его персонажи, ачивки и начисления.')) return;
+
+    // Сначала дочерние таблицы, потом профиль
+    await supabaseClient.from('twinks').delete().eq('user_id', id);
+    await supabaseClient.from('achievements').delete().eq('user_id', id);
+    await supabaseClient.from('salaries').delete().eq('user_id', id);
+
+    const { error } = await supabaseClient.from('profiles').delete().eq('id', id);
+    if (error) { alert('Ошибка удаления профиля: ' + error.message); return; }
+
+    loadAllData();
   }
 
   async function awardAchievement(e) {
     e.preventDefault();
+    if (!requireManage()) return;
     const userId = document.getElementById('ach-user-id').value, title = document.getElementById('ach-title').value, desc = document.getElementById('ach-desc').value;
     await supabaseClient.from('achievements').insert([{ user_id: userId, title, description: desc }]);
     alert('Ачивка выдана!'); document.getElementById('award-achievement-form').reset();
@@ -320,7 +365,8 @@
 
   async function awardSalary(e) {
     e.preventDefault();
-    const userId = document.getElementById('sal-user-id').value, amount = parseInt(document.getElementById('sal-amount').value), month = document.getElementById('sal-month').value, status = document.getElementById('sal-status').value;
+    if (!requireManage()) return;
+    const userId = document.getElementById('sal-user-id').value, amount = parseInt(document.getElementById('sal-amount').value, 10), month = document.getElementById('sal-month').value, status = document.getElementById('sal-status').value;
     await supabaseClient.from('salaries').insert([{ user_id: userId, amount, month, status }]);
     alert('Зарплата начислена!'); document.getElementById('award-salary-form').reset(); loadSalariesTable();
   }
@@ -338,12 +384,13 @@
     });
   }
 
-  async function toggleSalaryStatus(id, currentStatus) { await supabaseClient.from('salaries').update({ status: currentStatus === 'Выплачено' ? 'Ожидает' : 'Выплачено' }).eq('id', id); loadSalariesTable(); }
-  async function deleteSalary(id) { if (!confirm('Удалить?')) return; await supabaseClient.from('salaries').delete().eq('id', id); loadSalariesTable(); }
+  async function toggleSalaryStatus(id, currentStatus) { if (!requireManage()) return; await supabaseClient.from('salaries').update({ status: currentStatus === 'Выплачено' ? 'Ожидает' : 'Выплачено' }).eq('id', id); loadSalariesTable(); }
+  async function deleteSalary(id) { if (!requireManage()) return; if (!confirm('Удалить?')) return; await supabaseClient.from('salaries').delete().eq('id', id); loadSalariesTable(); }
   async function logout() { await supabaseClient.auth.signOut(); window.location.href = 'index.html'; }
 
   async function createEvent(e) {
     e.preventDefault();
+    if (!requireManage()) return;
     const title = document.getElementById('event-title').value;
     const date = document.getElementById('event-date').value;
     const desc = document.getElementById('event-desc').value;
