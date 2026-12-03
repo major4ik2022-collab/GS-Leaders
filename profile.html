@@ -28,13 +28,22 @@
   .stat-card h3 { margin: 0; font-size: 1.2rem; color: #fff; }
   .stat-number { font-size: 3rem; font-weight: 900; color: var(--accent); text-shadow: 0 0 20px var(--accent); line-height: 1; }
   .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; }
-  .char-card { background: rgba(0,0,0,0.4); padding: 20px; border-radius: 8px; border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; transition: 0.3s; }
+  .char-card { background: rgba(0,0,0,0.4); padding: 20px; border-radius: 8px; border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; transition: 0.3s; gap: 15px; }
   .char-card:hover { border-color: var(--border-strong); background: rgba(57, 255, 20, 0.05); }
   .char-card.main { border-left: 4px solid var(--accent); background: rgba(57, 255, 20, 0.05); }
-  .char-card .info { display: flex; flex-direction: column; gap: 8px; }
-  .char-card .info strong { color: #fff; font-size: 1.15em; font-family: 'Cinzel', serif; letter-spacing: 1px; }
-  .char-card .badge-row { display: flex; align-items: center; gap: 10px; }
+  .char-card .info { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 0; }
+  .char-card .info strong { color: #fff; font-size: 1.15em; font-family: 'Cinzel', serif; letter-spacing: 1px; word-break: break-all; }
+  .char-card .badge-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .char-card .class-name { color: var(--muted); font-size: 0.9em; }
+  .char-card .actions { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+  .char-card .actions .btn { white-space: nowrap; }
+  .toggle-main { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; padding: 5px 10px; border-radius: 5px; border: 1px solid var(--border); transition: 0.2s; font-size: 0.8rem; font-family: 'Cinzel', serif; }
+  .toggle-main:hover { border-color: var(--accent); background: rgba(57, 255, 20, 0.05); }
+  .toggle-main.is-main { border-color: var(--accent); background: rgba(57, 255, 20, 0.15); color: var(--accent); box-shadow: 0 0 10px rgba(57, 255, 20, 0.2); }
+  .toggle-main .switch { width: 32px; height: 18px; background: rgba(0,0,0,0.6); border-radius: 9px; position: relative; transition: 0.3s; border: 1px solid var(--border); flex-shrink: 0; }
+  .toggle-main .switch::after { content: ''; position: absolute; top: 1px; left: 1px; width: 14px; height: 14px; background: var(--muted); border-radius: 50%; transition: 0.3s; }
+  .toggle-main.is-main .switch { background: var(--accent); border-color: var(--accent); }
+  .toggle-main.is-main .switch::after { left: 15px; background: #000; }
   .list-item { background: rgba(0,0,0,0.4); padding: 15px; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--border); flex-wrap: wrap; gap: 10px; transition: 0.3s; }
   .list-item:hover { border-color: var(--border-strong); }
   .list-item strong { color: #fff; font-size: 1.1em; font-family: 'Cinzel', serif;}
@@ -143,6 +152,7 @@
 <script>
   let currentUser = null;
   let currentProfile = null;
+  let allMyTwinks = [];
 
   window.openTab = function(tabId, btn) {
     document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
@@ -191,22 +201,61 @@
     const twinksList = document.getElementById('twinks-list');
     const { data, error } = await supabaseClient.from('twinks').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: true });
     if (error) { mainsList.innerHTML = 'Ошибка: ' + error.message; twinksList.innerHTML = 'Ошибка загрузки'; return; }
+    allMyTwinks = data || [];
     mainsList.innerHTML = ''; twinksList.innerHTML = '';
-    if (!data || data.length === 0) {
+    if (!allMyTwinks || allMyTwinks.length === 0) {
       mainsList.innerHTML = '<p class="empty-msg">Основа не указана.</p>';
       twinksList.innerHTML = '<p class="empty-msg">Твинов нет.</p>';
       return;
     }
-    const mains = data.filter(t => t.is_main === true);
-    const twinks = data.filter(t => t.is_main !== true);
+    const mains = allMyTwinks.filter(t => t.is_main === true);
+    const twinks = allMyTwinks.filter(t => t.is_main !== true);
     if (mains.length === 0) mainsList.innerHTML = '<p class="empty-msg">Основа не указана.</p>';
-    else mains.forEach(t => {
-      mainsList.innerHTML += `<div class="char-card main"><div class="info"><strong>${t.nickname}</strong><div class="badge-row"><span class="badge">ОСНОВА</span><span class="class-name">${getClassIcon(t.class)} ${t.class || 'Класс не указан'}</span></div></div><button class="btn btn-small btn-danger" onclick="deleteTwink(${t.id})">Удалить</button></div>`;
-    });
+    else mains.forEach(t => { mainsList.innerHTML += renderCharCard(t, true); });
     if (twinks.length === 0) twinksList.innerHTML = '<p class="empty-msg">Твинов нет.</p>';
-    else twinks.forEach(t => {
-      twinksList.innerHTML += `<div class="char-card"><div class="info"><strong>${t.nickname}</strong><div class="badge-row"><span class="class-name">${getClassIcon(t.class)} ${t.class || 'Класс не указан'}</span></div></div><button class="btn btn-small btn-danger" onclick="deleteTwink(${t.id})">Удалить</button></div>`;
-    });
+    else twinks.forEach(t => { twinksList.innerHTML += renderCharCard(t, false); });
+  }
+
+  function renderCharCard(t, isMain) {
+    const icon = getClassIcon(t.class);
+    const clsName = t.class || 'Класс не указан';
+    const toggleClass = isMain ? 'toggle-main is-main' : 'toggle-main';
+    const toggleText = isMain ? 'ОСНОВА' : 'ТВИН';
+    const toggleOnClick = isMain ? '' : `onclick="setAsMain(${t.id})" style="cursor:pointer;"`;
+    const toggleCursor = isMain ? 'cursor:default;' : '';
+    return `
+      <div class="char-card ${isMain ? 'main' : ''}">
+        <div class="info">
+          <strong>${t.nickname}</strong>
+          <div class="badge-row">
+            <span class="class-name">${icon} ${clsName}</span>
+          </div>
+          <div class="${toggleClass}" ${isMain ? '' : 'onclick="setAsMain(' + t.id + ')"'} style="${toggleCursor}">
+            <span class="switch"></span>
+            <span>${toggleText}</span>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-small btn-danger" onclick="deleteTwink(${t.id})">Удалить</button>
+        </div>
+      </div>
+    `;
+  }
+
+  async function setAsMain(twinkId) {
+    if (!currentUser) return;
+    if (!confirm('Сделать этого персонажа основой? Текущая основа станет твином.')) return;
+    // Снимаем is_main со всех
+    await supabaseClient.from('twinks').update({ is_main: false }).eq('user_id', currentUser.id);
+    // Ставим is_main на выбранного
+    const { data: updated, error } = await supabaseClient.from('twinks').update({ is_main: true }).eq('id', twinkId).select('*').single();
+    if (error) { showToast('Ошибка: ' + error.message, 'error'); return; }
+    // Обновляем ingame_name в профиле
+    if (updated) {
+      await supabaseClient.from('profiles').update({ ingame_name: updated.nickname }).eq('id', currentUser.id);
+    }
+    showToast('Основа обновлена!', 'success');
+    loadTwinks();
   }
 
   async function addTwink(e) {
@@ -235,6 +284,7 @@
     if (twinkToDelete && twinkToDelete.is_main) {
       await supabaseClient.from('profiles').update({ ingame_name: null }).eq('id', currentUser.id);
     }
+    showToast('Персонаж удалён', 'success');
     loadAll();
   }
 
