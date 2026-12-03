@@ -13,45 +13,26 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="common.js"></script>
 <style>
-  :root {
-    --bg: #020302; --text: #d1e0d7; --muted: #8da898; --accent: #39ff14;
-    --accent-dim: rgba(57, 255, 20, 0.12); --border: rgba(57, 255, 20, 0.15);
-    --border-strong: rgba(57, 255, 20, 0.4); --glow: 0 0 20px rgba(57, 255, 20, 0.4);
-  }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
   html { scroll-behavior: smooth; }
-  body { font-family: 'Inter', sans-serif; background-color: var(--bg); color: var(--text); line-height: 1.7; background-image: radial-gradient(circle at 50% 0%, rgba(57, 255, 20, 0.08) 0%, transparent 60%); min-height: 100vh; overflow-x: hidden; }
-  h1, h2, h3, h4 { font-family: 'Cinzel', serif; letter-spacing: 0.05em; color: var(--accent); text-shadow: var(--glow); line-height: 1.3; }
+  body { line-height: 1.7; overflow-x: hidden; }
   h1 { font-size: clamp(2rem, 6vw, 3.5rem); }
   h2 { font-size: clamp(1.4rem, 3.5vw, 2rem); margin-bottom: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
-  a { color: var(--accent); text-decoration: none; transition: color .2s; }
-  a:hover { color: #fff; text-shadow: var(--glow); }
   .container { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; position: relative; z-index: 2; }
   section { padding: 4.5rem 0; position: relative; }
-
   header { position: sticky; top: 0; z-index: 50; backdrop-filter: blur(12px); background: rgba(2, 3, 2, 0.85); border-bottom: 1px solid var(--border); }
   header .container { display: flex; align-items: center; justify-content: space-between; padding-top: 1rem; padding-bottom: 1rem; gap: 1rem; flex-wrap: wrap; }
   .brand { display: flex; align-items: center; gap: 0.6rem; font-family: 'Cinzel', serif; font-size: 1.15rem; color: var(--accent); white-space: nowrap; }
   .brand img { width: 34px; height: 34px; object-fit: contain; filter: drop-shadow(0 0 10px var(--accent)); }
   nav { display: flex; gap: 1.2rem; flex-wrap: wrap; }
   nav a { font-size: 0.9rem; color: #b9d4c5; }
-
-  .btn { display: inline-block; font-family: 'Cinzel', serif; padding: 0.65rem 1.5rem; border: 1px solid var(--border-strong); border-radius: 6px; color: var(--accent); background: rgba(57, 255, 20, 0.05); cursor: pointer; transition: all .25s; font-size: 0.9rem; text-align: center; }
-  .btn:hover { background: var(--accent); color: #000; box-shadow: var(--glow); transform: translateY(-2px); }
-  .btn-primary { background: rgba(57, 255, 20, 0.1); font-weight: 700; }
-
-  /* ПЛАШКА СОБЫТИЙ */
   .events-banner { position: fixed; top: 88px; left: 16px; z-index: 45; display: flex; flex-direction: column; gap: 10px; max-width: 340px; width: calc(100% - 32px); max-height: calc(100vh - 120px); overflow-y: auto; pointer-events: auto; padding-right: 5px; scrollbar-width: thin; scrollbar-color: var(--accent) rgba(0,0,0,0.3); }
-  .events-banner::-webkit-scrollbar { width: 6px; }
-  .events-banner::-webkit-scrollbar-track { background: rgba(0,0,0,0.3); border-radius: 3px; }
-  .events-banner::-webkit-scrollbar-thumb { background: rgba(57, 255, 20, 0.4); border-radius: 3px; }
-  .events-banner::-webkit-scrollbar-thumb:hover { background: var(--accent); }
   .events-banner:empty { display: none; }
   .event-mini-card { display: flex; align-items: stretch; gap: 12px; background: linear-gradient(135deg, rgba(57, 255, 20, 0.08) 0%, rgba(0, 0, 0, 0.75) 70%); border: 1px solid var(--border-strong); border-radius: 12px; padding: 10px; backdrop-filter: blur(10px); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6), 0 0 20px rgba(57, 255, 20, 0.12); position: relative; overflow: hidden; animation: bannerIn .35s ease-out; flex-shrink: 0; }
   .event-mini-card::before { content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
-  @keyframes bannerIn { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: translateX(0); } }
   .event-mini-img { width: 76px; height: 76px; flex-shrink: 0; border-radius: 8px; overflow: hidden; border: 1px solid var(--border-strong); background: #000; box-shadow: inset 0 0 15px rgba(57, 255, 20, 0.2); }
   .event-mini-img img, .event-mini-img svg { width: 100%; height: 100%; display: block; object-fit: cover; }
   .event-mini-body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding-right: 18px; }
@@ -62,7 +43,6 @@
   .event-mini-close { position: absolute; top: 6px; right: 8px; color: var(--muted); background: transparent; border: none; cursor: pointer; font-size: 1.1rem; line-height: 1; padding: 2px 4px; transition: color .2s; }
   .event-mini-close:hover { color: #e74c3c; }
   @media (max-width: 720px) { .events-banner { top: auto; bottom: 12px; left: 12px; right: 12px; max-width: none; width: auto; max-height: 50vh; } }
-
   #hero { position: relative; text-align: center; padding: 10rem 0 8rem; min-height: 80vh; display: flex; align-items: center; justify-content: center; overflow: hidden; }
   #hero::before { content: ''; position: absolute; top: -50px; left: 0; width: 100%; height: 120%; background: url('hero-bg.jpg') no-repeat left center; background-size: cover; opacity: 0.7; z-index: 0; mask-image: linear-gradient(to right, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 90%); -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 90%); }
   #hero::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(90deg, rgba(2,3,2,0.1) 0%, rgba(2,3,2,0.9) 60%, rgba(2,3,2,1) 100%); z-index: 0; }
@@ -70,23 +50,10 @@
   .tagline { font-family: 'Cinzel', serif; color: var(--accent); letter-spacing: 0.3em; text-transform: uppercase; font-size: 0.85rem; margin-bottom: 1.2rem; text-shadow: 0 0 10px rgba(0,0,0,0.8); }
   .sub { max-width: 500px; margin: 1.4rem 0 2.4rem; color: #a7bcb0; font-size: 1.05rem; text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
   .server-badge { display: inline-block; padding: 0.35rem 1rem; border: 1px solid var(--border-strong); border-radius: 999px; font-size: 0.78rem; color: var(--accent); margin-bottom: 1.6rem; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(5px); }
-
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; }
   .card { background: linear-gradient(160deg, rgba(57, 255, 20, 0.05), rgba(0, 0, 0, 0.3)); border: 1px solid var(--border); border-radius: 12px; padding: 1.7rem; transition: all .25s; backdrop-filter: blur(5px); }
   .card:hover { border-color: var(--accent); transform: translateY(-4px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), var(--glow); }
   .card p { color: var(--muted); font-size: 0.93rem; }
-
-  .table-container { width: 100%; overflow-x: auto; margin-top: 1.5rem; background: rgba(0,0,0,0.4); border-radius: 12px; border: 1px solid var(--border); }
-  table { width: 100%; border-collapse: collapse; text-align: left; }
-  th, td { padding: 15px 20px; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
-  th { background: rgba(57, 255, 20, 0.05); color: var(--accent); font-family: 'Cinzel', serif; font-size: 0.9rem; text-transform: uppercase; }
-  tr:last-child td { border-bottom: none; }
-  tr:hover td { background: rgba(57, 255, 20, 0.03); }
-
-  .timer { color: #ff4a4a; font-weight: bold; font-family: monospace; font-size: 1rem; letter-spacing: 1px; }
-  .timer.alive { color: var(--accent); text-shadow: var(--glow); animation: pulse 1.5s infinite; }
-  @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
-
   .party-card { background: rgba(0,0,0,0.5); border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-bottom: 15px; transition: 0.3s; display: flex; flex-direction: column; gap: 15px; }
   .party-card:hover { border-color: var(--accent); box-shadow: 0 0 15px rgba(57, 255, 20, 0.1); }
   .party-title { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
@@ -95,22 +62,16 @@
   .member-row { display: flex; justify-content: space-between; background: rgba(57, 255, 20, 0.03); padding: 8px 12px; border-radius: 5px; border-left: 2px solid var(--accent); align-items: center; }
   .member-name { font-weight: 600; color: #fff; }
   .member-class { color: var(--muted); font-size: 0.85em; font-style: italic; display: flex; align-items: center; gap: 5px;}
-  .party-apply-btn { align-self: flex-end; font-size: 0.8rem; padding: 5px 15px; }
-
   .mumble-block { background: linear-gradient(135deg, rgba(57, 255, 20, 0.08), rgba(0, 0, 0, 0.4)); border: 1px solid var(--border-strong); border-radius: 12px; padding: 1.8rem; margin-top: 2rem; position: relative; overflow: hidden; }
   .mumble-block::before { content:''; position: absolute; top:0; left:0; width: 4px; height: 100%; background: var(--accent); box-shadow: var(--glow); }
   .mumble-line { margin-bottom: 0.5rem; font-size: 0.95rem; }
   .mumble-line strong { color: var(--accent); font-weight: 600; }
-
   .join-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.4rem; }
   .join-card { text-align: center; padding: 2rem 1.5rem; cursor: pointer; }
-  .join-card:hover { border-color: var(--accent); box-shadow: 0 0 25px rgba(57, 255, 20, 0.2); }
   .join-card .icon { font-size: 2rem; margin-bottom: 0.8rem; display: block; filter: drop-shadow(0 0 8px var(--accent)); }
   .join-card .action-text { color: var(--accent); font-weight: 700; font-size: 0.85rem; margin-top: 10px; display: block; text-transform: uppercase; }
-
   .tg-block { text-align: center; margin-top: 2rem; }
   .tg-links { display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap; margin-top: 1.5rem; }
-
   .auth-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.9); backdrop-filter: blur(8px); z-index: 200; align-items: center; justify-content: center; padding: 20px; }
   .auth-modal.active { display: flex; }
   .auth-box { background: #050a07; border: 1px solid var(--accent); border-radius: 4px; padding: 2.5rem 2rem; max-width: 400px; width: 100%; box-shadow: 0 0 50px rgba(57, 255, 20, 0.2); position: relative; border-top: 3px solid var(--accent); }
@@ -120,7 +81,6 @@
   .auth-input-group input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 10px rgba(57, 255, 20, 0.3); }
   .auth-switch { text-align: center; margin-top: 15px; font-size: 0.9rem; color: var(--muted); }
   .auth-switch a { cursor: pointer; font-weight: 600; }
-
   .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.9); backdrop-filter: blur(8px); z-index: 100; align-items: center; justify-content: center; padding: 20px; }
   .modal-overlay.active { display: flex; }
   .modal-box { background: #050a07; border: 1px solid var(--accent); border-radius: 4px; padding: 2.5rem 2rem; max-width: 480px; width: 100%; box-shadow: 0 0 50px rgba(57, 255, 20, 0.2); position: relative; border-top: 3px solid var(--accent); }
@@ -138,9 +98,7 @@
   .btn-send { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 12px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.02); color: #fff; font-family: 'Inter', sans-serif; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.2s; text-decoration: none; }
   .btn-send:hover { background: rgba(57, 255, 20, 0.1); border-color: var(--accent); color: var(--accent); }
   .btn-send svg { width: 18px; height: 18px; fill: currentColor; }
-
   footer { border-top: 1px solid var(--border); padding: 2.5rem 0; text-align: center; font-size: 0.82rem; color: var(--muted); background: #000; }
-
   @media (max-width: 900px) {
     #hero .container { align-items: center; text-align: center; padding-right: 1.25rem; }
     #hero::before { mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 20%, rgba(0,0,0,0) 80%); -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 20%, rgba(0,0,0,0) 80%); left: -20%; width: 140%; opacity: 0.3; }
@@ -150,23 +108,13 @@
     nav { display: none; }
     #hero { padding: 6rem 0 4rem; min-height: 60vh; }
     section { padding: 3rem 0; }
-    th, td { padding: 10px; font-size: 0.85rem; }
   }
-
   @media (max-width: 600px) {
     #epics table thead { display: none; }
     #epics table, #epics tbody, #epics tr, #epics td { display: block; width: 100%; }
     #epics tr { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 12px; padding: 12px; background: rgba(0,0,0,0.4); }
     #epics td { border: none; padding: 6px 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
     #epics td::before { content: attr(data-label); color: var(--muted); font-size: 0.75rem; text-transform: uppercase; flex-shrink: 0; }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    .timer.alive { animation: none; }
-    .card:hover { transform: none; }
-    .btn:hover { transform: none; }
-    .event-mini-card { animation: none; }
   }
 </style>
 </head>
@@ -234,7 +182,7 @@
     <p style="color: var(--muted); margin-bottom: 1rem;">Таймеры обновляются автоматически по расписанию.</p>
     <div class="table-container">
       <table>
-        <thead><tr><th>Босс</th><th>Ур.</th><th>День респа</th><th>Время респа</th><th>Статус</th></tr></thead>
+        <thead><tr><th>Босс</th><th>Ур.</th><th>День респа</th><th>Время респа</th><th>Статус</th><th>Таймер</th></tr></thead>
         <tbody id="boss-timer-body"></tbody>
       </table>
     </div>
@@ -304,13 +252,8 @@
 </footer>
 
 <script>
-  const SUPABASE_URL = 'https://kvsnluhesrwyloxmlrkt.supabase.co';
-  const SUPABASE_ANON_KEY = 'sb_publishable_AG6xNnRdIJVZXvvbH8_-3A_u58srwWe';
-  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   document.getElementById('year').textContent = new Date().getFullYear();
 
-  // --- АВТОМАТИЧЕСКИЕ ТАЙМЕРЫ ---
-  // day: 1 - Пн, 2 - Вт, 3 - Ср, 4 - Чт
   const bossesData = [
     { id: 'qa', name: '👑 Queen Ant', lvl: 85, day: 1, time: '20:15', respawnMin: 30 },
     { id: 'antharas', name: '🐉 Antharas', lvl: 85, day: 1, time: '21:15', respawnMin: 30 },
@@ -320,26 +263,17 @@
     { id: 'core', name: '💎 Core', lvl: 85, day: 3, time: '21:15', respawnMin: 30 },
     { id: 'valakas', name: '🔥 Valakas', lvl: 85, day: 4, time: '21:15', respawnMin: 30 }
   ];
-
   const DAY_NAMES = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
 
   function getNextRespawn(dayOfWeek, timeStr) {
     const now = new Date();
     const parts = timeStr.split(':');
-    const h = parseInt(parts[0], 10);
-    const m = parseInt(parts[1], 10);
-
+    const h = parseInt(parts[0], 10), m = parseInt(parts[1], 10);
     let targetDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0, 0);
     let diffDays = dayOfWeek - targetDate.getDay();
-    
     if (diffDays < 0) diffDays += 7;
     targetDate.setDate(targetDate.getDate() + diffDays);
-
-    // Если время респа прошло более чем на 30 минут — переносим на следующую неделю
-    if (targetDate.getTime() + 30 * 60000 < now.getTime()) {
-       targetDate.setDate(targetDate.getDate() + 7);
-    }
-
+    if (targetDate.getTime() + 30 * 60000 < now.getTime()) targetDate.setDate(targetDate.getDate() + 7);
     return targetDate.getTime();
   }
 
@@ -347,29 +281,20 @@
     const tbody = document.getElementById('boss-timer-body');
     if (!tbody) return;
     tbody.innerHTML = '';
-    
     bossesData.forEach(boss => {
       const nextRespawnTime = getNextRespawn(boss.day, boss.time);
       const now = Date.now();
       const timeDiff = nextRespawnTime - now;
-      
-      // Если до респа меньше 30 минут (или он только что реснулся) — значит он жив
       const isAlive = timeDiff > 0 && timeDiff <= (boss.respawnMin * 60 * 1000);
-      
-      let statusHtml = '';
-      let statusText = '';
-      
+      let statusHtml = '', statusText = '';
       const dateFormatted = new Date(nextRespawnTime).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
-
       if (isAlive) {
-         statusHtml = `<span class="timer alive">🔴 ПОЯВИЛСЯ!</span>`;
-         statusText = 'В игре';
+        statusHtml = `<span class="timer alive">🔴 ПОЯВИЛСЯ!</span>`;
+        statusText = 'В игре';
       } else {
-         statusHtml = `<span class="timer" id="timer-${boss.id}">Расчет...</span>`;
-         statusText = 'Убит';
+        statusHtml = `<span class="timer" id="timer-${boss.id}">Расчет...</span>`;
+        statusText = 'Убит';
       }
-
-      // ТЕПЕРЬ СТАТУС ВЫВОДИТСЯ В ОТДЕЛЬНОЙ КОЛОНКЕ
       tbody.innerHTML += `<tr>
         <td data-label="Босс"><strong style="color: #fff;">${boss.name}</strong></td>
         <td data-label="Ур.">${boss.lvl}</td>
@@ -379,7 +304,6 @@
         <td data-label="Таймер">${statusHtml}</td>
       </tr>`;
     });
-    
     updateTimers();
   }
 
@@ -390,17 +314,11 @@
       if (el) {
         const nextRespawnTime = getNextRespawn(boss.day, boss.time);
         const diff = nextRespawnTime - now;
-        
-        if (diff <= 0) {
-           renderBossTable(); 
-           return;
-        }
-
+        if (diff <= 0) { renderBossTable(); return; }
         const d = Math.floor(diff / (1000 * 60 * 60 * 24));
         const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
         const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
         const s = Math.floor((diff % (1000 * 60)) / 1000);
-        
         let timeStr = '';
         if (d > 0) timeStr += `${d}д `;
         if (h > 0) timeStr += `${h}ч `;
@@ -412,24 +330,6 @@
 
   renderBossTable();
   setInterval(updateTimers, 1000);
-
-  // --- ЗАГРУЗКА ПАКОВ ---
-  function getClassIcon(className) {
-    if (!className) return '❓';
-    const cls = className.toLowerCase();
-    if (cls.includes('paladin') || cls.includes('avenger') || cls.includes('knight') || cls.includes('templar')) return '🛡️';
-    if (cls.includes('gladiator') || cls.includes('warlord') || cls.includes('destroyer') || cls.includes('tyrant') || cls.includes('duelist') || cls.includes('dreadnought') || cls.includes('titan') || cls.includes('khavatari')) return '⚔️';
-    if (cls.includes('hunter') || cls.includes('walker') || cls.includes('adventurer') || cls.includes('rider') || cls.includes('ghost')) return '🗡️';
-    if (cls.includes('hawkeye') || cls.includes('ranger') || cls.includes('sagittarius') || cls.includes('sentinel')) return '🏹';
-    if (cls.includes('sorcerer') || cls.includes('necromancer') || cls.includes('spellsinger') || cls.includes('spellhowler') || cls.includes('archmage') || cls.includes('soultaker') || cls.includes('muse') || cls.includes('screamer')) return '🪄';
-    if (cls.includes('warlock') || cls.includes('summoner') || cls.includes('lord') || cls.includes('master')) return '🐾';
-    if (cls.includes('bishop') || cls.includes('prophet') || cls.includes('elder') || cls.includes('cardinal') || cls.includes('hierophant') || cls.includes('saint')) return '✨';
-    if (cls.includes('singer') || cls.includes('dancer') || cls.includes('muse') || cls.includes('dancer')) return '🎵';
-    if (cls.includes('overlord') || cls.includes('warcryer') || cls.includes('dominator') || cls.includes('doomcryer')) return '🔥';
-    if (cls.includes('bounty') || cls.includes('warsmith') || cls.includes('seeker') || cls.includes('maestro')) return '⚒️';
-    if (cls.includes('berserker') || cls.includes('breaker') || cls.includes('arbalester') || cls.includes('inspector') || cls.includes('doombringer') || cls.includes('hound') || cls.includes('trickster') || cls.includes('judicator')) return '🌀';
-    return '❓';
-  }
 
   async function loadPartiesForAll() {
     const container = document.getElementById('parties-list');
@@ -445,7 +345,6 @@
         container.innerHTML = '<p style="text-align:center; color:var(--muted);">Пока нет сформированных паков.</p>';
         return;
       }
-
       container.innerHTML = '';
       parties.forEach(party => {
         const members = profiles.filter(p => p.party_id === party.id);
@@ -459,203 +358,63 @@
               const icon = getClassIcon(className);
               return `<div class="member-row"><span class="member-name">${displayName}</span><span class="member-class">${icon} ${className}</span></div>`;
             }).join('');
-
-        container.innerHTML += `
-          <div class="party-card">
-            <div class="party-title">
-              <h3>🛡️ ${party.name}</h3>
-              <span style="color: var(--accent); font-weight: bold; font-size: 0.9rem;">${members.length} чел.</span>
-            </div>
-            <div class="party-members">
-              ${membersHtml}
-            </div>
-            <button class="btn btn-primary party-apply-btn" onclick="applyToParty('${party.name}')">📩 Хочу в этот пак</button>
-          </div>
-        `;
+        container.innerHTML += `<div class="party-card"><div class="party-title"><h3>🛡️ ${party.name}</h3><span style="color: var(--accent); font-weight: bold; font-size: 0.9rem;">${members.length} чел.</span></div><div class="party-members">${membersHtml}</div></div>`;
       });
-    } catch (err) {
-      console.error(err);
-      container.innerHTML = `<p style="text-align:center; color:#e74c3c;">Ошибка загрузки паков: ${err.message}</p>`;
+    } catch (e) {
+      container.innerHTML = '<p style="text-align:center; color:var(--muted);">Ошибка загрузки паков.</p>';
     }
   }
   loadPartiesForAll();
 
-  function applyToParty(partyName) {
-    const text = encodeURIComponent(`Привет! Хочу вступить в пак "${partyName}" клана GangSquad. Мой ник: ___`);
-    window.open(`https://t.me/major4ik2024?text=${text}`, '_blank');
-  }
-
-  // --- АВТОРИЗАЦИЯ ---
-  async function checkSession() {
-    const { data: { session } } = await supabaseClient.auth.getSession();
-    const guestDiv = document.getElementById('guest-buttons'), userDiv = document.getElementById('user-buttons');
-    if (session) { guestDiv.style.display = 'none'; userDiv.style.display = 'flex'; }
-    else { guestDiv.style.display = 'block'; userDiv.style.display = 'none'; }
-  }
-  checkSession();
-
-  function openAuth(type) { document.getElementById('authModal').classList.add('active'); switchAuth(type); }
-  function closeAuth() { document.getElementById('authModal').classList.remove('active'); }
-  function switchAuth(type) {
-    if(type === 'login') { document.getElementById('login-form').style.display = 'block'; document.getElementById('register-form').style.display = 'none'; }
-    else { document.getElementById('login-form').style.display = 'none'; document.getElementById('register-form').style.display = 'block'; }
-  }
   async function doLogin() {
-    const { error } = await supabaseClient.auth.signInWithPassword({ email: document.getElementById('login-email').value, password: document.getElementById('login-pass').value });
-    if (error) alert('Ошибка: ' + error.message);
-    else { closeAuth(); window.location.reload(); }
+    const email = document.getElementById('login-email').value;
+    const pass = document.getElementById('login-pass').value;
+    const { error } = await supabaseClient.auth.signInWithPassword({ email, password: pass });
+    if (error) { showToast('Ошибка входа: ' + error.message, 'error'); return; }
+    window.location.reload();
   }
   async function doRegister() {
-    const { error } = await supabaseClient.auth.signUp({ email: document.getElementById('reg-email').value, password: document.getElementById('reg-pass').value });
-    if (error) alert('Ошибка: ' + error.message);
-    else { alert('Успех! Проверьте почту.'); switchAuth('login'); }
+    const email = document.getElementById('reg-email').value;
+    const pass = document.getElementById('reg-pass').value;
+    const { error } = await supabaseClient.auth.signUp({ email, password: pass });
+    if (error) { showToast('Ошибка регистрации: ' + error.message, 'error'); return; }
+    showToast('Регистрация успешна! Проверьте почту.', 'success');
   }
-  async function doLogout() { await supabaseClient.auth.signOut(); window.location.reload(); }
-
-  let currentApplicationType = '';
-  function openModal(type, showGroupSize) {
-    currentApplicationType = type; document.getElementById('joinModal').classList.add('active');
-    document.getElementById('modal-type-text').innerText = type;
-    document.getElementById('group-size-container').style.display = showGroupSize ? 'block' : 'none';
+  async function doLogout() {
+    await supabaseClient.auth.signOut();
+    window.location.reload();
+  }
+  function openAuth() { document.getElementById('authModal').classList.add('active'); }
+  function closeAuth() { document.getElementById('authModal').classList.remove('active'); }
+  function switchAuth(type) {
+    document.getElementById('login-form').style.display = type === 'login' ? 'block' : 'none';
+    document.getElementById('register-form').style.display = type === 'register' ? 'block' : 'none';
+  }
+  function openModal(type, isGroup) {
+    document.getElementById('modal-type-text').textContent = type;
+    document.getElementById('group-size-container').style.display = isGroup ? 'block' : 'none';
+    document.getElementById('joinModal').classList.add('active');
   }
   function closeModal() { document.getElementById('joinModal').classList.remove('active'); }
-  function sendToTG(event, target) {
-    event.preventDefault();
-    const nickInput = document.getElementById('input-nick');
-    if (!nickInput.value.trim()) {
-      nickInput.style.borderBottomColor = '#e74c3c';
-      nickInput.focus();
-      return;
-    }
-    nickInput.style.borderBottomColor = '';
-
-    const nick = nickInput.value.trim();
-    const cls = document.getElementById('input-class').value.trim() || 'Не указан';
-    const online = document.getElementById('input-online').value.trim() || 'Не указан';
-    let countText = currentApplicationType !== 'Соло-игрок' ? `\nКоличество человек: ${document.getElementById('input-count').value}` : '';
-    const message = `Привет! Хочу вступить в клан GangSquad.\nТип: ${currentApplicationType}${countText}\nНик: ${nick}\nКласс: ${cls}\nОнлайн: ${online}`;
-    window.open(`https://t.me/${target === 'pl' ? 'major4ik2024' : 'Salutan4ik'}?text=${encodeURIComponent(message)}`, '_blank');
-    closeModal();
+  function sendToTG(e, who) {
+    e.preventDefault();
+    const nick = document.getElementById('input-nick').value;
+    const cls = document.getElementById('input-class').value;
+    const online = document.getElementById('input-online').value;
+    const count = document.getElementById('input-count').value;
+    const type = document.getElementById('modal-type-text').textContent;
+    let text = `Заявка в GangSquad%0AТип: ${type}%0AНик: ${nick}%0AКласс: ${cls}%0AОнлайн: ${online}`;
+    if (document.getElementById('group-size-container').style.display !== 'none') text += `%0AКол-во: ${count}`;
+    const user = who === 'pl' ? 'major4ik2024' : 'Salutan4ik';
+    window.open(`https://t.me/${user}?text=${text}`, '_blank');
   }
 
-  // --- ПЛАШКА СОБЫТИЙ ---
-  const EVENT_ART = {
-    orfen: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><radialGradient id="o1" cx="50%" cy="50%" r="70%"><stop offset="0%" stop-color="#0088cc"/><stop offset="60%" stop-color="#001a33"/><stop offset="100%" stop-color="#000"/></radialGradient></defs><rect width="120" height="120" fill="url(#o1)"/><path d="M60 30 Q80 40 85 60 Q80 80 60 85 Q40 80 35 60 Q40 40 60 30 Z" fill="#00e0ff" opacity="0.8"/><path d="M45 55 Q60 50 75 55" stroke="#001a33" stroke-width="3" fill="none"/><circle cx="50" cy="50" r="3" fill="#fff"/><circle cx="70" cy="50" r="3" fill="#fff"/><path d="M30 90 Q40 80 50 90 Q60 80 70 90 Q80 80 90 90" stroke="#00e0ff" stroke-width="2" fill="none"/></svg>`,
-    beleth: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><radialGradient id="be1" cx="50%" cy="50%" r="70%"><stop offset="0%" stop-color="#6a00ff"/><stop offset="60%" stop-color="#1a0033"/><stop offset="100%" stop-color="#000"/></radialGradient></defs><rect width="120" height="120" fill="url(#be1)"/><path d="M60 25 Q75 35 75 55 Q75 75 60 85 Q45 75 45 55 Q45 35 60 25 Z" fill="#b080ff" opacity="0.8"/><circle cx="52" cy="50" r="3" fill="#ff00ff"/><circle cx="68" cy="50" r="3" fill="#ff00ff"/><path d="M50 65 Q60 60 70 65" stroke="#1a0033" stroke-width="2" fill="none"/><path d="M40 30 Q60 10 80 30" stroke="#b080ff" stroke-width="2" fill="none" opacity="0.6"/></svg>`,
-    core: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><radialGradient id="co1" cx="50%" cy="50%" r="70%"><stop offset="0%" stop-color="#00ffff"/><stop offset="60%" stop-color="#003333"/><stop offset="100%" stop-color="#000"/></radialGradient></defs><rect width="120" height="120" fill="url(#co1)"/><path d="M60 20 L85 45 L75 75 L45 75 L35 45 Z" fill="#00ffff" opacity="0.8"/><path d="M60 35 L72 48 L68 65 L52 65 L48 48 Z" fill="#fff" opacity="0.7"/><circle cx="60" cy="50" r="4" fill="#00ffff"/></svg>`,
-    castle: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><radialGradient id="ca1" cx="50%" cy="50%" r="70%"><stop offset="0%" stop-color="#8b0000"/><stop offset="60%" stop-color="#2a0000"/><stop offset="100%" stop-color="#000"/></radialGradient></defs><rect width="120" height="120" fill="url(#ca1)"/><path d="M30 90 L30 50 L40 50 L40 40 L50 40 L50 50 L60 50 L60 40 L70 40 L70 50 L80 50 L80 40 L90 40 L90 90 Z" fill="#d0d0d0" opacity="0.85"/><rect x="55" y="70" width="10" height="20" fill="#2a0000"/><rect x="38" y="60" width="6" height="8" fill="#2a0000"/><rect x="76" y="60" width="6" height="8" fill="#2a0000"/><path d="M60 30 L60 15 L70 15 L70 30" fill="#ff0000" opacity="0.8"/></svg>`,
-    olympiad: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><radialGradient id="ol1" cx="50%" cy="50%" r="70%"><stop offset="0%" stop-color="#ffaa00"/><stop offset="60%" stop-color="#4d2a00"/><stop offset="100%" stop-color="#000"/></radialGradient></defs><rect width="120" height="120" fill="url(#ol1)"/><circle cx="60" cy="55" r="25" fill="none" stroke="#ffcc00" stroke-width="4"/><path d="M60 30 L68 55 L60 80 L52 55 Z" fill="#ffcc00" opacity="0.8"/><circle cx="60" cy="55" r="6" fill="#fff"/></svg>`,
-    tv: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><radialGradient id="tv1" cx="50%" cy="50%" r="70%"><stop offset="0%" stop-color="#ff6600"/><stop offset="60%" stop-color="#331100"/><stop offset="100%" stop-color="#000"/></radialGradient></defs><rect width="120" height="120" fill="url(#tv1)"/><path d="M30 30 L85 85 M90 30 L35 85" stroke="#ffcc00" stroke-width="6" stroke-linecap="round"/><circle cx="60" cy="60" r="10" fill="#fff" opacity="0.8"/></svg>`,
-    km: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><radialGradient id="km1" cx="50%" cy="50%" r="70%"><stop offset="0%" stop-color="#39ff14"/><stop offset="60%" stop-color="#0a3305"/><stop offset="100%" stop-color="#000"/></radialGradient></defs><rect width="120" height="120" fill="url(#km1)"/><path d="M60 25 L80 35 L80 60 Q80 80 60 90 Q40 80 40 60 L40 35 Z" fill="#39ff14" opacity="0.8"/><path d="M60 40 L70 45 L70 60 Q70 70 60 75 Q50 70 50 60 L50 45 Z" fill="#0a3305"/></svg>`,
-    dragon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><radialGradient id="dr1" cx="50%" cy="50%" r="70%"><stop offset="0%" stop-color="#ff2200"/><stop offset="60%" stop-color="#330000"/><stop offset="100%" stop-color="#000"/></radialGradient></defs><rect width="120" height="120" fill="url(#dr1)"/><path d="M60 25 Q80 30 85 50 Q95 60 85 75 L75 70 Q70 85 60 85 Q50 85 45 70 L35 75 Q25 60 35 50 Q40 30 60 25 Z" fill="#ff3300" opacity="0.85"/><circle cx="50" cy="45" r="3" fill="#ffff00"/><circle cx="70" cy="45" r="3" fill="#ffff00"/><path d="M45 65 L55 60 L60 65 L65 60 L75 65" stroke="#ffff00" stroke-width="2" fill="none"/></svg>`,
-    default: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><radialGradient id="de1" cx="50%" cy="50%" r="70%"><stop offset="0%" stop-color="#39ff14"/><stop offset="60%" stop-color="#0a1a0a"/><stop offset="100%" stop-color="#000"/></radialGradient></defs><rect width="120" height="120" fill="url(#de1)"/><circle cx="60" cy="55" r="25" fill="none" stroke="#39ff14" stroke-width="3"/><path d="M50 45 Q60 50 70 45 M50 65 Q60 70 70 65" stroke="#39ff14" stroke-width="3" fill="none"/><circle cx="50" cy="50" r="4" fill="#39ff14"/><circle cx="70" cy="50" r="4" fill="#39ff14"/></svg>`
-  };
-
-  function getEventArt(title) {
-    const t = (title || '').toLowerCase();
-    let file = '';
-    if (t.includes('valakas')) file = 'valakas.jpg';
-    else if (t.includes('antharas')) file = 'antharas.jpg';
-    else if (t.includes('baium')) file = 'baium.jpg';
-    else if (t.includes('queen ant') || t.includes('queen')) file = 'aq.jpg';
-    else if (t.includes('orfen')) return EVENT_ART.orfen;
-    else if (t.includes('beleth')) return EVENT_ART.beleth;
-    else if (t.includes('core')) return EVENT_ART.core;
-    else if (t.includes('осада') || t.includes('castle')) return EVENT_ART.castle;
-    else if (t.includes('олимп')) return EVENT_ART.olympiad;
-    else if (t.includes('тв') || t.includes('территориальная')) return EVENT_ART.tv;
-    else if (t.includes('км') || t.includes('митинг')) return EVENT_ART.km;
-    else if (t.includes('фафурион') || t.includes('саламандр') || t.includes('линдворм')) return EVENT_ART.dragon;
-    else return EVENT_ART.default;
-    const fallback = file === 'valakas.jpg' ? EVENT_ART.dragon : (file === 'antharas.jpg' ? EVENT_ART.dragon : (file === 'baium.jpg' ? EVENT_ART.beleth : EVENT_ART.default));
-    return `<img src="${file}" alt="${title}" onerror="this.outerHTML='${fallback.replace(/'/g, "\\'")}'">`;
+  async function checkAuthUI() {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    document.getElementById('guest-buttons').style.display = session ? 'none' : 'block';
+    document.getElementById('user-buttons').style.display = session ? 'flex' : 'none';
   }
-
-  let bannerEvents = [];
-  let bannerClosedIds = [];
-
-  async function loadEventsBanner() {
-    try {
-      const { data, error } = await supabaseClient.from('events').select('*').order('event_date', { ascending: true });
-      if (error || !data) return;
-      const now = Date.now();
-      bannerEvents = data.filter(ev => {
-        const t = new Date(ev.event_date).getTime();
-        return !isNaN(t) && t > now;
-      });
-      renderBanner();
-    } catch (e) {
-      console.error('Banner load error:', e);
-    }
-  }
-
-  function renderBanner() {
-    const container = document.getElementById('events-banner');
-    if (!container) return;
-    container.innerHTML = '';
-    const visible = bannerEvents.filter(ev => !bannerClosedIds.includes(ev.id));
-    if (visible.length === 0) return;
-    visible.forEach(ev => {
-      const art = getEventArt(ev.title);
-      const dateObj = new Date(ev.event_date);
-      const dateFormatted = dateObj.toLocaleString('ru-RU', { timeZone: 'Europe/Moscow', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-      const card = document.createElement('div');
-      card.className = 'event-mini-card';
-      card.dataset.eventId = ev.id;
-      card.dataset.eventTime = dateObj.getTime();
-      card.innerHTML = `
-        <button class="event-mini-close" title="Скрыть (до перезагрузки)" onclick="closeBannerCard(${ev.id})">✕</button>
-        <div class="event-mini-img">${art}</div>
-        <div class="event-mini-body">
-          <div class="event-mini-title">⚔️ ${ev.title}</div>
-          <div class="event-mini-date">📅 ${dateFormatted} МСК</div>
-          <div class="event-mini-timer" data-timer="${ev.id}">—</div>
-        </div>
-      `;
-      container.appendChild(card);
-    });
-    tickBanner();
-  }
-
-  function closeBannerCard(id) {
-    if (!bannerClosedIds.includes(id)) bannerClosedIds.push(id);
-    renderBanner();
-  }
-
-  function tickBanner() {
-    const now = Date.now();
-    document.querySelectorAll('.event-mini-card').forEach(card => {
-      const id = card.dataset.eventId;
-      const time = parseInt(card.dataset.eventTime, 10);
-      const timerEl = card.querySelector('.event-mini-timer');
-      if (isNaN(time)) return;
-      const diff = time - now;
-      if (diff <= 0) {
-        card.remove();
-        bannerEvents = bannerEvents.filter(ev => String(ev.id) !== String(id));
-        return;
-      }
-      const d = Math.floor(diff / 86400000);
-      const h = Math.floor((diff % 86400000) / 3600000);
-      const m = Math.floor((diff % 3600000) / 60000);
-      const s = Math.floor((diff % 60000) / 1000);
-      let str = '';
-      if (d > 0) str += `${d}д `;
-      if (h > 0 || d > 0) str += `${h}ч `;
-      str += `${m}м ${s}с`;
-      if (timerEl) {
-        timerEl.textContent = '⏳ ' + str;
-        if (diff < 15 * 60 * 1000) timerEl.classList.add('alive');
-        else timerEl.classList.remove('alive');
-      }
-    });
-    const container = document.getElementById('events-banner');
-    if (container && container.children.length === 0) container.innerHTML = '';
-  }
-
-  loadEventsBanner();
-  setInterval(tickBanner, 1000);
-  setInterval(loadEventsBanner, 60000);
+  checkAuthUI();
 </script>
 </body>
 </html>
