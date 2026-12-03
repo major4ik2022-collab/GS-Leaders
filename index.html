@@ -320,7 +320,7 @@
     if (t.includes('иннадрил') || t.includes('innadril')) return 'innadril';
     if (t.includes('годдард') || t.includes('goddard')) return 'goddard';
     if (t.includes('руна') || t.includes('rune')) return 'rune';
-    if (t.includes('шутгарт') || t.includes('shuttgart')) return 'shuttgart';
+    if (t.includes('шутгарт') || t.includes('schuttgart')) return 'schuttgart';
 
     // Клановые мероприятия
     if (t.includes('км') || t.includes('митинг') || t.includes('meeting')) return 'km';
@@ -377,7 +377,9 @@
   }
 
   function getBossImageHtml(boss) {
-    return `<img src="${boss.id}.jpg" alt="${boss.name}" class="boss-img" onerror="this.outerHTML='<div class=\\'boss-img-fallback\\'>${boss.name.split(' ')[0]}</div>'">`;
+    // Перебираем расширения: webp -> png -> jpg
+    return `<img src="${boss.id}.webp" alt="${boss.name}" class="boss-img" 
+      onerror="this.onerror=null; this.src='${boss.id}.png'; this.onerror=function(){this.onerror=null; this.src='${boss.id}.jpg'; this.onerror=function(){this.outerHTML='<div class=\\'boss-img-fallback\\'>${boss.name.split(' ')[0]}</div>';};}">`;
   }
 
   function renderBossTable() {
@@ -445,10 +447,10 @@
           timerClass += ' alive';
         }
 
-        // Подставляем картинку
+        // Подставляем картинку с перебором форматов (webp/png/jpg)
         const bossId = findBossIdByTitle(ev.title);
         const imgHtml = bossId 
-          ? `<img src="${bossId}.jpg" onerror="this.outerHTML='<div class=\\'fallback\\'>⚔️</div>'">` 
+          ? `<img src="${bossId}.webp" onerror="this.onerror=null; this.src='${bossId}.png'; this.onerror=function(){this.onerror=null; this.src='${bossId}.jpg'; this.onerror=function(){this.outerHTML='<div class=\\'fallback\\'>⚔️</div>';};}">` 
           : `<div class="fallback">⚔️</div>`;
         
         banner.innerHTML += `
@@ -554,8 +556,16 @@
     const imgEl = document.getElementById('modal-image');
     
     if (bossId) {
-      imgEl.src = `${bossId}.jpg`;
-      imgEl.onerror = () => { imgContainer.style.display = 'none'; };
+      imgEl.src = `${bossId}.webp`;
+      imgEl.onerror = function() {
+        this.onerror = null;
+        this.src = `${bossId}.png`;
+        this.onerror = function() {
+          this.onerror = null;
+          this.src = `${bossId}.jpg`;
+          this.onerror = function() { imgContainer.style.display = 'none'; };
+        };
+      };
       imgContainer.style.display = 'block';
     } else {
       imgContainer.style.display = 'none';
