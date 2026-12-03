@@ -295,19 +295,39 @@
 
   const DAY_NAMES = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
 
-  // УЛУЧШЕННЫЙ поиск ID босса по названию события (ищет кусочки слов)
+  // УЛУЧШЕННЫЙ поиск ID картинки по названию события (ищет кусочки слов)
   function findBossIdByTitle(title) {
     const t = title.toLowerCase();
+    
+    // Эпические боссы
     if (t.includes('саламандр') || t.includes('salamander')) return 'salamandr';
     if (t.includes('антарас') || t.includes('antharas')) return 'antharas';
     if (t.includes('queen') || t.includes('ак') || t.includes('ant')) return 'aq';
     if (t.includes('валакас') || t.includes('valakas')) return 'valakas';
     if (t.includes('орфен') || t.includes('orfen')) return 'orfen';
-    if (t.includes('линдвиор') || t.includes('lindvior')) return 'lindvior';
+    if (t.includes('линдвиор') || t.includes('lindvior') || t.includes('линдворм')) return 'lindvior';
     if (t.includes('белеф') || t.includes('beleth')) return 'beleth';
     if (t.includes('коре') || t.includes('core')) return 'core';
     if (t.includes('баюм') || t.includes('baium')) return 'baium';
     if (t.includes('фафурион') || t.includes('fafurion')) return 'fafurion';
+
+    // Замки (Осады)
+    if (t.includes('глудио') || t.includes('gludio')) return 'gludio';
+    if (t.includes('дион') || t.includes('dion')) return 'dion';
+    if (t.includes('гиран') || t.includes('giran')) return 'giran';
+    if (t.includes('орен') || t.includes('oren')) return 'oren';
+    if (t.includes('аден') || t.includes('aden')) return 'aden';
+    if (t.includes('иннадрил') || t.includes('innadril')) return 'innadril';
+    if (t.includes('годдард') || t.includes('goddard')) return 'goddard';
+    if (t.includes('руна') || t.includes('rune')) return 'rune';
+    if (t.includes('шутгарт') || t.includes('shuttgart')) return 'shuttgart';
+
+    // Клановые мероприятия
+    if (t.includes('км') || t.includes('митинг') || t.includes('meeting')) return 'km';
+    if (t.includes('фарм') || t.includes('farm')) return 'farm';
+    if (t.includes('олимп') || t.includes('olympiad')) return 'olympiad';
+    if (t.includes('тв') || t.includes('территориальная') || t.includes('tv')) return 'tv';
+
     return null;
   }
 
@@ -425,7 +445,7 @@
           timerClass += ' alive';
         }
 
-        // Подставляем картинку босса
+        // Подставляем картинку
         const bossId = findBossIdByTitle(ev.title);
         const imgHtml = bossId 
           ? `<img src="${bossId}.jpg" onerror="this.outerHTML='<div class=\\'fallback\\'>⚔️</div>'">` 
