@@ -400,26 +400,27 @@
   });
 
   // ============================================
-  // БОССЫ — разделены на две группы
+  // БОССЫ — строго по скриншоту
   // ============================================
 
   const epicBossesData = [
-    { id: 'antharas',  name: '🐉 Антарас',      lvl: 85, day: 1, time: '21:15', aliveMin: 30 },
-    { id: 'aq',        name: '👑 Queen Ant (АК)', lvl: 85, day: 2, time: '20:15', aliveMin: 30 },
-    { id: 'valakas',   name: '🔥 Валакас',      lvl: 85, day: 2, time: '21:15', aliveMin: 30 },
-    { id: 'beleth',    name: '👻 Белеф',        lvl: 85, day: 4, time: '20:15', aliveMin: 30 },
-    { id: 'core',      name: '💎 Коре',         lvl: 85, day: 4, time: '21:15', aliveMin: 30 },
-    { id: 'baium',     name: '⚡ Баюм',         lvl: 85, day: 5, time: '20:15', aliveMin: 30 }
+    { id: 'aq',        name: '👑 Queen Ant',    lvl: 85, day: 1, time: '20:30', aliveMin: 30 },
+    { id: 'antharas',  name: '🐉 Антарас',      lvl: 85, day: 1, time: '21:30', aliveMin: 30 },
+    { id: 'baium',     name: '⚡ Баюм',         lvl: 85, day: 2, time: '20:30', aliveMin: 30 },
+    { id: 'orfen',     name: '🌊 Орфен',        lvl: 85, day: 2, time: '21:30', aliveMin: 30 },
+    { id: 'beleth',    name: '👻 Белеф',        lvl: 85, day: 3, time: '20:30', aliveMin: 30 },
+    { id: 'core',      name: '💎 Коре',         lvl: 85, day: 3, time: '21:30', aliveMin: 30 },
+    { id: 'valakas',   name: '🔥 Валакас',      lvl: 85, day: 4, time: '21:30', aliveMin: 30 }
   ];
 
   const dailyBossesData = [
-    { id: 'salamandr', name: '🦎 Саламандр',     lvl: 85, day: 1, time: '20:00', aliveMin: 30 },
-    { id: 'orfen',     name: '🌊 Орфен',         lvl: 85, day: 3, time: '20:15', aliveMin: 30 },
-    { id: 'lindvior',  name: '🐉 Линдвиор',      lvl: 85, day: 3, time: '21:15', aliveMin: 30 },
-    { id: 'fafurion',  name: '🐉 Фафурион',      lvl: 85, day: 5, time: '21:15', aliveMin: 30 }
+    { id: 'lindvior',  name: '🐉 Линдвиор',     lvl: 85, day: 5, time: '12:30', aliveMin: 30 },
+    { id: 'salamandr', name: '🦎 Саламандр',    lvl: 85, day: 5, time: '20:00', aliveMin: 30 },
+    { id: 'orfen',     name: '🌊 Орфен (инст)', lvl: 85, day: 6, time: '12:30', aliveMin: 30 },
+    { id: 'fafurion',  name: '🐉 Фафурион',     lvl: 85, day: 0, time: '12:30', aliveMin: 30 }
   ];
 
-  const DAY_NAMES = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
+  const DAY_NAMES = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
 
   function findBossIdByTitle(title) {
     const t = title.toLowerCase();
@@ -522,7 +523,7 @@
         <td data-label="Фото">${getImageFallbackHtml(boss.id, boss.name)}</td>
         <td data-label="Босс" title="${boss.name}"><strong style="color: #fff;">${boss.name}</strong></td>
         <td data-label="Ур.">${boss.lvl}</td>
-        <td data-label="День">${DAY_NAMES[boss.day].slice(0, 2)}</td>
+        <td data-label="День">${DAY_NAMES[boss.day]}</td>
         <td data-label="Респаун">${timeFormatted}<br><span style="color: var(--muted); font-size: 0.75em;">${dateFormatted}</span></td>
         <td data-label="Статус" style="color: ${statusColor}; font-weight: bold;">${state.statusText}</td>
         <td data-label="Таймер"><span class="${timerClass}">${state.timerText}</span></td>
