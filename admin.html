@@ -7,11 +7,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  :root {
-    --bg: #020302; --text: #d1e0d7; --muted: #8da898; --accent: #39ff14;
-    --accent-dim: rgba(57, 255, 20, 0.12); --border: rgba(57, 255, 20, 0.15);
-    --border-strong: rgba(57, 255, 20, 0.4); --glow: 0 0 20px rgba(57, 255, 20, 0.3);
-  }
+  /* ... (все стили остаются без изменений, скопируй их из предыдущего кода) ... */
+  :root { --bg: #020302; --text: #d1e0d7; --muted: #8da898; --accent: #39ff14; --accent-dim: rgba(57, 255, 20, 0.12); --border: rgba(57, 255, 20, 0.15); --border-strong: rgba(57, 255, 20, 0.4); --glow: 0 0 20px rgba(57, 255, 20, 0.3); }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { font-family: 'Inter', 'Segoe UI', Arial, sans-serif; background-color: var(--bg); color: var(--text); padding: 20px; background-image: radial-gradient(circle at 50% 0%, rgba(57, 255, 20, 0.08) 0%, transparent 60%); min-height: 100vh; }
   h1, h2, h3 { font-family: 'Cinzel', serif; font-weight: 700; text-transform: uppercase; color: var(--accent); text-shadow: var(--glow); letter-spacing: 2px; }
@@ -83,98 +80,17 @@
             <label>Профессия</label>
             <select id="member-class" required>
               <option value="">Выберите класс...</option>
-              <optgroup label="🛡️ Танки / Рыцари">
-                <option value="Paladin">🛡️ Paladin (Паладин)</option>
-                <option value="Dark Avenger">🛡️ Dark Avenger (Темный Мститель)</option>
-                <option value="Temple Knight">🛡️ Temple Knight (Рыцарь Евы)</option>
-                <option value="Shillien Knight">🛡️ Shillien Knight (Рыцарь Шилен)</option>
-                <option value="Phoenix Knight">🛡️ Phoenix Knight (Рыцарь Феникса)</option>
-                <option value="Hell Knight">🛡️ Hell Knight (Рыцарь Ада)</option>
-                <option value="Eva's Templar">🛡️ Eva's Templar (Храмовник Евы)</option>
-                <option value="Shillien Templar">🛡️ Shillien Templar (Храмовник Шилен)</option>
-              </optgroup>
-              <optgroup label="⚔️ Воины">
-                <option value="Gladiator">⚔️ Gladiator (Гладиатор)</option>
-                <option value="Warlord">⚔️ Warlord (Варлорд)</option>
-                <option value="Destroyer">⚔️ Destroyer (Разрушитель)</option>
-                <option value="Tyrant">⚔️ Tyrant (Тиран)</option>
-                <option value="Duelist">⚔️ Duelist (Дуэлист)</option>
-                <option value="Dreadnought">⚔️ Dreadnought (Полководец)</option>
-                <option value="Titan">⚔️ Titan (Титан)</option>
-                <option value="Grand Khavatari">⚔️ Grand Khavatari (Гранд Хавкатари)</option>
-              </optgroup>
-              <optgroup label="🗡️ Дагеры">
-                <option value="Treasure Hunter">🗡️ Treasure Hunter (Искатель Сокровищ)</option>
-                <option value="Plains Walker">🗡️ Plains Walker (Странник Равнин)</option>
-                <option value="Abyss Walker">🗡️ Abyss Walker (Странник Бездны)</option>
-                <option value="Adventurer">🗡️ Adventurer (Авантюрист)</option>
-                <option value="Wind Rider">🗡️ Wind Rider (Странник Ветра)</option>
-                <option value="Ghost Hunter">🗡️ Ghost Hunter (Призрачный Охотник)</option>
-              </optgroup>
-              <optgroup label="🏹 Лучники">
-                <option value="Hawkeye">🏹 Hawkeye (Снайпер)</option>
-                <option value="Silver Ranger">🏹 Silver Ranger (Серебряный Рейнджер)</option>
-                <option value="Phantom Ranger">🏹 Phantom Ranger (Фантомный Рейнджер)</option>
-                <option value="Sagittarius">🏹 Sagittarius (Стрелец)</option>
-                <option value="Moonlight Sentinel">🏹 Moonlight Sentinel (Страж Лунного Света)</option>
-                <option value="Ghost Sentinel">🏹 Ghost Sentinel (Страж Теней)</option>
-              </optgroup>
-              <optgroup label="🪄 Маги">
-                <option value="Sorcerer">🪄 Sorcerer (Чародей)</option>
-                <option value="Necromancer">🪄 Necromancer (Некромант)</option>
-                <option value="Spellsinger">🪄 Spellsinger (Певец Заклинаний)</option>
-                <option value="Spellhowler">🪄 Spellhowler (Заклинатель Ветра)</option>
-                <option value="Archmage">🪄 Archmage (Архимаг)</option>
-                <option value="Soultaker">🪄 Soultaker (Пожиратель Душ)</option>
-                <option value="Mystic Muse">🪄 Mystic Muse (Магистр Магии)</option>
-                <option value="Storm Screamer">🪄 Storm Screamer (Повелитель Бури)</option>
-              </optgroup>
-              <optgroup label="🐾 Призыватели">
-                <option value="Warlock">🐾 Warlock (Чернокнижник)</option>
-                <option value="Elemental Summoner">🐾 Elemental Summoner (Повелитель Стихий)</option>
-                <option value="Phantom Summoner">🐾 Phantom Summoner (Призрачный Призыватель)</option>
-                <option value="Arcana Lord">🐾 Arcana Lord (Владыка Арканов)</option>
-                <option value="Elemental Master">🐾 Elemental Master (Мастер Стихий)</option>
-                <option value="Spectral Master">🐾 Spectral Master (Призрачный Мастер)</option>
-              </optgroup>
-              <optgroup label="✨ Хилы">
-                <option value="Bishop">✨ Bishop (Епископ)</option>
-                <option value="Prophet">✨ Prophet (Проповедник)</option>
-                <option value="Elven Elder">✨ Elven Elder (Старейшина Эльфов)</option>
-                <option value="Shillien Elder">✨ Shillien Elder (Старейшина Шилен)</option>
-                <option value="Cardinal">✨ Cardinal (Кардинал)</option>
-                <option value="Hierophant">✨ Hierophant (Апостол)</option>
-                <option value="Eva's Saint">✨ Eva's Saint (Жрец Евы)</option>
-                <option value="Shillien Saint">✨ Shillien Saint (Жрец Шилен)</option>
-              </optgroup>
-              <optgroup label="🎵 Барды">
-                <option value="Swordsinger">🎵 Swordsinger (Певец Меча)</option>
-                <option value="Bladedancer">🎵 Bladedancer (Танцор Клинка)</option>
-                <option value="Sword Muse">🎵 Sword Muse (Виртуоз)</option>
-                <option value="Spectral Dancer">🎵 Spectral Dancer (Призрачный Танцор)</option>
-              </optgroup>
-              <optgroup label="🔥 Орки">
-                <option value="Overlord">🔥 Overlord (Повелитель)</option>
-                <option value="Warcryer">🔥 Warcryer (Глас Судьбы)</option>
-                <option value="Dominator">🔥 Dominator (Деспот)</option>
-                <option value="Doomcryer">🔥 Doomcryer (Глас Рока)</option>
-              </optgroup>
-              <optgroup label="⚒️ Гномы">
-                <option value="Bounty Hunter">⚒️ Bounty Hunter (Охотник за Головами)</option>
-                <option value="Warsmith">⚒️ Warsmith (Кузнец)</option>
-                <option value="Fortune Seeker">⚒️ Fortune Seeker (Кладоискатель)</option>
-                <option value="Maestro">⚒️ Maestro (Мастер)</option>
-              </optgroup>
-              <optgroup label="🌀 Камаэли">
-                <option value="Berserker">🌀 Berserker (Берсерк)</option>
-                <option value="Soul Breaker">🌀 Soul Breaker (Разрушитель Душ)</option>
-                <option value="Arbalester">🌀 Arbalester (Арбалетчик)</option>
-                <option value="Inspector">🌀 Inspector (Инспектор)</option>
-                <option value="Doombringer">🌀 Doombringer (Несущий Погибель)</option>
-                <option value="Soul Hound">🌀 Soul Hound (Гончая Душ)</option>
-                <option value="Trickster">🌀 Trickster (Трикстер)</option>
-                <option value="Judicator">🌀 Judicator (Судья)</option>
-              </optgroup>
+              <optgroup label="🛡️ Танки / Рыцари"><option value="Paladin">🛡️ Paladin</option><option value="Dark Avenger">🛡️ Dark Avenger</option><option value="Temple Knight">🛡️ Temple Knight</option><option value="Shillien Knight">🛡️ Shillien Knight</option><option value="Phoenix Knight">🛡️ Phoenix Knight</option><option value="Hell Knight">🛡️ Hell Knight</option><option value="Eva's Templar">🛡️ Eva's Templar</option><option value="Shillien Templar">🛡️ Shillien Templar</option></optgroup>
+              <optgroup label="⚔️ Воины"><option value="Gladiator">⚔️ Gladiator</option><option value="Warlord">⚔️ Warlord</option><option value="Destroyer">⚔️ Destroyer</option><option value="Tyrant">⚔️ Tyrant</option><option value="Duelist">⚔️ Duelist</option><option value="Dreadnought">⚔️ Dreadnought</option><option value="Titan">⚔️ Titan</option><option value="Grand Khavatari">⚔️ Grand Khavatari</option></optgroup>
+              <optgroup label="🗡️ Дагеры"><option value="Treasure Hunter">🗡️ Treasure Hunter</option><option value="Plains Walker">🗡️ Plains Walker</option><option value="Abyss Walker">🗡️ Abyss Walker</option><option value="Adventurer">🗡️ Adventurer</option><option value="Wind Rider">🗡️ Wind Rider</option><option value="Ghost Hunter">🗡️ Ghost Hunter</option></optgroup>
+              <optgroup label="🏹 Лучники"><option value="Hawkeye">🏹 Hawkeye</option><option value="Silver Ranger">🏹 Silver Ranger</option><option value="Phantom Ranger">🏹 Phantom Ranger</option><option value="Sagittarius">🏹 Sagittarius</option><option value="Moonlight Sentinel">🏹 Moonlight Sentinel</option><option value="Ghost Sentinel">🏹 Ghost Sentinel</option></optgroup>
+              <optgroup label="🪄 Маги"><option value="Sorcerer">🪄 Sorcerer</option><option value="Necromancer">🪄 Necromancer</option><option value="Spellsinger">🪄 Spellsinger</option><option value="Spellhowler">🪄 Spellhowler</option><option value="Archmage">🪄 Archmage</option><option value="Soultaker">🪄 Soultaker</option><option value="Mystic Muse">🪄 Mystic Muse</option><option value="Storm Screamer">🪄 Storm Screamer</option></optgroup>
+              <optgroup label="🐾 Призыватели"><option value="Warlock">🐾 Warlock</option><option value="Elemental Summoner">🐾 Elemental Summoner</option><option value="Phantom Summoner">🐾 Phantom Summoner</option><option value="Arcana Lord">🐾 Arcana Lord</option><option value="Elemental Master">🐾 Elemental Master</option><option value="Spectral Master">🐾 Spectral Master</option></optgroup>
+              <optgroup label="✨ Хилы"><option value="Bishop">✨ Bishop</option><option value="Prophet">✨ Prophet</option><option value="Elven Elder">✨ Elven Elder</option><option value="Shillien Elder">✨ Shillien Elder</option><option value="Cardinal">✨ Cardinal</option><option value="Hierophant">✨ Hierophant</option><option value="Eva's Saint">✨ Eva's Saint</option><option value="Shillien Saint">✨ Shillien Saint</option></optgroup>
+              <optgroup label="🎵 Барды"><option value="Swordsinger">🎵 Swordsinger</option><option value="Bladedancer">🎵 Bladedancer</option><option value="Sword Muse">🎵 Sword Muse</option><option value="Spectral Dancer">🎵 Spectral Dancer</option></optgroup>
+              <optgroup label="🔥 Орки"><option value="Overlord">🔥 Overlord</option><option value="Warcryer">🔥 Warcryer</option><option value="Dominator">🔥 Dominator</option><option value="Doomcryer">🔥 Doomcryer</option></optgroup>
+              <optgroup label="⚒️ Гномы"><option value="Bounty Hunter">⚒️ Bounty Hunter</option><option value="Warsmith">⚒️ Warsmith</option><option value="Fortune Seeker">⚒️ Fortune Seeker</option><option value="Maestro">⚒️ Maestro</option></optgroup>
+              <optgroup label="🌀 Камаэли"><option value="Berserker">🌀 Berserker</option><option value="Soul Breaker">🌀 Soul Breaker</option><option value="Arbalester">🌀 Arbalester</option><option value="Inspector">🌀 Inspector</option><option value="Doombringer">🌀 Doombringer</option><option value="Soul Hound">🌀 Soul Hound</option><option value="Trickster">🌀 Trickster</option><option value="Judicator">🌀 Judicator</option></optgroup>
             </select>
           </div>
           <div style="display: flex; align-items: flex-end;"><button type="submit" class="btn btn-primary" style="width: 100%;">Добавить игрока</button></div>
@@ -299,9 +215,7 @@
     const nick = document.getElementById('member-nick').value.trim();
     const partyId = document.getElementById('member-party-id').value;
     const className = document.getElementById('member-class').value;
-
     if (!nick || !partyId || !className) { alert('Заполните все поля!'); return; }
-
     const pId = parseInt(partyId);
     const { data: existingUser } = await supabaseClient.from('profiles').select('id').ilike('ingame_name', nick).maybeSingle();
 
@@ -332,9 +246,7 @@
       achSelect.innerHTML += `<option value="${p.id}">${displayName}</option>`; salSelect.innerHTML += `<option value="${p.id}">${displayName}</option>`;
       
       const userTwinks = (twinks || []).filter(t => t.user_id === p.id);
-      let twinksHtml = userTwinks.length > 0 
-        ? userTwinks.map(t => `${getClassIcon(t.class)} ${t.nickname} (${t.class || 'без класса'})`).join(', ') 
-        : 'Нет персонажей';
+      let twinksHtml = userTwinks.length > 0 ? userTwinks.map(t => `${getClassIcon(t.class)} ${t.nickname} (${t.class || 'без класса'})`).join(', ') : 'Нет персонажей';
 
       let partyOptions = '<option value="">Без пака</option>';
       allParties.forEach(pt => { partyOptions += `<option value="${pt.id}" ${p.party_id === pt.id ? 'selected' : ''}>${pt.name}</option>`; });
@@ -345,11 +257,21 @@
           <button class="btn btn-small" onclick="changeRole('${p.id}', 'leader')" style="border-color: var(--accent); color: var(--accent);">Лидер</button>
         </div>` : `<span style="color: var(--muted); font-size: 0.85rem;">(Только Лидер меняет права)</span>`;
 
+      // ДОБАВЛЕНА КНОПКА +1 КМ
       list.innerHTML += `
         <div class="user-list-item" style="flex-direction: column; align-items: stretch; gap: 10px;">
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-            <div><strong style="font-size: 1.2rem;">${displayName}</strong><span>Роль: <b>${p.role}</b> | Персонажи: ${twinksHtml}</span></div>
-            ${roleButtons}
+            <div>
+              <strong style="font-size: 1.2rem;">${displayName}</strong>
+              <span>Роль: <b>${p.role}</b> | Персонажи: ${twinksHtml}</span>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+               <span style="background: rgba(57,255,20,0.1); border: 1px solid var(--accent); padding: 5px 10px; border-radius: 5px; font-weight: bold; color: var(--accent);">
+                 📊 КМ: ${p.km_visits || 0}
+               </span>
+               <button class="btn btn-small" onclick="addKmVisit('${p.id}', ${p.km_visits || 0})" style="border-color: #f39c12; color: #f39c12;">+1 КМ</button>
+               ${roleButtons}
+            </div>
           </div>
           <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 5px;">
             <div style="flex: 2; min-width: 200px;"><label>Изменить ник:</label><input type="text" id="nick-${p.id}" value="${p.ingame_name || ''}"></div>
@@ -359,6 +281,13 @@
           </div>
         </div>`;
     });
+  }
+
+  // ФУНКЦИЯ ДОБАВЛЕНИЯ КМ
+  async function addKmVisit(userId, currentVisits) {
+    const { error } = await supabaseClient.from('profiles').update({ km_visits: currentVisits + 1 }).eq('id', userId);
+    if (error) alert('Ошибка: ' + error.message);
+    else loadUsers();
   }
 
   async function changeRole(userId, newRole) {
