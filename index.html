@@ -137,12 +137,68 @@
   .boss-img { width: 60px; height: 60px; border-radius: 6px; object-fit: cover; border: 1px solid var(--border-strong); box-shadow: 0 0 10px rgba(57, 255, 20, 0.2); display: block; }
   .boss-img-fallback { width: 60px; height: 60px; border-radius: 6px; background: rgba(57, 255, 20, 0.1); border: 1px solid var(--border-strong); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; box-shadow: 0 0 10px rgba(57, 255, 20, 0.2); }
 
-  /* ===== Сетка для двух колонок с боссами ===== */
-  .boss-columns { display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; align-items: start; }
-  .boss-column-title { margin-bottom: 1rem; font-size: 1.1rem; color: var(--accent); font-family: 'Cinzel', serif; text-transform: uppercase; letter-spacing: 0.05em; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border-strong); }
+  /* ===== Две колонки: эпики (слева, шире) + ежедневные (справа, уже) ===== */
+  .boss-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+  }
+  .boss-column-title {
+    margin-bottom: 1rem;
+    font-size: 1.1rem;
+    color: var(--accent);
+    font-family: 'Cinzel', serif;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border-strong);
+  }
   .boss-column-title.daily { color: #ffb347; }
+
+  /* Компактные таблицы, чтобы время не уезжало вниз */
+  .boss-columns table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: auto;
+  }
+  .boss-columns th,
+  .boss-columns td {
+    padding: 0.55rem 0.5rem;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+  .boss-columns th {
+    font-size: 0.78rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .boss-columns td[data-label="Босс"] {
+    white-space: normal;
+    min-width: 120px;
+  }
+  .boss-columns td[data-label="Фото"] { width: 60px; }
+  .boss-columns td[data-label="Фото"] .boss-img,
+  .boss-columns td[data-label="Фото"] .boss-img-fallback {
+    width: 44px; height: 44px; font-size: 1.3rem;
+  }
+  .boss-columns td[data-label="Таймер"] { font-family: 'Courier New', monospace; color: #ff8a8a; font-weight: 700; }
+  .boss-columns td[data-label="Таймер"] .timer.alive { color: var(--accent); text-shadow: var(--glow); }
+
+  /* На средних экранах — ежедневные становятся уже, но всё ещё читаемы */
+  @media (max-width: 1000px) {
+    .boss-columns { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1.2rem; }
+    .boss-columns th, .boss-columns td { padding: 0.5rem 0.35rem; font-size: 0.85rem; }
+  }
+
+  /* На узких — одна колонка, чтобы не было горизонтального скролла */
   @media (max-width: 900px) {
     .boss-columns { grid-template-columns: 1fr; gap: 2rem; }
+    .boss-columns th, .boss-columns td { padding: 0.6rem 0.5rem; font-size: 0.9rem; }
   }
 </style>
 </head>
@@ -214,7 +270,7 @@
         <div class="boss-column-title">🐉 Эпические боссы</div>
         <div class="table-container">
           <table>
-            <thead><tr><th>Фото</th><th>Босс</th><th>Ур.</th><th>День респа</th><th>Время респа</th><th>Статус</th><th>Таймер</th></tr></thead>
+            <thead><tr><th>Фото</th><th>Босс</th><th>Ур.</th><th>День</th><th>Респаун</th><th>Статус</th><th>Таймер</th></tr></thead>
             <tbody id="boss-timer-body"></tbody>
           </table>
         </div>
@@ -223,7 +279,7 @@
         <div class="boss-column-title daily">🦎 Ежедневные боссы</div>
         <div class="table-container">
           <table>
-            <thead><tr><th>Фото</th><th>Босс</th><th>Ур.</th><th>День респа</th><th>Время респа</th><th>Статус</th><th>Таймер</th></tr></thead>
+            <thead><tr><th>Фото</th><th>Босс</th><th>Ур.</th><th>День</th><th>Респаун</th><th>Статус</th><th>Таймер</th></tr></thead>
             <tbody id="daily-boss-timer-body"></tbody>
           </table>
         </div>
@@ -314,7 +370,6 @@
   // БОССЫ — разделены на две группы
   // ============================================
 
-  // Эпические боссы (основная колонка)
   const epicBossesData = [
     { id: 'antharas',  name: '🐉 Антарас',      lvl: 85, day: 1, time: '21:15', aliveMin: 30 },
     { id: 'aq',        name: '👑 Queen Ant (АК)', lvl: 85, day: 2, time: '20:15', aliveMin: 30 },
@@ -324,7 +379,6 @@
     { id: 'baium',     name: '⚡ Баюм',         lvl: 85, day: 5, time: '20:15', aliveMin: 30 }
   ];
 
-  // Ежедневные боссы (правая колонка)
   const dailyBossesData = [
     { id: 'salamandr', name: '🦎 Саламандр',     lvl: 85, day: 1, time: '20:00', aliveMin: 30 },
     { id: 'orfen',     name: '🌊 Орфен',         lvl: 85, day: 3, time: '20:15', aliveMin: 30 },
@@ -435,8 +489,8 @@
         <td data-label="Фото">${getImageFallbackHtml(boss.id, boss.name)}</td>
         <td data-label="Босс"><strong style="color: #fff;">${boss.name}</strong></td>
         <td data-label="Ур.">${boss.lvl}</td>
-        <td data-label="День">${DAY_NAMES[boss.day]}</td>
-        <td data-label="Время респа">${timeFormatted} (${dateFormatted})</td>
+        <td data-label="День">${DAY_NAMES[boss.day].slice(0, 2)}</td>
+        <td data-label="Респаун">${timeFormatted}<br><span style="color: var(--muted); font-size: 0.8em;">${dateFormatted}</span></td>
         <td data-label="Статус" style="color: ${statusColor}; font-weight: bold;">${state.statusText}</td>
         <td data-label="Таймер"><span class="${timerClass}">${state.timerText}</span></td>
       </tr>`;
@@ -667,9 +721,6 @@
     document.getElementById('user-buttons').style.display = session ? 'flex' : 'none';
   }
 
-  // ============================================
-  // ИНИЦИАЛИЗАЦИЯ
-  // ============================================
   document.addEventListener('DOMContentLoaded', () => {
     loadEventsBanner();
     loadPartiesForAll();
