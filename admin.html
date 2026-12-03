@@ -31,7 +31,6 @@
   .form-row { display: flex; gap: 15px; flex-wrap: wrap; }
   .form-row > div { flex: 1; min-width: 200px; }
   
-  /* СТИЛИ ДЛЯ КАРТОЧКИ ИГРОКА (СЕТКА) */
   .user-list-item { 
     background: rgba(0,0,0,0.6); 
     padding: 20px; 
@@ -143,7 +142,6 @@
       </form>
     </div>
 
-    <!-- ИЗМЕНЕННЫЙ БЛОК СОЗДАНИЯ СОБЫТИЯ -->
     <div class="admin-section" style="border-color: var(--accent);">
       <h2>📅 Создать событие (Осада, КМ)</h2>
       <form id="create-event-form" onsubmit="createEvent(event)" style="margin-bottom: 20px;">
@@ -179,23 +177,24 @@
             </select>
           </div>
           <div style="flex: 1;">
-            <label>Дата</label>
+            <label>Дата (МСК)</label>
             <input type="date" id="event-date" required>
           </div>
           <div style="flex: 1;">
-            <label>Время (МСК)</label>
+            <label>Время старта (МСК)</label>
             <input type="time" id="event-time" required>
           </div>
         </div>
         <div class="form-row">
-          <div>
+          <div style="flex: 3;">
             <label>Описание (необязательно)</label>
-            <input type="text" id="event-desc" placeholder="Например: Сбор в Mumble за 15 минут">
+            <input type="text" id="event-desc" placeholder="Например: Сбор в Mumble за 30 минут">
           </div>
           <div style="display: flex; align-items: flex-end;">
             <button type="submit" class="btn" style="width: 100%; height: 42px;">Создать событие</button>
           </div>
         </div>
+        <p style="color: var(--muted); font-size: 0.8rem; margin-top: 10px;">💡 Время указывается по МСК. Сбор в Mumble обычно за 30 минут до старта.</p>
       </form>
       
       <h3>Существующие события</h3>
@@ -260,6 +259,13 @@
   const mm = String(today.getMonth() + 1).padStart(2, '0');
   const dd = String(today.getDate()).padStart(2, '0');
   document.getElementById('event-date').value = `${yyyy}-${mm}-${dd}`;
+  
+  // Устанавливаем время по умолчанию (текущее время + 30 минут по МСК)
+  const nowMsk = new Date(new Date().toLocaleString("en-US", {timeZone: "Europe/Moscow"}));
+  nowMsk.setMinutes(nowMsk.getMinutes() + 30);
+  const hh = String(nowMsk.getHours()).padStart(2, '0');
+  const min = String(nowMsk.getMinutes()).padStart(2, '0');
+  document.getElementById('event-time').value = `${hh}:${min}`;
 
   // Проверка прав: управлять могут только admin и pl
   function canManage() {
@@ -516,9 +522,8 @@
   async function deleteSalary(id) { if (!requireManage()) return; if (!confirm('Удалить?')) return; await supabaseClient.from('salaries').delete().eq('id', id); loadSalariesTable(); }
   async function logout() { await supabaseClient.auth.signOut(); window.location.href = 'index.html'; }
 
-  // Обновление поля названия при выборе типа (если нужно)
   function updateEventTitle() {
-    // Заглушка, так как теперь название берётся прямо из выбранного типа
+    // Заглушка, так как название берётся прямо из выбранного типа
   }
 
   async function createEvent(e) {
@@ -535,15 +540,12 @@
       return;
     }
 
-    // Объединяем дату и время в один ISO-формат
-    const dateTimeString = `${date}T${time}:00`;
-    const localDate = new Date(dateTimeString);
-    // Корректируем на часовой пояс, чтобы сохранилось точное местное время
-    const isoDate = localDate.toISOString();
+    // Создаем ISO строку, прибавляя смещение МСК (+3 часа), чтобы время не съехало
+    const dateTimeString = `${date}T${time}:00+03:00`;
 
     const { error } = await supabaseClient.from('events').insert([{ 
       title: title, 
-      event_date: isoDate, 
+      event_date: dateTimeString, 
       description: desc 
     }]);
     
@@ -554,8 +556,13 @@
     
     alert('Событие добавлено!'); 
     document.getElementById('create-event-form').reset(); 
-    // Возвращаем сегодняшнюю дату
+    
+    // Возвращаем значения по умолчанию (сегодня + 30 минут по МСК)
     document.getElementById('event-date').value = `${yyyy}-${mm}-${dd}`;
+    const nowMsk = new Date(new Date().toLocaleString("en-US", {timeZone: "Europe/Moscow"}));
+    nowMsk.setMinutes(nowMsk.getMinutes() + 30);
+    document.getElementById('event-time').value = `${String(nowMsk.getHours()).padStart(2, '0')}:${String(nowMsk.getMinutes()).padStart(2, '0')}`;
+    
     loadEventsAdmin();
   }
 
@@ -570,12 +577,15 @@
     
     list.innerHTML = '';
     data.forEach(ev => {
-      const dateFormatted = new Date(ev.event_date).toLocaleString('ru-RU', { dateStyle: 'medium', timeStyle: 'short' });
+      // Форматируем дату для отображения по МСК
+      const dateObj = new Date(ev.event_date);
+      const dateFormatted = dateObj.toLocaleString('ru-RU', { timeZone: 'Europe/Moscow', dateStyle: 'medium', timeStyle: 'short' });
+      
       list.innerHTML += `
         <div class="user-list-item" style="display: flex; justify-content: space-between; align-items: center;">
           <div>
             <strong>⚔️ ${ev.title}</strong>
-            <span style="display: block; margin-top: 4px;">📅 ${dateFormatted}</span>
+            <span style="display: block; margin-top: 4px;">📅 ${dateFormatted} (МСК)</span>
             ${ev.description ? `<span style="display: block; margin-top: 4px; color: var(--muted);">${ev.description}</span>` : ''}
           </div>
           <button class="btn btn-small btn-danger" onclick="deleteEvent(${ev.id})">Удалить</button>
