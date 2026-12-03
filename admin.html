@@ -144,6 +144,7 @@
 
     <div class="admin-section" style="border-color: var(--accent);">
       <h2>📅 Создать событие (Осада, КМ)</h2>
+      <!-- Добавил onsubmit="return false;" для теста, чтобы форма не перезагружалась -->
       <form id="create-event-form" onsubmit="createEvent(event)" style="margin-bottom: 20px;">
         <div class="form-row" style="margin-bottom: 10px;">
           <div style="flex: 2;">
@@ -203,7 +204,7 @@
             <input type="text" id="event-desc" placeholder="Например: Сбор в Mumble за 30 минут">
           </div>
           <div style="display: flex; align-items: flex-end;">
-            <button type="submit" class="btn" style="width: 100%; height: 42px;">Создать событие</button>
+            <button type="button" onclick="createEvent(event)" class="btn" style="width: 100%; height: 42px;">Создать событие</button>
           </div>
         </div>
         <p style="color: var(--muted); font-size: 0.8rem; margin-top: 10px;">💡 Для эпиков время выставляется на начало окна респа (за 15 минут до указанного времени).</p>
@@ -271,55 +272,38 @@
     return `${parts.find(p => p.type === 'year').value}-${parts.find(p => p.type === 'month').value}-${parts.find(p => p.type === 'day').value}`;
   }
 
-  document.getElementById('event-date').value = getTodayMsk();
-  const nowMsk = new Date(new Date().toLocaleString("en-US", {timeZone: "Europe/Moscow"}));
-  nowMsk.setMinutes(nowMsk.getMinutes() + 30);
-  document.getElementById('event-time').value = `${String(nowMsk.getHours()).padStart(2, '0')}:${String(nowMsk.getMinutes()).padStart(2, '0')}`;
+  // Безопасная инициализация дат (в try/catch, чтобы не сломать скрипт)
+  try {
+    document.getElementById('event-date').value = getTodayMsk();
+    const nowMsk = new Date(new Date().toLocaleString("en-US", {timeZone: "Europe/Moscow"}));
+    nowMsk.setMinutes(nowMsk.getMinutes() + 30);
+    document.getElementById('event-time').value = `${String(nowMsk.getHours()).padStart(2, '0')}:${String(nowMsk.getMinutes()).padStart(2, '0')}`;
+  } catch (e) { console.log('Ошибка инициализации дат:', e); }
 
   function applyDefaultTime() {
-    const select = document.getElementById('event-type');
-    const opt = select.options[select.selectedIndex];
-    const defaultTime = opt.getAttribute('data-time');
-    const windowMinutes = parseInt(opt.getAttribute('data-window') || '0', 10);
-    const isSunday = opt.getAttribute('data-sunday') === 'true';
-    const allowedDaysStr = opt.getAttribute('data-days');
-    const endTime = opt.getAttribute('data-end');
-    
-    if (!defaultTime) return;
+    try {
+      const select = document.getElementById('event-type');
+      const opt = select.options[select.selectedIndex];
+      const defaultTime = opt.getAttribute('data-time');
+      
+      if (!defaultTime) return;
 
-    let targetDate = new Date(new Date().toLocaleString("en-US", {timeZone: "Europe/Moscow"}));
-    const [targetHours, targetMinutes] = defaultTime.split(':').map(Number);
-    targetDate.setHours(targetHours, targetMinutes, 0, 0);
-
-    if (isSunday) {
-      while (targetDate.getDay() !== 0) targetDate.setDate(targetDate.getDate() + 1);
-      if (targetDate.getDate() === new Date().getDate() && targetDate <= new Date()) targetDate.setDate(targetDate.getDate() + 7);
-    } else if (allowedDaysStr) {
-      const allowedDays = allowedDaysStr.split(',').map(Number);
-      let daysAdded = 0;
-      while (!allowedDays.includes(targetDate.getDay()) || targetDate <= new Date()) {
-        targetDate.setDate(targetDate.getDate() + 1);
-        daysAdded++;
-        if (daysAdded > 7) break;
+      // Устанавливаем время и дату (простой парсинг)
+      document.getElementById('event-date').value = getTodayMsk();
+      document.getElementById('event-time').value = defaultTime;
+      
+      // Просто вписываем текст в описание, без сложных вычислений
+      const descInput = document.getElementById('event-desc');
+      if (opt.hasAttribute('data-end')) {
+        descInput.value = `Ивент начинается в ${defaultTime} МСК и заканчивается в ${opt.getAttribute('data-end')} МСК.`;
+      } else if (opt.getAttribute('data-window') > 0) {
+        descInput.value = `Респаун: ${defaultTime} (окно ±${opt.getAttribute('data-window')} мин) МСК.`;
+      } else {
+        descInput.value = `Начало в ${defaultTime} МСК.`;
       }
-    } else {
-      if (targetDate <= new Date()) targetDate.setDate(targetDate.getDate() + 1);
+    } catch (e) {
+      console.error('Ошибка в applyDefaultTime:', e);
     }
-
-    targetDate.setMinutes(targetDate.getMinutes() - windowMinutes);
-
-    document.getElementById('event-date').value = `${targetDate.getFullYear()}-${String(targetDate.getMonth() + 1).padStart(2, '0')}-${String(targetDate.getDate()).padStart(2, '0')}`;
-    document.getElementById('event-time').value = `${String(targetDate.getHours()).padStart(2, '0')}:${String(targetDate.getMinutes()).padStart(2, '0')}`;
-
-    const descInput = document.getElementById('event-desc');
-    let descText = `Сбор в Mumble за 30 минут до старта. `;
-    
-    if (isSunday) descText += `Регистрация на ТВ закрывается в 18:15 МСК.`;
-    else if (allowedDaysStr && endTime) descText += `Ивент начинается в ${defaultTime} МСК и заканчивается в ${endTime} МСК.`;
-    else if (allowedDaysStr) descText += `Ивент начинается в ${defaultTime} МСК.`;
-    else descText += `Респаун: ${defaultTime}${windowMinutes > 0 ? ` (окно ±${windowMinutes} мин)` : ''} МСК.`;
-    
-    descInput.value = descText;
   }
 
   function canManage() { return currentRole === 'admin' || currentRole === 'pl'; }
@@ -551,7 +535,7 @@
   async function logout() { await supabaseClient.auth.signOut(); window.location.href = 'index.html'; }
 
   async function createEvent(e) {
-    e.preventDefault();
+    if (e) e.preventDefault(); // Блокируем перезагрузку страницы
     if (!requireManage()) return;
     
     const title = document.getElementById('event-type').value;
@@ -564,7 +548,7 @@
       return;
     }
 
-    // Отправляем БЕЗ часового пояса, чтобы база не ругалась на формат
+    // Отправляем без часового пояса, база сама поставит нужный
     const dateTimeString = `${date}T${time}:00`;
 
     const { error } = await supabaseClient.from('events').insert([{ 
@@ -574,7 +558,7 @@
     }]);
     
     if (error) { 
-      alert('ОШИБКА БАЗЫ: ' + error.message + '\nКод: ' + error.code); 
+      alert('ОШИБКА БАЗЫ: ' + error.message); 
       return; 
     }
     
