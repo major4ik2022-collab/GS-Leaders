@@ -53,9 +53,20 @@
     gap: 10px;
     max-width: 340px;
     width: calc(100% - 32px);
-    pointer-events: none;
+    max-height: calc(100vh - 120px); /* Ограничение высоты, чтобы не вылезать за экран */
+    overflow-y: auto; /* Внутренний скролл, если событий много */
+    pointer-events: auto; /* Разрешаем скролл */
+    padding-right: 5px; /* Отступ под скроллбар */
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent) rgba(0,0,0,0.3);
   }
+  /* Кастомный скроллбар для Webkit (Chrome, Safari, Edge) */
+  .events-banner::-webkit-scrollbar { width: 6px; }
+  .events-banner::-webkit-scrollbar-track { background: rgba(0,0,0,0.3); border-radius: 3px; }
+  .events-banner::-webkit-scrollbar-thumb { background: rgba(57, 255, 20, 0.4); border-radius: 3px; }
+  .events-banner::-webkit-scrollbar-thumb:hover { background: var(--accent); }
   .events-banner:empty { display: none; }
+  
   .event-mini-card {
     display: flex;
     align-items: stretch;
@@ -66,10 +77,10 @@
     padding: 10px;
     backdrop-filter: blur(10px);
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6), 0 0 20px rgba(57, 255, 20, 0.12);
-    pointer-events: auto;
     position: relative;
     overflow: hidden;
     animation: bannerIn .35s ease-out;
+    flex-shrink: 0; /* Чтобы карточки не сжимались при переполнении */
   }
   .event-mini-card::before {
     content: '';
@@ -132,7 +143,7 @@
   .event-mini-close:hover { color: #e74c3c; }
 
   @media (max-width: 720px) {
-    .events-banner { top: auto; bottom: 12px; left: 12px; right: 12px; max-width: none; width: auto; }
+    .events-banner { top: auto; bottom: 12px; left: 12px; right: 12px; max-width: none; width: auto; max-height: 50vh; }
   }
   /* ============================================== */
 
@@ -620,7 +631,7 @@
   }
 
   // ============================================================
-  // ПЛАШКА БЛИЖАЙШИХ СОБЫТИЙ (до 3, левый верхний угол)
+  // ПЛАШКА БЛИЖАЙШИХ СОБЫТИЙ (ВСЕ, левый верхний угол)
   // ============================================================
 
   // SVG-заглушки (если нет файлов .jpg)
@@ -660,7 +671,7 @@
     return `<img src="${file}" alt="${title}" onerror="this.outerHTML='${fallback.replace(/'/g, "\\'")}'">`;
   }
 
-  let bannerEvents = [];       // будущие события (top 3)
+  let bannerEvents = [];       // будущие события (теперь ВСЕ)
   let bannerClosedIds = [];    // закрытые на этой странице (перезагрузка — сброс)
 
   async function loadEventsBanner() {
@@ -668,10 +679,13 @@
       const { data, error } = await supabaseClient.from('events').select('*').order('event_date', { ascending: true });
       if (error || !data) return;
       const now = Date.now();
+      
+      // Берем ВСЕ будущие события (убрали .slice(0, 3))
       bannerEvents = data.filter(ev => {
         const t = new Date(ev.event_date).getTime();
         return !isNaN(t) && t > now;
-      }).slice(0, 3);
+      });
+      
       renderBanner();
     } catch (e) {
       console.error('Banner load error:', e);
