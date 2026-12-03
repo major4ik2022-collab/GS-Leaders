@@ -309,24 +309,20 @@
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   document.getElementById('year').textContent = new Date().getFullYear();
 
-  // --- ЛОГИКА ТАЙМЕРОВ (АВТОМАТ ПО ДАТАМ) ---
-  // day: 0 - Вс, 1 - Пн, 2 - Вт, 3 - Ср, 4 - Чт, 5 - Пт, 6 - Сб
-  // time: начало окна (например 21:15, если респ 21:30 +-15)
+  // --- АВТОМАТИЧЕСКИЕ ТАЙМЕРЫ ---
+  // day: 1 - Пн, 2 - Вт, 3 - Ср, 4 - Чт
+  // time: начало окна (за 15 мин до респа)
   const bossesData = [
-    // Эпические (по твоему скриншоту)
-    { id: 'qa', name: '👑 Queen Ant', lvl: 85, day: 6, time: '20:15', respawnMin: 30 }, // Сб 20:30 - 15 мин
-    { id: 'antharas', name: '🐉 Antharas', lvl: 85, day: 6, time: '21:15', respawnMin: 30 }, // Сб 21:30 - 15 мин
-    { id: 'baium', name: '⚡ Baium', lvl: 83, day: 0, time: '20:15', respawnMin: 30 }, // Вс 20:30 - 15 мин
-    { id: 'orfen', name: '🌊 Orfen', lvl: 85, day: 0, time: '21:15', respawnMin: 30 }, // Вс 21:30 - 15 мин
-    { id: 'beleth', name: '👻 Beleth', lvl: 85, day: 1, time: '20:15', respawnMin: 30 }, // Пн 20:30 - 15 мин
-    { id: 'core', name: '💎 Core', lvl: 85, day: 1, time: '21:15', respawnMin: 30 }, // Пн 21:30 - 15 мин
-    { id: 'valakas', name: '🔥 Valakas', lvl: 85, day: 2, time: '21:15', respawnMin: 30 }, // Вт 21:30 - 15 мин
-
-    // Другие боссы (из скриншота)
-    { id: 'lindvior', name: '🐉 Линдворм', lvl: 85, day: 4, time: '12:15', respawnMin: 30 },
-    { id: 'salamander', name: '🦎 Salamander', lvl: 85, day: 4, time: '19:45', respawnMin: 30 },
-    { id: 'fafurion', name: '🔥 Фафурион', lvl: 85, day: 5, time: '12:15', respawnMin: 30 }
+    { id: 'qa', name: '👑 Queen Ant', lvl: 85, day: 1, time: '20:15', respawnMin: 30 },
+    { id: 'antharas', name: '🐉 Antharas', lvl: 85, day: 1, time: '21:15', respawnMin: 30 },
+    { id: 'baium', name: '⚡ Baium', lvl: 83, day: 2, time: '20:15', respawnMin: 30 },
+    { id: 'orfen', name: '🌊 Orfen', lvl: 85, day: 2, time: '21:15', respawnMin: 30 },
+    { id: 'beleth', name: '👻 Beleth', lvl: 85, day: 3, time: '20:15', respawnMin: 30 },
+    { id: 'core', name: '💎 Core', lvl: 85, day: 3, time: '21:15', respawnMin: 30 },
+    { id: 'valakas', name: '🔥 Valakas', lvl: 85, day: 4, time: '21:15', respawnMin: 30 }
   ];
+
+  const DAY_NAMES = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
 
   function getNextRespawn(dayOfWeek, timeStr) {
     const now = new Date();
@@ -334,18 +330,13 @@
     const h = parseInt(parts[0], 10);
     const m = parseInt(parts[1], 10);
 
-    // Создаем дату на эту неделю
     let targetDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0, 0);
-    
-    // Вычисляем разницу дней до нужного дня недели
     let diffDays = dayOfWeek - targetDate.getDay();
-    if (diffDays < 0) diffDays += 7; // Если день уже прошел на этой неделе, переносим на следующую
     
-    // Добавляем дни
+    if (diffDays < 0) diffDays += 7;
     targetDate.setDate(targetDate.getDate() + diffDays);
 
-    // Если время респа на сегодня уже прошло, переносим на следующую неделю
-    // Но с учетом 30 минут "живости" босса
+    // Если время сегодняшнего респа прошло (и 30 минут убийства тоже прошло) — переносим на неделю
     if (targetDate.getTime() + 30 * 60000 < now.getTime()) {
        targetDate.setDate(targetDate.getDate() + 7);
     }
@@ -361,23 +352,11 @@
     bossesData.forEach(boss => {
       const nextRespawnTime = getNextRespawn(boss.day, boss.time);
       const now = Date.now();
-      
-      // Если до респа осталось меньше 30 минут (или мы в окне), значит он жив
       const isAlive = (nextRespawnTime - now) <= (boss.respawnMin * 60 * 1000) && (nextRespawnTime - now) > 0;
       
       let statusHtml = '';
       let statusText = '';
-      let dayName = '';
       
-      // Красивое название дня
-      if (boss.day === 6) dayName = 'Суббота';
-      else if (boss.day === 0) dayName = 'Воскресенье';
-      else if (boss.day === 1) dayName = 'Понедельник';
-      else if (boss.day === 2) dayName = 'Вторник';
-      else if (boss.day === 4) dayName = 'Четверг';
-      else if (boss.day === 5) dayName = 'Пятница';
-
-      // Форматирование даты
       const dateFormatted = new Date(nextRespawnTime).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
 
       if (isAlive) {
@@ -388,7 +367,7 @@
          statusText = 'Убит';
       }
 
-      tbody.innerHTML += `<tr><td data-label="Босс"><strong style="color: #fff;">${boss.name}</strong></td><td data-label="Ур.">${boss.lvl}</td><td data-label="День">${dayName} (${dateFormatted})</td><td data-label="Время">${boss.time}</td><td data-label="Статус">${statusHtml}</td></tr>`;
+      tbody.innerHTML += `<tr><td data-label="Босс"><strong style="color: #fff;">${boss.name}</strong></td><td data-label="Ур.">${boss.lvl}</td><td data-label="День">${DAY_NAMES[boss.day]} (${dateFormatted})</td><td data-label="Время">${boss.time}</td><td data-label="Статус">${statusHtml}</td></tr>`;
     });
     
     updateTimers();
@@ -403,7 +382,6 @@
         const diff = nextRespawnTime - now;
         
         if (diff <= 0) {
-           // Если время пришло, принудительно перерисовываем
            renderBossTable(); 
            return;
         }
