@@ -7,8 +7,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  /* ... (все стили остаются без изменений, скопируй их из предыдущего кода) ... */
-  :root { --bg: #020302; --text: #d1e0d7; --muted: #8da898; --accent: #39ff14; --accent-dim: rgba(57, 255, 20, 0.12); --border: rgba(57, 255, 20, 0.15); --border-strong: rgba(57, 255, 20, 0.4); --glow: 0 0 20px rgba(57, 255, 20, 0.3); }
+  :root {
+    --bg: #020302; --text: #d1e0d7; --muted: #8da898; --accent: #39ff14;
+    --accent-dim: rgba(57, 255, 20, 0.12); --border: rgba(57, 255, 20, 0.15);
+    --border-strong: rgba(57, 255, 20, 0.4); --glow: 0 0 20px rgba(57, 255, 20, 0.3);
+  }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { font-family: 'Inter', 'Segoe UI', Arial, sans-serif; background-color: var(--bg); color: var(--text); padding: 20px; background-image: radial-gradient(circle at 50% 0%, rgba(57, 255, 20, 0.08) 0%, transparent 60%); min-height: 100vh; }
   h1, h2, h3 { font-family: 'Cinzel', serif; font-weight: 700; text-transform: uppercase; color: var(--accent); text-shadow: var(--glow); letter-spacing: 2px; }
@@ -84,7 +87,7 @@
               <optgroup label="⚔️ Воины"><option value="Gladiator">⚔️ Gladiator</option><option value="Warlord">⚔️ Warlord</option><option value="Destroyer">⚔️ Destroyer</option><option value="Tyrant">⚔️ Tyrant</option><option value="Duelist">⚔️ Duelist</option><option value="Dreadnought">⚔️ Dreadnought</option><option value="Titan">⚔️ Titan</option><option value="Grand Khavatari">⚔️ Grand Khavatari</option></optgroup>
               <optgroup label="🗡️ Дагеры"><option value="Treasure Hunter">🗡️ Treasure Hunter</option><option value="Plains Walker">🗡️ Plains Walker</option><option value="Abyss Walker">🗡️ Abyss Walker</option><option value="Adventurer">🗡️ Adventurer</option><option value="Wind Rider">🗡️ Wind Rider</option><option value="Ghost Hunter">🗡️ Ghost Hunter</option></optgroup>
               <optgroup label="🏹 Лучники"><option value="Hawkeye">🏹 Hawkeye</option><option value="Silver Ranger">🏹 Silver Ranger</option><option value="Phantom Ranger">🏹 Phantom Ranger</option><option value="Sagittarius">🏹 Sagittarius</option><option value="Moonlight Sentinel">🏹 Moonlight Sentinel</option><option value="Ghost Sentinel">🏹 Ghost Sentinel</option></optgroup>
-              <optgroup label="🪄 Маги"><option value="Sorcerer">🪄 Sorcerer</option><option value="Necromancer">🪄 Necromancer</option><option value="Spellsinger">🪄 Spellsinger</option><option value="Spellhowler">🪄 Spellhowler</option><option value="Archmage">🪄 Archmage</option><option value="Soultaker">🪄 Soultaker</option><option value="Mystic Muse">🪄 Mystic Muse</option><option value="Storm Screamer">🪄 Storm Screamer</option></optgroup>
+              <optgroup label="🪄 Маги"><option value="Sorcerer">🪄 Sorcerer</option><option value="Necromancer">🪄 Necromancer</option><option value="Spellsinger">🪄 Spellsinger</option><option value="Spellhowler">🪄 Spellhowler</option><option value="Archmage">🪄 Archmage</option><option value="Soultaker">🪄 Soultaker</option><option value="Mystic Muse">🪄 Mistic Muse</option><option value="Storm Screamer">🪄 Storm Screamer</option></optgroup>
               <optgroup label="🐾 Призыватели"><option value="Warlock">🐾 Warlock</option><option value="Elemental Summoner">🐾 Elemental Summoner</option><option value="Phantom Summoner">🐾 Phantom Summoner</option><option value="Arcana Lord">🐾 Arcana Lord</option><option value="Elemental Master">🐾 Elemental Master</option><option value="Spectral Master">🐾 Spectral Master</option></optgroup>
               <optgroup label="✨ Хилы"><option value="Bishop">✨ Bishop</option><option value="Prophet">✨ Prophet</option><option value="Elven Elder">✨ Elven Elder</option><option value="Shillien Elder">✨ Shillien Elder</option><option value="Cardinal">✨ Cardinal</option><option value="Hierophant">✨ Hierophant</option><option value="Eva's Saint">✨ Eva's Saint</option><option value="Shillien Saint">✨ Shillien Saint</option></optgroup>
               <optgroup label="🎵 Барды"><option value="Swordsinger">🎵 Swordsinger</option><option value="Bladedancer">🎵 Bladedancer</option><option value="Sword Muse">🎵 Sword Muse</option><option value="Spectral Dancer">🎵 Spectral Dancer</option></optgroup>
@@ -257,7 +260,6 @@
           <button class="btn btn-small" onclick="changeRole('${p.id}', 'leader')" style="border-color: var(--accent); color: var(--accent);">Лидер</button>
         </div>` : `<span style="color: var(--muted); font-size: 0.85rem;">(Только Лидер меняет права)</span>`;
 
-      // ДОБАВЛЕНА КНОПКА +1 КМ
       list.innerHTML += `
         <div class="user-list-item" style="flex-direction: column; align-items: stretch; gap: 10px;">
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
@@ -269,7 +271,8 @@
                <span style="background: rgba(57,255,20,0.1); border: 1px solid var(--accent); padding: 5px 10px; border-radius: 5px; font-weight: bold; color: var(--accent);">
                  📊 КМ: ${p.km_visits || 0}
                </span>
-               <button class="btn btn-small" onclick="addKmVisit('${p.id}', ${p.km_visits || 0})" style="border-color: #f39c12; color: #f39c12;">+1 КМ</button>
+               <button class="btn btn-small" onclick="addKmVisit('${p.id}', ${p.km_visits || 0}, 1)" style="border-color: #f39c12; color: #f39c12;">+1 КМ</button>
+               <button class="btn btn-small" onclick="addKmVisit('${p.id}', ${p.km_visits || 0}, -1)" style="border-color: #e74c3c; color: #e74c3c;">-1 КМ</button>
                ${roleButtons}
             </div>
           </div>
@@ -283,11 +286,11 @@
     });
   }
 
-  // ФУНКЦИЯ ДОБАВЛЕНИЯ КМ
-  async function addKmVisit(userId, currentVisits) {
-    const { error } = await supabaseClient.from('profiles').update({ km_visits: currentVisits + 1 }).eq('id', userId);
-    if (error) alert('Ошибка: ' + error.message);
-    else loadUsers();
+  async function addKmVisit(userId, currentVisits, change) {
+    let newValue = (currentVisits || 0) + change;
+    if (newValue < 0) newValue = 0;
+    const { error } = await supabaseClient.from('profiles').update({ km_visits: newValue }).eq('id', userId);
+    if (error) alert('Ошибка: ' + error.message); else loadUsers();
   }
 
   async function changeRole(userId, newRole) {
