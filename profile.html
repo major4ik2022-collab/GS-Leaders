@@ -41,13 +41,20 @@
   .stat-number { font-size: 3rem; font-weight: 900; color: var(--accent); text-shadow: 0 0 20px var(--accent); line-height: 1; }
 
   .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; }
+  
+  /* КАРТОЧКА ПЕРСОНАЖА */
   .char-card { background: rgba(0,0,0,0.4); padding: 20px; border-radius: 8px; border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; transition: 0.3s; }
   .char-card:hover { border-color: var(--border-strong); background: rgba(57, 255, 20, 0.05); }
   .char-card.main { border-left: 4px solid var(--accent); background: rgba(57, 255, 20, 0.05); }
-  .char-card .info strong { color: #fff; font-size: 1.1em; display: block; font-family: 'Cinzel', serif;}
-  .char-card .info span:not(.badge) { color: var(--muted); font-size: 0.9em; }
+  
+  .char-card .info { display: flex; flex-direction: column; gap: 8px; }
+  .char-card .info strong { color: #fff; font-size: 1.15em; font-family: 'Cinzel', serif; letter-spacing: 1px; }
+  
+  /* Строка с бейджем и классом */
+  .char-card .badge-row { display: flex; align-items: center; gap: 10px; }
+  .char-card .class-name { color: var(--muted); font-size: 0.9em; }
 
-  .badge { display: inline-block; background: var(--accent); color: #030504 !important; font-size: 0.75rem; padding: 3px 8px; border-radius: 4px; margin-left: 8px; vertical-align: middle; font-weight: 800; letter-spacing: 0.5px; font-family: 'Segoe UI', sans-serif; }
+  .badge { display: inline-block; background: var(--accent); color: #030504 !important; font-size: 0.75rem; padding: 3px 8px; border-radius: 4px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; font-family: 'Segoe UI', sans-serif; }
   .badge-role { background: #0088cc; color: #ffffff !important; }
   .badge-leader { background: var(--accent); color: #030504 !important; }
 
@@ -164,7 +171,6 @@
   let currentUser = null;
   let currentProfile = null;
 
-  // Глобально фиксируем функцию openTab
   window.openTab = function(tabId, btn) {
     document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
     document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
@@ -190,12 +196,10 @@
       const { data: profile } = await supabaseClient.from('profiles').select('*').eq('id', currentUser.id).single();
       currentProfile = profile;
 
-      // Админка — для admin и pl
       if (profile && (profile.role === 'admin' || profile.role === 'pl')) {
         document.getElementById('admin-link').style.display = 'inline-block';
       }
 
-      // Выводим статистику КМ
       if (profile && profile.km_visits !== undefined) {
         document.getElementById('km-stat').innerText = profile.km_visits;
       } else {
@@ -244,11 +248,42 @@
     const mains = data.filter(t => t.is_main === true);
     const twinks = data.filter(t => t.is_main !== true);
 
-    if (mains.length === 0) mainsList.innerHTML = '<p class="empty-msg">Основа не указана.</p>';
-    else mains.forEach(t => { mainsList.innerHTML += `<div class="char-card main"><div class="info"><strong>${t.nickname}</strong><span class="badge">ОСНОВА</span><span>${t.class || 'Класс не указан'}</span></div><button class="btn btn-small btn-danger" onclick="deleteTwink(${t.id})">Удалить</button></div>`; });
+    // Рендер Основ
+    if (mains.length === 0) {
+      mainsList.innerHTML = '<p class="empty-msg">Основа не указана.</p>';
+    } else {
+      mains.forEach(t => { 
+        mainsList.innerHTML += `
+          <div class="char-card main">
+            <div class="info">
+              <strong>${t.nickname}</strong>
+              <div class="badge-row">
+                <span class="badge">ОСНОВА</span>
+                <span class="class-name">${t.class || 'Класс не указан'}</span>
+              </div>
+            </div>
+            <button class="btn btn-small btn-danger" onclick="deleteTwink(${t.id})">Удалить</button>
+          </div>`; 
+      });
+    }
 
-    if (twinks.length === 0) twinksList.innerHTML = '<p class="empty-msg">Твинов нет.</p>';
-    else twinks.forEach(t => { twinksList.innerHTML += `<div class="char-card"><div class="info"><strong>${t.nickname}</strong><span>${t.class || 'Класс не указан'}</span></div><button class="btn btn-small btn-danger" onclick="deleteTwink(${t.id})">Удалить</button></div>`; });
+    // Рендер Твинов
+    if (twinks.length === 0) {
+      twinksList.innerHTML = '<p class="empty-msg">Твинов нет.</p>';
+    } else {
+      twinks.forEach(t => { 
+        twinksList.innerHTML += `
+          <div class="char-card">
+            <div class="info">
+              <strong>${t.nickname}</strong>
+              <div class="badge-row">
+                <span class="class-name">${t.class || 'Класс не указан'}</span>
+              </div>
+            </div>
+            <button class="btn btn-small btn-danger" onclick="deleteTwink(${t.id})">Удалить</button>
+          </div>`; 
+      });
+    }
   }
 
   async function addTwink(e) {
@@ -269,7 +304,6 @@
     if (error) { alert('Ошибка: ' + error.message); return; }
 
     if (isMain && inserted) {
-      // Сбрасываем флаг "основа" у всех остальных персонажей по id, а не по нику
       await supabaseClient.from('twinks')
         .update({ is_main: false })
         .eq('user_id', currentUser.id)
