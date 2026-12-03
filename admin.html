@@ -44,6 +44,7 @@
   #auth-error { color: #e74c3c; text-align: center; margin-top: 50px; font-size: 1.5rem; display: none; font-family: 'Cinzel', serif; text-shadow: 0 0 15px rgba(231, 76, 60, 0.5); }
   #admin-content { display: none; }
   .empty-msg { color: var(--muted); font-style: italic; text-align: center; margin: 15px 0; }
+  .tab-filter.active { background: var(--accent); color: #000; box-shadow: var(--glow); }
 </style>
 </head>
 <body>
@@ -142,6 +143,17 @@
 
     <div class="admin-section">
       <h2>👥 Управление составом и правами</h2>
+
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 15px;">
+        <button class="btn btn-small tab-filter active" data-filter="all" onclick="filterUsers('all', this)">Все игроки</button>
+        <button class="btn btn-small tab-filter" data-filter="member" onclick="filterUsers('member', this)">Рядовые</button>
+        <button class="btn btn-small tab-filter" data-filter="pl" onclick="filterUsers('pl', this)">ПЛ</button>
+        <button class="btn btn-small tab-filter" data-filter="admin" onclick="filterUsers('admin', this)">Админы</button>
+        <button class="btn btn-small tab-filter" data-filter="noparty" onclick="filterUsers('noparty', this)">Без пака</button>
+      </div>
+
+      <input type="text" id="user-search" placeholder="Поиск по нику..." oninput="filterUsers(currentFilter)" style="margin-bottom: 15px;">
+
       <div id="users-admin-list">Загрузка...</div>
     </div>
   </div>
@@ -266,34 +278,40 @@
     }
   }
 
+  let allUsersCache = [];
+  let currentFilter = 'all';
+
   async function loadUsers() {
     const { data: profiles } = await supabaseClient.from('profiles').select('*').order('username', { ascending: true });
     allProfiles = profiles || [];
     const { data: twinks } = await supabaseClient.from('twinks').select('*');
 
     const achSelect = document.getElementById('ach-user-id'), salSelect = document.getElementById('sal-user-id');
-    achSelect.innerHTML = '<option value="">Выберите игрока...</option>'; salSelect.innerHTML = '<option value="">Выберите игрока...</option>';
-    const list = document.getElementById('users-admin-list'); list.innerHTML = '';
+    achSelect.innerHTML = '<option value="">Выберите игрока...</option>';
+    salSelect.innerHTML = '<option value="">Выберите игрока...</option>';
 
+    allUsersCache = [];
     allProfiles.forEach(p => {
-      const displayName = p.ingame_name && p.ingame_name.trim() !== '' ? p.ingame_name : 'Без ника';
-      achSelect.innerHTML += `<option value="${p.id}">${displayName}</option>`; salSelect.innerHTML += `<option value="${p.id}">${displayName}</option>`;
+      const displayName = (p.ingame_name && p.ingame_name.trim() !== '') ? p.ingame_name : (p.username || 'Без ника');
+      achSelect.innerHTML += `<option value="${p.id}">${displayName}</option>`;
+      salSelect.innerHTML += `<option value="${p.id}">${displayName}</option>`;
 
       const userTwinks = (twinks || []).filter(t => t.user_id === p.id);
-      let twinksHtml = userTwinks.length > 0 ? userTwinks.map(t => `${getClassIcon(t.class)} ${t.nickname} (${t.class || 'без класса'})`).join(', ') : 'Нет персонажей';
+      const twinksHtml = userTwinks.length > 0
+        ? userTwinks.map(t => `${getClassIcon(t.class)} ${t.nickname} (${t.class || 'без класса'})`).join(', ')
+        : 'Нет персонажей';
 
       let partyOptions = '<option value="">Без пака</option>';
       allParties.forEach(pt => { partyOptions += `<option value="${pt.id}" ${p.party_id === pt.id ? 'selected' : ''}>${pt.name}</option>`; });
 
-      // Кнопки ролей — только для admin (главный), ПЛ их не видит
-      let roleButtons = currentRole === 'admin' ? `<div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      const roleButtons = currentRole === 'admin' ? `<div style="display: flex; gap: 8px; flex-wrap: wrap;">
           <button class="btn btn-small" onclick="changeRole('${p.id}', 'member')">Рядовой</button>
           <button class="btn btn-small" onclick="changeRole('${p.id}', 'pl')" style="border-color: #0088cc; color: #0088cc;">ПЛ</button>
           <button class="btn btn-small" onclick="changeRole('${p.id}', 'admin')" style="border-color: var(--accent); color: var(--accent);">Админ</button>
         </div>` : `<span style="color: var(--muted); font-size: 0.85rem;">(Только Админ меняет права)</span>`;
 
-      list.innerHTML += `
-        <div class="user-list-item" style="flex-direction: column; align-items: stretch; gap: 10px;">
+      allUsersCache.push(`
+        <div class="user-list-item" data-role="${p.role || 'member'}" data-party="${p.party_id || ''}" data-name="${displayName.toLowerCase()}" style="flex-direction: column; align-items: stretch; gap: 10px;">
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
             <div>
               <strong style="font-size: 1.2rem;">${displayName}</strong>
@@ -314,8 +332,36 @@
             <div style="flex: 1; min-width: 120px; display: flex; align-items: flex-end;"><button class="btn btn-small" style="width: 100%; height: 40px;" onclick="saveUserMeta('${p.id}')">Сохранить</button></div>
             <div style="flex: 1; min-width: 120px; display: flex; align-items: flex-end;"><button class="btn btn-small btn-danger" style="width: 100%; height: 40px;" onclick="deleteProfile('${p.id}')">Удалить</button></div>
           </div>
-        </div>`;
+        </div>`);
     });
+
+    filterUsers(currentFilter);
+  }
+
+  function filterUsers(filter, btn) {
+    currentFilter = filter || currentFilter;
+    if (btn) {
+      document.querySelectorAll('.tab-filter').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    const search = (document.getElementById('user-search').value || '').toLowerCase().trim();
+    const list = document.getElementById('users-admin-list');
+    const filtered = allUsersCache.filter(html => {
+      const temp = document.createElement('div');
+      temp.innerHTML = html;
+      const item = temp.firstElementChild;
+      const role = item.getAttribute('data-role');
+      const party = item.getAttribute('data-party');
+      const name = item.getAttribute('data-name');
+
+      if (filter === 'member' && role !== 'member') return false;
+      if (filter === 'pl' && role !== 'pl') return false;
+      if (filter === 'admin' && role !== 'admin') return false;
+      if (filter === 'noparty' && party !== '') return false;
+      if (search && !name.includes(search)) return false;
+      return true;
+    });
+    list.innerHTML = filtered.length > 0 ? filtered.join('') : '<p class="empty-msg">Никого не найдено.</p>';
   }
 
   async function addKmVisit(userId, currentVisits, change) {
