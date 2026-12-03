@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
 <title>Личный кабинет — GangSquad</title>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
@@ -48,10 +49,13 @@
   .list-item:hover { border-color: var(--border-strong); }
   .list-item strong { color: #fff; font-size: 1.1em; font-family: 'Cinzel', serif;}
   .list-item > div > span:not(.badge) { color: var(--muted); font-size: 0.9em; }
+  .list-item .member-class-inline { color: var(--muted); font-size: 0.85em; font-style: italic; display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; }
   .achievement-card { background: rgba(0, 255, 100, 0.05); padding: 20px; margin-bottom: 10px; border-radius: 8px; border-left: 4px solid #00ff55; border-right: 1px solid rgba(80,200,120,0.2); }
   .achievement-card h4 { color: #00ff55; margin: 0 0 5px 0; font-size: 1.2rem; font-family: 'Cinzel', serif;}
   .salary-card { background: rgba(0, 136, 204, 0.05); padding: 20px; margin-bottom: 10px; border-radius: 8px; border-left: 4px solid #0088cc; border-right: 1px solid rgba(0,136,204,0.2); }
   .salary-card h4 { color: #00a0eb; margin: 0 0 5px 0; font-size: 1.2rem; font-family: 'Cinzel', serif;}
+  .search-input { width: 100%; padding: 12px; background: rgba(0,0,0,0.6); border: 1px solid var(--border); color: var(--accent); border-radius: 5px; font-family: 'Inter', sans-serif; font-size: 1rem; margin-bottom: 15px; }
+  .search-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 10px rgba(57, 255, 20, 0.3); }
 </style>
 </head>
 <body>
@@ -128,6 +132,7 @@
 
   <div id="tab-clan" class="tab-content">
     <h2>Все сокланы</h2>
+    <input type="text" id="clan-search" class="search-input" placeholder="Поиск по нику..." oninput="renderClanMembers()">
     <div id="clan-members-list">Загрузка...</div>
   </div>
 
@@ -153,6 +158,7 @@
   let currentUser = null;
   let currentProfile = null;
   let allMyTwinks = [];
+  let allClanMembersCache = [];
 
   window.openTab = function(tabId, btn) {
     document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
@@ -221,7 +227,6 @@
     const clsName = t.class || 'Класс не указан';
     const toggleClass = isMain ? 'toggle-main is-main' : 'toggle-main';
     const toggleText = isMain ? 'ОСНОВА' : 'ТВИН';
-    const toggleOnClick = isMain ? '' : `onclick="setAsMain(${t.id})" style="cursor:pointer;"`;
     const toggleCursor = isMain ? 'cursor:default;' : '';
     return `
       <div class="char-card ${isMain ? 'main' : ''}">
@@ -245,12 +250,9 @@
   async function setAsMain(twinkId) {
     if (!currentUser) return;
     if (!confirm('Сделать этого персонажа основой? Текущая основа станет твином.')) return;
-    // Снимаем is_main со всех
     await supabaseClient.from('twinks').update({ is_main: false }).eq('user_id', currentUser.id);
-    // Ставим is_main на выбранного
     const { data: updated, error } = await supabaseClient.from('twinks').update({ is_main: true }).eq('id', twinkId).select('*').single();
     if (error) { showToast('Ошибка: ' + error.message, 'error'); return; }
-    // Обновляем ingame_name в профиле
     if (updated) {
       await supabaseClient.from('profiles').update({ ingame_name: updated.nickname }).eq('id', currentUser.id);
     }
@@ -300,11 +302,22 @@
     partyInfo.innerHTML = `<h3>Название: <span style="color:#50c878;">${party ? party.name : 'Не найдено'}</span></h3>`;
     const { data: members, error } = await supabaseClient.from('profiles').select('*').eq('party_id', currentProfile.party_id);
     if (error || !members) { membersList.innerHTML = '<p class="empty-msg">Ошибка загрузки участников пака.</p>'; return; }
+
+    // Подтянем классы участников из twinks (main)
+    const memberIds = members.map(m => m.id);
+    let mainClasses = {};
+    if (memberIds.length > 0) {
+      const { data: tw } = await supabaseClient.from('twinks').select('user_id, class, is_main').in('user_id', memberIds).eq('is_main', true);
+      (tw || []).forEach(t => { mainClasses[t.user_id] = t.class; });
+    }
+
     membersList.innerHTML = '';
     members.forEach(m => {
-      const displayName = (m.ingame_name && m.ingame_name.trim() !== '') ? m.ingame_name : ((m.username && m.username.trim() !== '') ? m.username : 'Без ника');
+      const displayName = getDisplayName(m);
       const roleText = m.role === 'admin' ? '<span class="badge badge-leader">АДМИН</span>' : (m.role === 'pl' ? '<span class="badge badge-role">ПЛ</span>' : '');
-      membersList.innerHTML += `<div class="list-item"><div><strong>${displayName}</strong> ${roleText}</div></div>`;
+      const cls = mainClasses[m.id];
+      const clsHtml = cls ? `<span class="member-class-inline">${getClassIcon(cls)} ${cls}</span>` : '';
+      membersList.innerHTML += `<div class="list-item"><div><strong>${displayName}</strong>${clsHtml} ${roleText}</div></div>`;
     });
   }
 
@@ -312,9 +325,21 @@
     const list = document.getElementById('clan-members-list');
     const { data: members, error } = await supabaseClient.from('profiles').select('id, ingame_name, username, role, party_id, km_visits').order('username', { ascending: true });
     if (error || !members) { list.innerHTML = '<p class="empty-msg">Ошибка загрузки сокланов.</p>'; return; }
+    allClanMembersCache = members;
+    renderClanMembers();
+  }
+
+  function renderClanMembers() {
+    const list = document.getElementById('clan-members-list');
+    const search = (document.getElementById('clan-search')?.value || '').toLowerCase().trim();
+    const filtered = allClanMembersCache.filter(m => {
+      if (!search) return true;
+      return getDisplayName(m).toLowerCase().includes(search);
+    });
+    if (filtered.length === 0) { list.innerHTML = '<p class="empty-msg">Никого не найдено.</p>'; return; }
     list.innerHTML = '';
-    members.forEach(m => {
-      const displayName = (m.ingame_name && m.ingame_name.trim() !== '') ? m.ingame_name : ((m.username && m.username.trim() !== '') ? m.username : 'Без ника');
+    filtered.forEach(m => {
+      const displayName = getDisplayName(m);
       let roleBadge = '';
       if (m.role === 'admin') roleBadge = '<span class="badge badge-leader">АДМИН</span>';
       else if (m.role === 'pl') roleBadge = '<span class="badge badge-role">ПЛ</span>';
