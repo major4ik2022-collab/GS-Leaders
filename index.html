@@ -76,16 +76,6 @@
   .card:hover { border-color: var(--accent); transform: translateY(-4px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), var(--glow); }
   .card p { color: var(--muted); font-size: 0.93rem; }
 
-  .admin-panel { display: none; background: rgba(0,0,0,0.7); border: 1px solid var(--accent); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
-  .admin-panel h3 { color: var(--accent); margin-bottom: 15px; font-size: 1.1rem; }
-  .admin-controls { display: flex; gap: 10px; flex-wrap: wrap; }
-  .admin-controls select, .admin-controls button { padding: 10px; border-radius: 5px; font-family: 'Inter', sans-serif; font-size: 0.9rem; }
-  .admin-controls select { background: rgba(0,0,0,0.8); border: 1px solid var(--border); color: var(--accent); flex-grow: 1; }
-  .btn-admin { background: transparent; border: 1px solid var(--border-strong); color: var(--accent); cursor: pointer; transition: all .2s; font-weight: 600; }
-  .btn-admin:hover { background: var(--accent); color: #000; box-shadow: var(--glow); }
-  .btn-dead { border-color: #e74c3c; color: #e74c3c; }
-  .btn-dead:hover { background: #e74c3c; color: #fff; box-shadow: 0 0 15px rgba(231, 76, 60, 0.5); }
-
   .table-container { width: 100%; overflow-x: auto; margin-top: 1.5rem; background: rgba(0,0,0,0.4); border-radius: 12px; border: 1px solid var(--border); }
   table { width: 100%; border-collapse: collapse; text-align: left; }
   th, td { padding: 15px 20px; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
@@ -241,18 +231,10 @@
 
   <section id="epics" class="container">
     <h2>Расписание Эпических Боссов (GMT+3)</h2>
-    <div class="admin-panel" id="adminPanel">
-      <h3>⚙️ Панель управления таймерами</h3>
-      <div class="admin-controls">
-        <select id="admin-boss-select"><option value="">Выберите босса...</option></select>
-        <button class="btn-admin" onclick="setBossStatus('alive')">✅ Жив (Респ)</button>
-        <button class="btn-admin btn-dead" onclick="setBossStatus('dead')">💀 Мертв (Убит)</button>
-      </div>
-    </div>
-    <p style="color: var(--muted); margin-bottom: 1rem;">Таймеры обновляются автоматически.</p>
+    <p style="color: var(--muted); margin-bottom: 1rem;">Таймеры обновляются автоматически по расписанию.</p>
     <div class="table-container">
       <table>
-        <thead><tr><th>Босс</th><th>Ур.</th><th>Статус</th><th>Таймер до респа</th></tr></thead>
+        <thead><tr><th>Босс</th><th>Ур.</th><th>День респа</th><th>Время респа</th><th>Статус</th></tr></thead>
         <tbody id="boss-timer-body"></tbody>
       </table>
     </div>
@@ -327,89 +309,121 @@
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   document.getElementById('year').textContent = new Date().getFullYear();
 
-  // --- ЛОГИКА ТАЙМЕРОВ (ЧЕРЕЗ БАЗУ ДАННЫХ) ---
+  // --- ЛОГИКА ТАЙМЕРОВ (АВТОМАТ ПО ДАТАМ) ---
+  // day: 0 - Вс, 1 - Пн, 2 - Вт, 3 - Ср, 4 - Чт, 5 - Пт, 6 - Сб
+  // time: начало окна (например 21:15, если респ 21:30 +-15)
   const bossesData = [
-    { id: 'qa', name: '👑 Queen Ant', lvl: 85, respawnMinutes: 60 },
-    { id: 'valakas', name: '🔥 Valakas', lvl: 85, respawnMinutes: 180 },
-    { id: 'antharas', name: '🐉 Antharas', lvl: 85, respawnMinutes: 4320 },
-    { id: 'baium', name: '⚡ Baium', lvl: 83, respawnMinutes: 2880 },
-    { id: 'orfen', name: '🌊 Orfen', lvl: 85, respawnMinutes: 180 },
-    { id: 'beleth', name: '👻 Beleth', lvl: 85, respawnMinutes: 2880 },
-    { id: 'core', name: '💎 Core', lvl: 85, respawnMinutes: 1440 }
+    // Эпические (по твоему скриншоту)
+    { id: 'qa', name: '👑 Queen Ant', lvl: 85, day: 6, time: '20:15', respawnMin: 30 }, // Сб 20:30 - 15 мин
+    { id: 'antharas', name: '🐉 Antharas', lvl: 85, day: 6, time: '21:15', respawnMin: 30 }, // Сб 21:30 - 15 мин
+    { id: 'baium', name: '⚡ Baium', lvl: 83, day: 0, time: '20:15', respawnMin: 30 }, // Вс 20:30 - 15 мин
+    { id: 'orfen', name: '🌊 Orfen', lvl: 85, day: 0, time: '21:15', respawnMin: 30 }, // Вс 21:30 - 15 мин
+    { id: 'beleth', name: '👻 Beleth', lvl: 85, day: 1, time: '20:15', respawnMin: 30 }, // Пн 20:30 - 15 мин
+    { id: 'core', name: '💎 Core', lvl: 85, day: 1, time: '21:15', respawnMin: 30 }, // Пн 21:30 - 15 мин
+    { id: 'valakas', name: '🔥 Valakas', lvl: 85, day: 2, time: '21:15', respawnMin: 30 }, // Вт 21:30 - 15 мин
+
+    // Другие боссы (из скриншота)
+    { id: 'lindvior', name: '🐉 Линдворм', lvl: 85, day: 4, time: '12:15', respawnMin: 30 },
+    { id: 'salamander', name: '🦎 Salamander', lvl: 85, day: 4, time: '19:45', respawnMin: 30 },
+    { id: 'fafurion', name: '🔥 Фафурион', lvl: 85, day: 5, time: '12:15', respawnMin: 30 }
   ];
 
-  let bossStatuses = {}; 
+  function getNextRespawn(dayOfWeek, timeStr) {
+    const now = new Date();
+    const parts = timeStr.split(':');
+    const h = parseInt(parts[0], 10);
+    const m = parseInt(parts[1], 10);
 
-  const selectEl = document.getElementById('admin-boss-select');
-  bossesData.forEach(boss => { selectEl.innerHTML += `<option value="${boss.id}">${boss.name}</option>`; });
-
-  async function loadBossTimers() {
-    const { data, error } = await supabaseClient.from('boss_timers').select('*');
-    if (error) { console.error('Ошибка загрузки таймеров:', error); return; }
+    // Создаем дату на эту неделю
+    let targetDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0, 0);
     
-    bossStatuses = {};
-    bossesData.forEach(boss => {
-      const dbBoss = (data || []).find(b => b.id === boss.id);
-      if (dbBoss) {
-        bossStatuses[boss.id] = { status: dbBoss.status, deadTime: dbBoss.dead_time };
-      } else {
-        bossStatuses[boss.id] = { status: 'alive', deadTime: null };
-      }
-    });
-    renderBossTable();
+    // Вычисляем разницу дней до нужного дня недели
+    let diffDays = dayOfWeek - targetDate.getDay();
+    if (diffDays < 0) diffDays += 7; // Если день уже прошел на этой неделе, переносим на следующую
+    
+    // Добавляем дни
+    targetDate.setDate(targetDate.getDate() + diffDays);
+
+    // Если время респа на сегодня уже прошло, переносим на следующую неделю
+    // Но с учетом 30 минут "живости" босса
+    if (targetDate.getTime() + 30 * 60000 < now.getTime()) {
+       targetDate.setDate(targetDate.getDate() + 7);
+    }
+
+    return targetDate.getTime();
   }
 
   function renderBossTable() {
     const tbody = document.getElementById('boss-timer-body');
     if (!tbody) return;
     tbody.innerHTML = '';
+    
     bossesData.forEach(boss => {
-      const state = bossStatuses[boss.id] || { status: 'alive', deadTime: null };
-      let statusHtml = state.status === 'alive' || !state.deadTime ? `<span class="timer alive">🔴 ПОЯВИЛСЯ!</span>` : `<span class="timer" id="timer-${boss.id}">Расчет...</span>`;
-      let statusText = state.status === 'dead' ? 'Убит' : 'В игре';
-      tbody.innerHTML += `<tr><td data-label="Босс"><strong style="color: #fff;">${boss.name}</strong></td><td data-label="Ур.">${boss.lvl}</td><td data-label="Статус" style="color: var(--muted); font-size: 0.9em;">${statusText}</td><td data-label="Таймер">${statusHtml}</td></tr>`;
+      const nextRespawnTime = getNextRespawn(boss.day, boss.time);
+      const now = Date.now();
+      
+      // Если до респа осталось меньше 30 минут (или мы в окне), значит он жив
+      const isAlive = (nextRespawnTime - now) <= (boss.respawnMin * 60 * 1000) && (nextRespawnTime - now) > 0;
+      
+      let statusHtml = '';
+      let statusText = '';
+      let dayName = '';
+      
+      // Красивое название дня
+      if (boss.day === 6) dayName = 'Суббота';
+      else if (boss.day === 0) dayName = 'Воскресенье';
+      else if (boss.day === 1) dayName = 'Понедельник';
+      else if (boss.day === 2) dayName = 'Вторник';
+      else if (boss.day === 4) dayName = 'Четверг';
+      else if (boss.day === 5) dayName = 'Пятница';
+
+      // Форматирование даты
+      const dateFormatted = new Date(nextRespawnTime).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
+
+      if (isAlive) {
+         statusHtml = `<span class="timer alive">🔴 ПОЯВИЛСЯ!</span>`;
+         statusText = 'В игре';
+      } else {
+         statusHtml = `<span class="timer" id="timer-${boss.id}">Расчет...</span>`;
+         statusText = 'Убит';
+      }
+
+      tbody.innerHTML += `<tr><td data-label="Босс"><strong style="color: #fff;">${boss.name}</strong></td><td data-label="Ур.">${boss.lvl}</td><td data-label="День">${dayName} (${dateFormatted})</td><td data-label="Время">${boss.time}</td><td data-label="Статус">${statusHtml}</td></tr>`;
     });
+    
     updateTimers();
   }
 
   function updateTimers() {
     const now = Date.now();
     bossesData.forEach(boss => {
-      const state = bossStatuses[boss.id];
-      if (!state) return;
       const el = document.getElementById(`timer-${boss.id}`);
-      if (state.status === 'dead' && state.deadTime && el) {
-        const diff = (state.deadTime + (boss.respawnMinutes * 60 * 1000)) - now;
+      if (el) {
+        const nextRespawnTime = getNextRespawn(boss.day, boss.time);
+        const diff = nextRespawnTime - now;
+        
         if (diff <= 0) {
-          el.innerHTML = '🔴 ПОЯВИЛСЯ!'; el.className = 'timer alive';
-          supabaseClient.from('boss_timers').update({ status: 'alive', dead_time: null }).eq('id', boss.id).then(() => loadBossTimers());
-        } else {
-          const d = Math.floor(diff / (1000 * 60 * 60 * 24)), h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)), m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60)), s = Math.floor((diff % (1000 * 60)) / 1000);
-          let timeStr = '';
-          if (d > 0) timeStr += `${d}д `;
-          if (h > 0) timeStr += `${h}ч `;
-          timeStr += `${m}м ${s}с`;
-          el.innerHTML = timeStr;
+           // Если время пришло, принудительно перерисовываем
+           renderBossTable(); 
+           return;
         }
+
+        const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const s = Math.floor((diff % (1000 * 60)) / 1000);
+        
+        let timeStr = '';
+        if (d > 0) timeStr += `${d}д `;
+        if (h > 0) timeStr += `${h}ч `;
+        timeStr += `${m}м ${s}с`;
+        el.innerHTML = timeStr;
       }
     });
   }
 
-  async function setBossStatus(type) {
-    const bossId = selectEl.value;
-    if (!bossId) { alert('Выберите босса!'); return; }
-    const payload = type === 'dead' ? { status: 'dead', dead_time: Date.now() } : { status: 'alive', dead_time: null };
-    const { error } = await supabaseClient.from('boss_timers').upsert({ id: bossId, ...payload });
-    if (error) alert('Ошибка сохранения: ' + error.message);
-    else loadBossTimers();
-  }
-
-  const urlParams = new URLSearchParams(window.location.search);
-  if (urlParams.get('admin') === '1') document.getElementById('adminPanel').style.display = 'block';
-
-  loadBossTimers();
+  renderBossTable();
   setInterval(updateTimers, 1000);
-  setInterval(loadBossTimers, 30000);
 
   // --- ЗАГРУЗКА ПАКОВ ---
   function getClassIcon(className) {
