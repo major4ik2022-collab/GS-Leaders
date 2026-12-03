@@ -177,10 +177,14 @@
                 <option value="Осада Шутгарта" data-time="20:00" data-window="0">🏰 Осада Шутгарта</option>
                 <option value="Территориальная война (ТВ)" data-time="17:45" data-window="0" data-sunday="true">⚔️ Территориальная война (ТВ)</option>
               </optgroup>
+              <optgroup label="🏆 Олимпиада">
+                <option value="Олимпиада (Обычный режим)" data-time="18:00" data-window="0">🏆 Олимпиада (Пн-Вс, 18:00)</option>
+                <option value="Олимпиада 3х3" data-time="12:00" data-window="0" data-days="4,0">⚔️ Олимпиада 3х3 (Чт, Вс, 12:00)</option>
+                <option value="Ивент Олимпиады" data-time="19:00" data-window="0" data-days="6">🎉 Ивент Олимпиады (Сб, 19:00)</option>
+              </optgroup>
               <optgroup label="🛡️ Клановые мероприятия">
                 <option value="КМ (Клановый Митинг)" data-time="20:00" data-window="0">🛡️ КМ (Клановый Митинг)</option>
                 <option value="Фарм инстансов" data-time="20:00" data-window="0">🕸️ Фарм инстансов</option>
-                <option value="Олимпиада" data-time="20:00" data-window="0">🏆 Олимпиада</option>
               </optgroup>
             </select>
           </div>
@@ -202,7 +206,7 @@
             <button type="submit" class="btn" style="width: 100%; height: 42px;">Создать событие</button>
           </div>
         </div>
-        <p style="color: var(--muted); font-size: 0.8rem; margin-top: 10px;">💡 Для эпиков время выставляется на начало окна респа (за 15 минут до указанного времени). Для ТВ — ближайшее воскресенье.</p>
+        <p style="color: var(--muted); font-size: 0.8rem; margin-top: 10px;">💡 Для эпиков время выставляется на начало окна респа (за 15 минут до указанного времени). Для ТВ и Олимпиады — на ближайший нужный день.</p>
       </form>
       
       <h3>Существующие события</h3>
@@ -293,35 +297,44 @@
     const defaultTime = selectedOption.getAttribute('data-time');
     const windowMinutes = parseInt(selectedOption.getAttribute('data-window') || '0', 10);
     const isSunday = selectedOption.getAttribute('data-sunday') === 'true';
+    const allowedDaysStr = selectedOption.getAttribute('data-days');
     
     if (!defaultTime) return; // Если время не задано, ничего не делаем
 
     // Получаем текущее время по МСК
-    const nowMsk = new Date(new Date().toLocaleString("en-US", {timeZone: "Europe/Moscow"}));
+    let targetDate = new Date(new Date().toLocaleString("en-US", {timeZone: "Europe/Moscow"}));
     
-    // Создаем объект даты для выбранного времени сегодня
+    // Устанавливаем нужное время
     const [targetHours, targetMinutes] = defaultTime.split(':').map(Number);
-    let targetDate = new Date(nowMsk);
     targetDate.setHours(targetHours, targetMinutes, 0, 0);
 
-    // Если время уже прошло (или до него меньше 30 минут), ставим на завтра
-    if (targetDate <= nowMsk) {
-      targetDate.setDate(targetDate.getDate() + 1);
-    }
-
-    // Если это ТВ, ищем ближайшее воскресенье
+    // Логика для ТВ (только воскресенье)
     if (isSunday) {
-      while (targetDate.getDay() !== 0) { // 0 - это воскресенье
+      while (targetDate.getDay() !== 0) { // 0 - воскресенье
         targetDate.setDate(targetDate.getDate() + 1);
       }
-      // Если сегодня воскресенье, но время ТВ уже прошло, ставим на следующее воскресенье
-      if (targetDate.getDate() === nowMsk.getDate() && targetDate <= nowMsk) {
+      if (targetDate.getDate() === new Date().getDate() && targetDate <= new Date()) {
         targetDate.setDate(targetDate.getDate() + 7);
+      }
+    } 
+    // Логика для Олимпиады (конкретные дни)
+    else if (allowedDaysStr) {
+      const allowedDays = allowedDaysStr.split(',').map(Number);
+      let daysAdded = 0;
+      while (!allowedDays.includes(targetDate.getDay()) || targetDate <= new Date()) {
+        targetDate.setDate(targetDate.getDate() + 1);
+        daysAdded++;
+        if (daysAdded > 7) break; // Защита от зависания
+      }
+    }
+    // Обычная логика (если время прошло, ставим на завтра)
+    else {
+      if (targetDate <= new Date()) {
+        targetDate.setDate(targetDate.getDate() + 1);
       }
     }
 
-    // Вычитаем окно респа, чтобы поставить на начало окна
-    // (например, если респ 20:30, а окно 15 минут, то ставим 20:15)
+    // Вычитаем окно респа (для эпиков)
     targetDate.setMinutes(targetDate.getMinutes() - windowMinutes);
 
     // Форматируем дату и время для инпутов
@@ -339,10 +352,10 @@
     let descText = `Сбор в Mumble за 30 минут до старта. `;
     
     if (isSunday) {
-      // Для ТВ добавляем предупреждение
       descText += `Регистрация на ТВ закрывается в 18:15 МСК (само ТВ начинается в 18:30).`;
+    } else if (allowedDaysStr) {
+      descText += `Ивент начинается в ${defaultTime} МСК.`;
     } else {
-      // Для остальных событий
       let windowText = windowMinutes > 0 ? ` (окно ±${windowMinutes} мин)` : '';
       descText += `Респаун: ${defaultTime}${windowText} МСК.`;
     }
@@ -618,7 +631,6 @@
       return;
     }
 
-    // Создаем ISO строку, прибавляя смещение МСК (+3 часа), чтобы время не съехало
     const dateTimeString = `${date}T${time}:00+03:00`;
 
     const { error } = await supabaseClient.from('events').insert([{ 
@@ -635,7 +647,6 @@
     alert('Событие добавлено!'); 
     document.getElementById('create-event-form').reset(); 
     
-    // Возвращаем значения по умолчанию (сегодня + 30 минут по МСК)
     document.getElementById('event-date').value = getTodayMsk();
     const nowMsk = new Date(new Date().toLocaleString("en-US", {timeZone: "Europe/Moscow"}));
     nowMsk.setMinutes(nowMsk.getMinutes() + 30);
@@ -655,7 +666,6 @@
     
     list.innerHTML = '';
     data.forEach(ev => {
-      // Форматируем дату для отображения по МСК
       const dateObj = new Date(ev.event_date);
       const dateFormatted = dateObj.toLocaleString('ru-RU', { timeZone: 'Europe/Moscow', dateStyle: 'medium', timeStyle: 'short' });
       
