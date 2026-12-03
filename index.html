@@ -53,14 +53,13 @@
     gap: 10px;
     max-width: 340px;
     width: calc(100% - 32px);
-    max-height: calc(100vh - 120px); /* Ограничение высоты, чтобы не вылезать за экран */
-    overflow-y: auto; /* Внутренний скролл, если событий много */
-    pointer-events: auto; /* Разрешаем скролл */
-    padding-right: 5px; /* Отступ под скроллбар */
+    max-height: calc(100vh - 120px);
+    overflow-y: auto;
+    pointer-events: auto;
+    padding-right: 5px;
     scrollbar-width: thin;
     scrollbar-color: var(--accent) rgba(0,0,0,0.3);
   }
-  /* Кастомный скроллбар для Webkit (Chrome, Safari, Edge) */
   .events-banner::-webkit-scrollbar { width: 6px; }
   .events-banner::-webkit-scrollbar-track { background: rgba(0,0,0,0.3); border-radius: 3px; }
   .events-banner::-webkit-scrollbar-thumb { background: rgba(57, 255, 20, 0.4); border-radius: 3px; }
@@ -80,7 +79,7 @@
     position: relative;
     overflow: hidden;
     animation: bannerIn .35s ease-out;
-    flex-shrink: 0; /* Чтобы карточки не сжимались при переполнении */
+    flex-shrink: 0;
   }
   .event-mini-card::before {
     content: '';
@@ -293,7 +292,8 @@
     <div style="display: flex; gap: 10px; align-items: center;">
       <div id="guest-buttons" style="display: none;"><button onclick="openAuth('login')" class="btn" style="border-color: #fff; color: #fff;">Войти</button></div>
       <div id="user-buttons" style="display: none; gap: 10px;">
-        <a href="profile.html" class="btn" style="border-color: var(--accent); color: var(--accent);">Личный кабинет</a>
+        <!-- Убрали инлайн-стили, добавили btn-primary для зеленого ховера -->
+        <a href="profile.html" class="btn btn-primary">Личный кабинет</a>
         <button onclick="doLogout()" class="btn" style="border-color: #e74c3c; color: #e74c3c;">Выйти</button>
       </div>
     </div>
@@ -634,7 +634,6 @@
   // ПЛАШКА БЛИЖАЙШИХ СОБЫТИЙ (ВСЕ, левый верхний угол)
   // ============================================================
 
-  // SVG-заглушки (если нет файлов .jpg)
   const EVENT_ART = {
     orfen: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><radialGradient id="o1" cx="50%" cy="50%" r="70%"><stop offset="0%" stop-color="#0088cc"/><stop offset="60%" stop-color="#001a33"/><stop offset="100%" stop-color="#000"/></radialGradient></defs><rect width="120" height="120" fill="url(#o1)"/><path d="M60 30 Q80 40 85 60 Q80 80 60 85 Q40 80 35 60 Q40 40 60 30 Z" fill="#00e0ff" opacity="0.8"/><path d="M45 55 Q60 50 75 55" stroke="#001a33" stroke-width="3" fill="none"/><circle cx="50" cy="50" r="3" fill="#fff"/><circle cx="70" cy="50" r="3" fill="#fff"/><path d="M30 90 Q40 80 50 90 Q60 80 70 90 Q80 80 90 90" stroke="#00e0ff" stroke-width="2" fill="none"/></svg>`,
     beleth: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><radialGradient id="be1" cx="50%" cy="50%" r="70%"><stop offset="0%" stop-color="#6a00ff"/><stop offset="60%" stop-color="#1a0033"/><stop offset="100%" stop-color="#000"/></radialGradient></defs><rect width="120" height="120" fill="url(#be1)"/><path d="M60 25 Q75 35 75 55 Q75 75 60 85 Q45 75 45 55 Q45 35 60 25 Z" fill="#b080ff" opacity="0.8"/><circle cx="52" cy="50" r="3" fill="#ff00ff"/><circle cx="68" cy="50" r="3" fill="#ff00ff"/><path d="M50 65 Q60 60 70 65" stroke="#1a0033" stroke-width="2" fill="none"/><path d="M40 30 Q60 10 80 30" stroke="#b080ff" stroke-width="2" fill="none" opacity="0.6"/></svg>`,
@@ -647,7 +646,6 @@
     default: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><radialGradient id="de1" cx="50%" cy="50%" r="70%"><stop offset="0%" stop-color="#39ff14"/><stop offset="60%" stop-color="#0a1a0a"/><stop offset="100%" stop-color="#000"/></radialGradient></defs><rect width="120" height="120" fill="url(#de1)"/><circle cx="60" cy="55" r="25" fill="none" stroke="#39ff14" stroke-width="3"/><path d="M50 45 Q60 50 70 45 M50 65 Q60 70 70 65" stroke="#39ff14" stroke-width="3" fill="none"/><circle cx="50" cy="50" r="4" fill="#39ff14"/><circle cx="70" cy="50" r="4" fill="#39ff14"/></svg>`
   };
 
-  // Ищет локальную картинку (.jpg), если нет — возвращает SVG-заглушку
   function getEventArt(title) {
     const t = (title || '').toLowerCase();
     let file = '';
@@ -666,13 +664,12 @@
     else if (t.includes('фафурион') || t.includes('саламандр') || t.includes('линдворм')) return EVENT_ART.dragon;
     else return EVENT_ART.default;
 
-    // Если есть файл — возвращаем img. Если не загрузится (onerror) — заменится на fallback SVG.
     const fallback = file === 'valakas.jpg' ? EVENT_ART.dragon : (file === 'antharas.jpg' ? EVENT_ART.dragon : (file === 'baium.jpg' ? EVENT_ART.beleth : EVENT_ART.default));
     return `<img src="${file}" alt="${title}" onerror="this.outerHTML='${fallback.replace(/'/g, "\\'")}'">`;
   }
 
-  let bannerEvents = [];       // будущие события (теперь ВСЕ)
-  let bannerClosedIds = [];    // закрытые на этой странице (перезагрузка — сброс)
+  let bannerEvents = [];
+  let bannerClosedIds = [];
 
   async function loadEventsBanner() {
     try {
@@ -680,7 +677,6 @@
       if (error || !data) return;
       const now = Date.now();
       
-      // Берем ВСЕ будущие события (убрали .slice(0, 3))
       bannerEvents = data.filter(ev => {
         const t = new Date(ev.event_date).getTime();
         return !isNaN(t) && t > now;
@@ -735,7 +731,6 @@
       if (isNaN(time)) return;
       const diff = time - now;
       if (diff <= 0) {
-        // Событие прошло — убираем карточку и из списка
         card.remove();
         bannerEvents = bannerEvents.filter(ev => String(ev.id) !== String(id));
         return;
@@ -758,10 +753,8 @@
     if (container && container.children.length === 0) container.innerHTML = '';
   }
 
-  // Первичная загрузка + обновление таймеров каждую секунду
   loadEventsBanner();
   setInterval(tickBanner, 1000);
-  // Периодически перезапрашиваем события (раз в 60 сек), чтобы подхватить новые
   setInterval(loadEventsBanner, 60000);
 </script>
 </body>
