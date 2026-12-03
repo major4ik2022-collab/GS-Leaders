@@ -35,7 +35,7 @@
   .event-mini-card { display: flex; align-items: stretch; gap: 12px; background: linear-gradient(135deg, rgba(57, 255, 20, 0.08) 0%, rgba(0, 0, 0, 0.75) 70%); border: 1px solid var(--border-strong); border-radius: 12px; padding: 10px; backdrop-filter: blur(10px); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6), 0 0 20px rgba(57, 255, 20, 0.12); position: relative; overflow: hidden; animation: bannerIn .35s ease-out; flex-shrink: 0; }
   .event-mini-card::before { content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
   .event-mini-img { width: 76px; height: 76px; flex-shrink: 0; border-radius: 8px; overflow: hidden; border: 1px solid var(--border-strong); background: #000; box-shadow: inset 0 0 15px rgba(57, 255, 20, 0.2); }
-  .event-mini-img img, .event-mini-img svg { width: 100%; height: 100%; display: block; object-fit: cover; }
+  .event-mini-img img { width: 100%; height: 100%; display: block; object-fit: cover; }
   .event-mini-body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding-right: 18px; }
   .event-mini-title { font-family: 'Cinzel', serif; color: #fff; font-size: 0.92rem; font-weight: 700; letter-spacing: 0.04em; text-shadow: 0 0 8px rgba(57, 255, 20, 0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .event-mini-date { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; }
@@ -126,9 +126,13 @@
     #epics td::before { content: attr(data-label); color: var(--muted); font-size: 0.75rem; text-transform: uppercase; flex-shrink: 0; }
   }
   
-  /* Стили для фото босса */
+  /* Стили для фото */
   .boss-img { width: 60px; height: 60px; border-radius: 6px; object-fit: cover; border: 1px solid var(--border-strong); box-shadow: 0 0 10px rgba(57, 255, 20, 0.2); display: block; }
   .boss-img-fallback { width: 60px; height: 60px; border-radius: 6px; background: rgba(57, 255, 20, 0.1); border: 1px solid var(--border-strong); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; box-shadow: 0 0 10px rgba(57, 255, 20, 0.2); }
+  
+  /* Стили для фото в плашках событий */
+  .event-mini-img img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
+  .event-mini-img .fallback { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 2rem; color: var(--accent); }
 </style>
 </head>
 <body>
@@ -248,6 +252,12 @@
     <span class="modal-close" onclick="closeModal()">&times;</span>
     <div class="modal-title">Оформление заявки</div>
     <div class="modal-subtitle" id="modal-type-text">Соло-игрок</div>
+    
+    <!-- Картинка в модальном окне -->
+    <div id="modal-image-container" style="text-align: center; margin-bottom: 20px; display: none;">
+      <img id="modal-image" src="" alt="Event" style="width: 100%; max-height: 180px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border-strong); box-shadow: 0 0 15px rgba(57, 255, 20, 0.2);">
+    </div>
+
     <div class="input-group"><label>Ник в игре</label><input type="text" id="input-nick" placeholder="Введите ваш ник..."></div>
     <div class="input-group"><label>Класс</label><input type="text" id="input-class" placeholder="Например: Hawkeye"></div>
     <div class="input-group"><label>Время онлайна</label><input type="text" id="input-online" placeholder="Например: 20:00 - 23:00"></div>
@@ -268,7 +278,7 @@
   document.getElementById('year').textContent = new Date().getFullYear();
 
   // ============================================
-  // БОССЫ: id для картинки, имя, уровень, день (1=Пн), время респа, окно жизни (мин)
+  // БОССЫ: id (для картинок), имя, уровень, день (1=Пн), время, окно жизни
   // ============================================
   const bossesData = [
     { id: 'salamandr', name: '🦎 Саламандр',    lvl: 85, day: 1, time: '20:00', aliveMin: 30 },
@@ -284,6 +294,22 @@
   ];
 
   const DAY_NAMES = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
+
+  // Поиск ID босса по названию события
+  function findBossIdByTitle(title) {
+    const t = title.toLowerCase();
+    if (t.includes('саламандр')) return 'salamandr';
+    if (t.includes('антарас')) return 'antharas';
+    if (t.includes('queen') || t.includes('ак')) return 'aq';
+    if (t.includes('валакас')) return 'valakas';
+    if (t.includes('орфен')) return 'orfen';
+    if (t.includes('линдвиор')) return 'lindvior';
+    if (t.includes('белеф')) return 'beleth';
+    if (t.includes('коре') || t.includes('core')) return 'core';
+    if (t.includes('баюм')) return 'baium';
+    if (t.includes('фафурион')) return 'fafurion';
+    return null;
+  }
 
   function getNextRespawn(dayOfWeek, timeStr) {
     const now = new Date();
@@ -330,7 +356,6 @@
     return { status: 'dead', statusText: '☠️ УБИТ', timerText: `до респа: ${t}`, isAlive: false, respawnTime: weekAhead };
   }
 
-  // Функция для вывода картинки (с заглушкой, если файл не найден)
   function getBossImageHtml(boss) {
     return `<img src="${boss.id}.jpg" alt="${boss.name}" class="boss-img" onerror="this.outerHTML='<div class=\\'boss-img-fallback\\'>${boss.name.split(' ')[0]}</div>'">`;
   }
@@ -399,18 +424,24 @@
           timerText = '🔴 ИДЁТ СЕЙЧАС';
           timerClass += ' alive';
         }
+
+        // Подставляем картинку босса, если нашли совпадение
+        const bossId = findBossIdByTitle(ev.title);
+        const imgHtml = bossId 
+          ? `<img src="${bossId}.jpg" onerror="this.outerHTML='<div class=\\'fallback\\'>⚔️</div>'">` 
+          : `<div class="fallback">⚔️</div>`;
         
         banner.innerHTML += `
-          <div class="event-mini-card" data-event-id="${ev.id}">
+          <div class="event-mini-card" data-event-id="${ev.id}" onclick="openModal('${ev.title}', false, '${bossId || ''}')" style="cursor:pointer;">
             <div class="event-mini-img">
-              <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:2rem;color:var(--accent);">⚔️</div>
+              ${imgHtml}
             </div>
             <div class="event-mini-body">
               <div class="event-mini-title">${ev.title}</div>
               <div class="event-mini-date">${dateStr} · ${timeStr} МСК</div>
               <div class="${timerClass}">${timerText}</div>
             </div>
-            <button class="event-mini-close" onclick="closeEventBanner(${ev.id})">&times;</button>
+            <button class="event-mini-close" onclick="event.stopPropagation(); closeEventBanner(${ev.id})">&times;</button>
           </div>
         `;
       });
@@ -493,8 +524,28 @@
   loadPartiesForAll();
 
   // ============================================
-  // АВТОРИЗАЦИЯ
+  // АВТОРИЗАЦИЯ и МОДАЛКА
   // ============================================
+  function openModal(type, isGroup, bossId) {
+    document.getElementById('modal-type-text').textContent = type;
+    document.getElementById('group-size-container').style.display = isGroup ? 'block' : 'none';
+    
+    const imgContainer = document.getElementById('modal-image-container');
+    const imgEl = document.getElementById('modal-image');
+    
+    if (bossId) {
+      imgEl.src = `${bossId}.jpg`;
+      imgEl.onerror = () => { imgContainer.style.display = 'none'; };
+      imgContainer.style.display = 'block';
+    } else {
+      imgContainer.style.display = 'none';
+    }
+
+    document.getElementById('joinModal').classList.add('active');
+  }
+  
+  function closeModal() { document.getElementById('joinModal').classList.remove('active'); }
+
   async function doLogin() {
     const email = document.getElementById('login-email').value;
     const pass = document.getElementById('login-pass').value;
@@ -519,12 +570,6 @@
     document.getElementById('login-form').style.display = type === 'login' ? 'block' : 'none';
     document.getElementById('register-form').style.display = type === 'register' ? 'block' : 'none';
   }
-  function openModal(type, isGroup) {
-    document.getElementById('modal-type-text').textContent = type;
-    document.getElementById('group-size-container').style.display = isGroup ? 'block' : 'none';
-    document.getElementById('joinModal').classList.add('active');
-  }
-  function closeModal() { document.getElementById('joinModal').classList.remove('active'); }
   function sendToTG(e, who) {
     e.preventDefault();
     const nick = document.getElementById('input-nick').value;
