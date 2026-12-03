@@ -137,11 +137,11 @@
   .boss-img { width: 60px; height: 60px; border-radius: 6px; object-fit: cover; border: 1px solid var(--border-strong); box-shadow: 0 0 10px rgba(57, 255, 20, 0.2); display: block; }
   .boss-img-fallback { width: 60px; height: 60px; border-radius: 6px; background: rgba(57, 255, 20, 0.1); border: 1px solid var(--border-strong); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; box-shadow: 0 0 10px rgba(57, 255, 20, 0.2); }
 
-  /* ===== Две равные колонки ===== */
+  /* ===== Две колонки: чуть шире, чтобы таймер не обрезался ===== */
   .boss-columns {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 1.5rem;
+    gap: 1rem;
     align-items: start;
   }
   .boss-column-title {
@@ -156,7 +156,6 @@
   }
   .boss-column-title.daily { color: #ffb347; }
 
-  /* Таблица без горизонтального скролла */
   .boss-columns .table-container {
     overflow-x: visible !important;
     width: 100%;
@@ -168,63 +167,66 @@
   }
   .boss-columns th,
   .boss-columns td {
-    padding: 0.4rem 0.3rem;
-    font-size: 0.82rem;
+    padding: 0.35rem 0.2rem;
+    font-size: 0.78rem;
     vertical-align: middle;
     overflow: hidden;
     text-overflow: ellipsis;
   }
   .boss-columns th {
-    font-size: 0.7rem;
+    font-size: 0.66rem;
     color: var(--muted);
     text-transform: uppercase;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.02em;
     text-align: left;
     border-bottom: 1px solid var(--border);
+    white-space: nowrap;
   }
-  /* Колонки с фиксированной шириной, чтобы всё уместилось */
-  .boss-columns th:nth-child(1), .boss-columns td:nth-child(1) { width: 48px; }
-  .boss-columns th:nth-child(2), .boss-columns td:nth-child(2) { width: auto; }
-  .boss-columns th:nth-child(3), .boss-columns td:nth-child(3) { width: 34px; }
-  .boss-columns th:nth-child(4), .boss-columns td:nth-child(4) { width: 44px; }
-  .boss-columns th:nth-child(5), .boss-columns td:nth-child(5) { width: 70px; }
-  .boss-columns th:nth-child(6), .boss-columns td:nth-child(6) { width: 64px; }
-  .boss-columns th:nth-child(7), .boss-columns td:nth-child(7) { width: 96px; }
+  /* Точная ширина колонок: отдаём больше места таймеру */
+  .boss-columns th:nth-child(1), .boss-columns td:nth-child(1) { width: 40px; } /* фото */
+  .boss-columns th:nth-child(2), .boss-columns td:nth-child(2) { width: auto; } /* босс */
+  .boss-columns th:nth-child(3), .boss-columns td:nth-child(3) { width: 28px; } /* ур */
+  .boss-columns th:nth-child(4), .boss-columns td:nth-child(4) { width: 32px; } /* день */
+  .boss-columns th:nth-child(5), .boss-columns td:nth-child(5) { width: 56px; } /* респаун */
+  .boss-columns th:nth-child(6), .boss-columns td:nth-child(6) { width: 56px; } /* статус */
+  .boss-columns th:nth-child(7), .boss-columns td:nth-child(7) { width: 106px; } /* таймер */
 
   .boss-columns td[data-label="Фото"] .boss-img,
   .boss-columns td[data-label="Фото"] .boss-img-fallback {
-    width: 40px; height: 40px; font-size: 1.2rem;
+    width: 34px; height: 34px; font-size: 1rem;
   }
   .boss-columns td[data-label="Босс"] {
-    font-size: 0.85rem;
+    font-size: 0.78rem;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .boss-columns td[data-label="Респаун"] { white-space: nowrap; }
+  .boss-columns td[data-label="Респаун"] { white-space: nowrap; font-size: 0.72rem; }
+  .boss-columns td[data-label="Статус"] { font-size: 0.72rem; white-space: nowrap; }
   .boss-columns td[data-label="Таймер"] {
     font-family: 'Courier New', monospace;
     color: #ff8a8a;
     font-weight: 700;
     font-size: 0.78rem;
     white-space: nowrap;
+    overflow: visible;
   }
   .boss-columns td[data-label="Таймер"] .timer.alive {
     color: var(--accent);
     text-shadow: var(--glow);
   }
-  .boss-columns td[data-label="Статус"] { font-size: 0.78rem; white-space: nowrap; }
 
-  /* На ≤1000px — ещё компактнее */
+  /* На ≤1000px — не сжимаем таймер */
   @media (max-width: 1000px) {
-    .boss-columns th, .boss-columns td { padding: 0.35rem 0.2rem; font-size: 0.78rem; }
-    .boss-columns td[data-label="Таймер"] { font-size: 0.72rem; }
-    .boss-columns th:nth-child(1), .boss-columns td:nth-child(1) { width: 44px; }
-    .boss-columns th:nth-child(5), .boss-columns td:nth-child(5) { width: 64px; }
-    .boss-columns th:nth-child(7), .boss-columns td:nth-child(7) { width: 88px; }
+    .boss-columns th, .boss-columns td { padding: 0.3rem 0.15rem; font-size: 0.74rem; }
+    .boss-columns th:nth-child(1), .boss-columns td:nth-child(1) { width: 36px; }
+    .boss-columns th:nth-child(5), .boss-columns td:nth-child(5) { width: 50px; }
+    .boss-columns th:nth-child(6), .boss-columns td:nth-child(6) { width: 50px; }
+    .boss-columns th:nth-child(7), .boss-columns td:nth-child(7) { width: 100px; }
+    .boss-columns td[data-label="Таймер"] { font-size: 0.74rem; }
   }
 
-  /* На ≤900px — одна колонка, таблицы снова просторные */
+  /* На ≤900px — одна колонка */
   @media (max-width: 900px) {
     .boss-columns { grid-template-columns: 1fr; gap: 2rem; }
     .boss-columns table { table-layout: auto; }
@@ -400,7 +402,7 @@
   });
 
   // ============================================
-  // БОССЫ — строго по скриншоту
+  // БОССЫ
   // ============================================
 
   const epicBossesData = [
@@ -508,36 +510,62 @@
                };">`;
   }
 
+  // Рендерим строку полностью только ОДИН раз (при создании)
+  function buildBossRowHtml(boss) {
+    const state = computeBossState(boss);
+    const respawnDate = new Date(state.respawnTime);
+    const dateFormatted = respawnDate.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
+    const timeFormatted = respawnDate.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    const statusColor = state.isAlive ? 'var(--accent)' : '#ff4a4a';
+    const timerClass = state.isAlive ? 'timer alive' : 'timer';
+    return `<tr data-boss-id="${boss.id}-${boss.time}">
+      <td data-label="Фото">${getImageFallbackHtml(boss.id, boss.name)}</td>
+      <td data-label="Босс" title="${boss.name}"><strong style="color: #fff;">${boss.name}</strong></td>
+      <td data-label="Ур.">${boss.lvl}</td>
+      <td data-label="День">${DAY_NAMES[boss.day]}</td>
+      <td data-label="Респаун">${timeFormatted}<br><span style="color: var(--muted); font-size: 0.75em;">${dateFormatted}</span></td>
+      <td data-label="Статус" class="boss-status" style="color: ${statusColor}; font-weight: bold;">${state.statusText}</td>
+      <td data-label="Таймер"><span class="${timerClass}">${state.timerText}</span></td>
+    </tr>`;
+  }
+
+  // Точечное обновление: только статус и таймер
+  function updateBossRowState(boss, row) {
+    const state = computeBossState(boss);
+    const statusCell = row.querySelector('td[data-label="Статус"]');
+    const timerEl = row.querySelector('td[data-label="Таймер"] .timer');
+    if (statusCell) {
+      statusCell.textContent = state.statusText;
+      statusCell.style.color = state.isAlive ? 'var(--accent)' : '#ff4a4a';
+    }
+    if (timerEl) {
+      timerEl.textContent = state.timerText;
+      timerEl.classList.toggle('alive', state.isAlive);
+    }
+  }
+
   function renderBossTableInto(tbodyId, bossesList) {
     const tbody = document.getElementById(tbodyId);
     if (!tbody) return;
-    tbody.innerHTML = '';
-    bossesList.forEach(boss => {
-      const state = computeBossState(boss);
-      const respawnDate = new Date(state.respawnTime);
-      const dateFormatted = respawnDate.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
-      const timeFormatted = respawnDate.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-      const statusColor = state.isAlive ? 'var(--accent)' : '#ff4a4a';
-      const timerClass = state.isAlive ? 'timer alive' : 'timer';
-      tbody.innerHTML += `<tr>
-        <td data-label="Фото">${getImageFallbackHtml(boss.id, boss.name)}</td>
-        <td data-label="Босс" title="${boss.name}"><strong style="color: #fff;">${boss.name}</strong></td>
-        <td data-label="Ур.">${boss.lvl}</td>
-        <td data-label="День">${DAY_NAMES[boss.day]}</td>
-        <td data-label="Респаун">${timeFormatted}<br><span style="color: var(--muted); font-size: 0.75em;">${dateFormatted}</span></td>
-        <td data-label="Статус" style="color: ${statusColor}; font-weight: bold;">${state.statusText}</td>
-        <td data-label="Таймер"><span class="${timerClass}">${state.timerText}</span></td>
-      </tr>`;
+    // Полная перерисовка только при первом рендере или смене списка
+    tbody.innerHTML = bossesList.map(buildBossRowHtml).join('');
+  }
+
+  function updateBossTables() {
+    // Обходим уже отрисованные строки и обновляем только таймер/статус
+    const allBosses = [...epicBossesData, ...dailyBossesData];
+    allBosses.forEach(boss => {
+      const row = document.querySelector(`tr[data-boss-id="${boss.id}-${boss.time}"]`);
+      if (row) updateBossRowState(boss, row);
     });
   }
 
-  function renderBossTables() {
+  function initBossTables() {
     renderBossTableInto('boss-timer-body', epicBossesData);
     renderBossTableInto('daily-boss-timer-body', dailyBossesData);
+    // Дальше — только точечное обновление раз в секунду
+    setInterval(updateBossTables, 1000);
   }
-
-  renderBossTables();
-  setInterval(renderBossTables, 1000);
 
   // ============================================
   // ПЛАШКИ СОБЫТИЙ (с кэшем)
@@ -756,6 +784,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
+    initBossTables();
     loadEventsBanner();
     loadPartiesForAll();
     checkAuthUI();
