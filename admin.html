@@ -178,9 +178,9 @@
                 <option value="Территориальная война (ТВ)" data-time="17:45" data-window="0" data-sunday="true">⚔️ Территориальная война (ТВ)</option>
               </optgroup>
               <optgroup label="🏆 Олимпиада">
-                <option value="Олимпиада (Обычный режим)" data-time="18:00" data-window="0">🏆 Олимпиада (Пн-Вс, 18:00)</option>
-                <option value="Олимпиада 3х3" data-time="12:00" data-window="0" data-days="4,0">⚔️ Олимпиада 3х3 (Чт, Вс, 12:00)</option>
-                <option value="Ивент Олимпиады" data-time="19:00" data-window="0" data-days="6">🎉 Ивент Олимпиады (Сб, 19:00)</option>
+                <option value="Олимпиада (Обычный режим)" data-time="18:00" data-window="0" data-end="23:50">🏆 Олимпиада (Пн-Вс, 18:00 - 23:50)</option>
+                <option value="Олимпиада 3х3" data-time="12:00" data-window="0" data-days="4,0" data-end="23:50">⚔️ Олимпиада 3х3 (Чт, Вс, 12:00 - 23:50)</option>
+                <option value="Ивент Олимпиады" data-time="19:00" data-window="0" data-days="6" data-end="19:45">🎉 Ивент Олимпиады (Сб, 19:00 - 19:45)</option>
               </optgroup>
               <optgroup label="🛡️ Клановые мероприятия">
                 <option value="КМ (Клановый Митинг)" data-time="20:00" data-window="0">🛡️ КМ (Клановый Митинг)</option>
@@ -298,6 +298,7 @@
     const windowMinutes = parseInt(selectedOption.getAttribute('data-window') || '0', 10);
     const isSunday = selectedOption.getAttribute('data-sunday') === 'true';
     const allowedDaysStr = selectedOption.getAttribute('data-days');
+    const endTime = selectedOption.getAttribute('data-end');
     
     if (!defaultTime) return; // Если время не задано, ничего не делаем
 
@@ -353,6 +354,8 @@
     
     if (isSunday) {
       descText += `Регистрация на ТВ закрывается в 18:15 МСК (само ТВ начинается в 18:30).`;
+    } else if (allowedDaysStr && endTime) {
+      descText += `Ивент начинается в ${defaultTime} МСК и заканчивается в ${endTime} МСК.`;
     } else if (allowedDaysStr) {
       descText += `Ивент начинается в ${defaultTime} МСК.`;
     } else {
