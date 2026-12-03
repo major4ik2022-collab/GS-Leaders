@@ -148,40 +148,39 @@
         <div class="form-row" style="margin-bottom: 10px;">
           <div style="flex: 2;">
             <label>Тип события</label>
-            <select id="event-type" required>
+            <select id="event-type" required onchange="applyDefaultTime()">
               <option value="">Выберите тип...</option>
               <optgroup label="🐉 Эпические боссы">
-                <option value="Queen Ant">👑 Queen Ant</option>
-                <option value="Valakas">🔥 Valakas</option>
-                <option value="Antharas">🐉 Antharas</option>
-                <option value="Baium">⚡ Baium</option>
-                <option value="Orfen">🌊 Orfen</option>
-                <option value="Beleth">👻 Beleth</option>
-                <option value="Core">💎 Core</option>
-                <option value="Frintezza">🎭 Frintezza</option>
-                <option value="Chaotic Frintezza">🌪️ Chaotic Frintezza</option>
-                <option value="Freya">❄️ Freya</option>
-                <option value="Blessed Freya">✨ Blessed Freya</option>
-                <option value="Tiat">🕷️ Tiat</option>
-                <option value="Anakim">⚔️ Anakim</option>
-                <option value="Lilith">🩸 Lilith</option>
+                <option value="Queen Ant" data-time="20:30" data-window="15">👑 Queen Ant</option>
+                <option value="Valakas" data-time="21:30" data-window="15">🔥 Valakas</option>
+                <option value="Antharas" data-time="21:30" data-window="15">🐉 Antharas</option>
+                <option value="Baium" data-time="20:30" data-window="15">⚡ Baium</option>
+                <option value="Orfen" data-time="21:30" data-window="15">🌊 Orfen</option>
+                <option value="Beleth" data-time="20:30" data-window="15">👻 Beleth</option>
+                <option value="Core" data-time="21:30" data-window="15">💎 Core</option>
+              </optgroup>
+              <optgroup label="🐲 Другие боссы">
+                <option value="Фафурион" data-time="19:30" data-window="0">🔥 Фафурион</option>
+                <option value="Саламандр" data-time="20:00" data-window="0">🦎 Саламандр</option>
+                <option value="Линдворм" data-time="12:30" data-window="0">🐉 Линдворм</option>
+                <option value="Орфен (инстанс)" data-time="12:30" data-window="0">🌊 Орфен (инстанс)</option>
               </optgroup>
               <optgroup label="🏰 Осады и ТВ">
-                <option value="Осада Глудио">🏰 Осада Глудио</option>
-                <option value="Осада Диона">🏰 Осада Диона</option>
-                <option value="Осада Гирана">🏰 Осада Гирана</option>
-                <option value="Осада Орена">🏰 Осада Орена</option>
-                <option value="Осада Адена">🏰 Осада Адена</option>
-                <option value="Осада Иннадрила">🏰 Осада Иннадрила</option>
-                <option value="Осада Годдарда">🏰 Осада Годдарда</option>
-                <option value="Осада Руны">🏰 Осада Руны</option>
-                <option value="Осада Шутгарта">🏰 Осада Шутгарта</option>
-                <option value="Территориальная война (ТВ)">⚔️ Территориальная война (ТВ)</option>
+                <option value="Осада Глудио" data-time="20:00" data-window="0">🏰 Осада Глудио</option>
+                <option value="Осада Диона" data-time="20:00" data-window="0">🏰 Осада Диона</option>
+                <option value="Осада Гирана" data-time="20:00" data-window="0">🏰 Осада Гирана</option>
+                <option value="Осада Орена" data-time="20:00" data-window="0">🏰 Осада Орена</option>
+                <option value="Осада Адена" data-time="20:00" data-window="0">🏰 Осада Адена</option>
+                <option value="Осада Иннадрила" data-time="20:00" data-window="0">🏰 Осада Иннадрила</option>
+                <option value="Осада Годдарда" data-time="20:00" data-window="0">🏰 Осада Годдарда</option>
+                <option value="Осада Руны" data-time="20:00" data-window="0">🏰 Осада Руны</option>
+                <option value="Осада Шутгарта" data-time="20:00" data-window="0">🏰 Осада Шутгарта</option>
+                <option value="Территориальная война (ТВ)" data-time="20:00" data-window="0">⚔️ Территориальная война (ТВ)</option>
               </optgroup>
               <optgroup label="🛡️ Клановые мероприятия">
-                <option value="КМ (Клановый Митинг)">🛡️ КМ (Клановый Митинг)</option>
-                <option value="Фарм инстансов">🕸️ Фарм инстансов</option>
-                <option value="Олимпиада">🏆 Олимпиада</option>
+                <option value="КМ (Клановый Митинг)" data-time="20:00" data-window="0">🛡️ КМ (Клановый Митинг)</option>
+                <option value="Фарм инстансов" data-time="20:00" data-window="0">🕸️ Фарм инстансов</option>
+                <option value="Олимпиада" data-time="20:00" data-window="0">🏆 Олимпиада</option>
               </optgroup>
             </select>
           </div>
@@ -203,7 +202,7 @@
             <button type="submit" class="btn" style="width: 100%; height: 42px;">Создать событие</button>
           </div>
         </div>
-        <p style="color: var(--muted); font-size: 0.8rem; margin-top: 10px;">💡 Время указывается по МСК. Сбор в Mumble обычно за 30 минут до старта.</p>
+        <p style="color: var(--muted); font-size: 0.8rem; margin-top: 10px;">💡 Для эпиков время выставляется на начало окна респа (за 15 минут до указанного времени).</p>
       </form>
       
       <h3>Существующие события</h3>
@@ -262,12 +261,23 @@
 
   let currentUser = null, currentRole = 'member', allProfiles = [], allParties = [];
 
+  // Функция для получения сегодняшней даты по МСК в формате YYYY-MM-DD
+  function getTodayMsk() {
+    const formatter = new Intl.DateTimeFormat('ru-RU', {
+      timeZone: 'Europe/Moscow',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    });
+    const parts = formatter.formatToParts(new Date());
+    const day = parts.find(p => p.type === 'day').value;
+    const month = parts.find(p => p.type === 'month').value;
+    const year = parts.find(p => p.type === 'year').value;
+    return `${year}-${month}-${day}`;
+  }
+
   // Устанавливаем сегодняшнюю дату по умолчанию
-  const today = new Date();
-  const yyyy = today.getFullYear();
-  const mm = String(today.getMonth() + 1).padStart(2, '0');
-  const dd = String(today.getDate()).padStart(2, '0');
-  document.getElementById('event-date').value = `${yyyy}-${mm}-${dd}`;
+  document.getElementById('event-date').value = getTodayMsk();
   
   // Устанавливаем время по умолчанию (текущее время + 30 минут по МСК)
   const nowMsk = new Date(new Date().toLocaleString("en-US", {timeZone: "Europe/Moscow"}));
@@ -275,6 +285,48 @@
   const hh = String(nowMsk.getHours()).padStart(2, '0');
   const min = String(nowMsk.getMinutes()).padStart(2, '0');
   document.getElementById('event-time').value = `${hh}:${min}`;
+
+  // Функция автоматической подстановки времени
+  function applyDefaultTime() {
+    const select = document.getElementById('event-type');
+    const selectedOption = select.options[select.selectedIndex];
+    const defaultTime = selectedOption.getAttribute('data-time');
+    const windowMinutes = parseInt(selectedOption.getAttribute('data-window') || '0', 10);
+    
+    if (!defaultTime) return; // Если время не задано, ничего не делаем
+
+    // Получаем текущее время по МСК
+    const nowMsk = new Date(new Date().toLocaleString("en-US", {timeZone: "Europe/Moscow"}));
+    
+    // Создаем объект даты для выбранного времени сегодня
+    const [targetHours, targetMinutes] = defaultTime.split(':').map(Number);
+    const targetDate = new Date(nowMsk);
+    targetDate.setHours(targetHours, targetMinutes, 0, 0);
+
+    // Если время уже прошло (или до него меньше 30 минут), ставим на завтра
+    if (targetDate <= nowMsk) {
+      targetDate.setDate(targetDate.getDate() + 1);
+    }
+
+    // Вычитаем окно респа, чтобы поставить на начало окна
+    // (например, если респ 20:30, а окно 15 минут, то ставим 20:15)
+    targetDate.setMinutes(targetDate.getMinutes() - windowMinutes);
+
+    // Форматируем дату и время для инпутов
+    const yyyy = targetDate.getFullYear();
+    const mm = String(targetDate.getMonth() + 1).padStart(2, '0');
+    const dd = String(targetDate.getDate()).padStart(2, '0');
+    const hh = String(targetDate.getHours()).padStart(2, '0');
+    const min = String(targetDate.getMinutes()).padStart(2, '0');
+
+    document.getElementById('event-date').value = `${yyyy}-${mm}-${dd}`;
+    document.getElementById('event-time').value = `${hh}:${min}`;
+
+    // Автоматически заполняем описание
+    const descInput = document.getElementById('event-desc');
+    let windowText = windowMinutes > 0 ? ` (окно ±${windowMinutes} мин)` : '';
+    descInput.value = `Сбор в Mumble за 30 минут до старта. Респаун: ${defaultTime}${windowText} МСК.`;
+  }
 
   // Проверка прав: управлять могут только admin и pl
   function canManage() {
@@ -562,7 +614,7 @@
     document.getElementById('create-event-form').reset(); 
     
     // Возвращаем значения по умолчанию (сегодня + 30 минут по МСК)
-    document.getElementById('event-date').value = `${yyyy}-${mm}-${dd}`;
+    document.getElementById('event-date').value = getTodayMsk();
     const nowMsk = new Date(new Date().toLocaleString("en-US", {timeZone: "Europe/Moscow"}));
     nowMsk.setMinutes(nowMsk.getMinutes() + 30);
     document.getElementById('event-time').value = `${String(nowMsk.getHours()).padStart(2, '0')}:${String(nowMsk.getMinutes()).padStart(2, '0')}`;
