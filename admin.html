@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
 <title>Админ-панель — GangSquad</title>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
@@ -250,10 +251,8 @@
 
   // Парсит строку "YYYY-MM-DD" + "HH:MM" как МОСКОВСКОЕ время и возвращает ISO-строку (UTC)
   function mskLocalToIso(dateStr, timeStr) {
-    // МСК = UTC+3 круглый год (без перехода на летнее время с 2014)
     const [y, mo, d] = dateStr.split('-').map(Number);
     const [h, mi] = timeStr.split(':').map(Number);
-    // Собираем как если бы это был UTC, затем вычитаем 3 часа = получаем UTC-момент МСК-времени
     const asUtc = Date.UTC(y, mo - 1, d, h, mi, 0, 0);
     return new Date(asUtc - 3 * 60 * 60 * 1000).toISOString();
   }
@@ -389,7 +388,6 @@
   async function deleteParty(id) {
     if (!requireManage()) return;
 
-    // Считаем, сколько игроков привязано к паку
     const party = allParties.find(p => p.id === id);
     const partyName = party ? party.name : 'этот пак';
     const { count, error: countError } = await supabaseClient
@@ -409,7 +407,6 @@
 
     if (!confirm(warning)) return;
 
-    // Отвязываем игроков
     const { error: unlinkError } = await supabaseClient
       .from('profiles').update({ party_id: null }).eq('party_id', id);
     if (unlinkError) {
@@ -417,7 +414,6 @@
       return;
     }
 
-    // Удаляем пак
     const { error } = await supabaseClient.from('parties').delete().eq('id', id);
     if (error) {
       showToast('Ошибка удаления пака: ' + error.message, 'error');
@@ -462,7 +458,7 @@
     salSelect.innerHTML = '<option value="">Выберите игрока...</option>';
     allUsersCache = [];
     allProfiles.forEach(p => {
-      const displayName = (p.ingame_name && p.ingame_name.trim() !== '') ? p.ingame_name : (p.username || 'Без ника');
+      const displayName = getDisplayName(p);
       achSelect.innerHTML += `<option value="${p.id}">${displayName}</option>`;
       salSelect.innerHTML += `<option value="${p.id}">${displayName}</option>`;
       const userTwinks = (twinks || []).filter(t => t.user_id === p.id);
@@ -522,13 +518,11 @@
   async function changeRole(userId, newRole) {
     if (currentRole !== 'admin') { showToast('Только Админ может менять права!', 'error'); return; }
 
-    // Запрет на понижение самого себя (чтобы случайно не потерять доступ)
     if (userId === currentUser.id && newRole !== 'admin') {
       showToast('Нельзя понизить собственную роль. Попросите другого админа.', 'error');
       return;
     }
 
-    // Если понижаем админа — проверим, не последний ли он
     if (newRole !== 'admin') {
       const target = allProfiles.find(p => p.id === userId);
       if (target && target.role === 'admin') {
@@ -537,7 +531,7 @@
           showToast('Нельзя понизить последнего админа в клане.', 'error');
           return;
         }
-        if (!confirm(`Понизить админа «${target.ingame_name || target.username || 'без ника'}» до роли «${newRole}»?`)) return;
+        if (!confirm(`Понизить админа «${getDisplayName(target)}» до роли «${newRole}»?`)) return;
       }
     }
 
@@ -599,9 +593,7 @@
   }
 
   // ============================================
-  // СОБЫТИЯ (загрузка, создание, редактирование, удаление)
-  // Все операции с датой/временем — в МСК (Europe/Moscow),
-  // независимо от часового пояса браузера админа.
+  // СОБЫТИЯ (всё в МСК)
   // ============================================
   let allEventsCache = [];
 
@@ -612,7 +604,6 @@
     allEventsCache = data;
     list.innerHTML = '';
     data.forEach(ev => {
-      // Отображаем дату в МСК, независимо от TZ браузера
       const dateFormatted = formatIsoMsk(ev.event_date);
       list.innerHTML += `<div class="user-list-item" style="grid-template-columns: 1fr auto;">
         <div>
@@ -635,7 +626,6 @@
     const time = document.getElementById('event-time').value;
     const desc = document.getElementById('event-desc').value;
     if (!title || !date || !time) { showToast('Заполните обязательные поля!', 'error'); return; }
-    // Ввод трактуется как МСК → сохраняем корректный UTC-момент
     const eventDate = mskLocalToIso(date, time);
     const { error } = await supabaseClient.from('events').insert([{ title, event_date: eventDate, description: desc }]);
     if (error) showToast('Ошибка: ' + error.message, 'error');
@@ -649,7 +639,6 @@
     document.getElementById('edit-event-id').value = ev.id;
     document.getElementById('edit-event-title').value = ev.title || '';
 
-    // Показываем поля в МСК, независимо от TZ браузера админа
     const parts = isoToMskParts(ev.event_date);
     document.getElementById('edit-event-date').value = parts.date;
     document.getElementById('edit-event-time').value = parts.time;
@@ -672,7 +661,6 @@
 
     if (!title || !date || !time) { showToast('Заполните обязательные поля!', 'error'); return; }
 
-    // Ввод трактуется как МСК → сохраняем корректный UTC-момент
     const eventDate = mskLocalToIso(date, time);
 
     const { error } = await supabaseClient.from('events').update({
