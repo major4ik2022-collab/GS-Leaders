@@ -143,14 +143,58 @@
       </form>
     </div>
 
+    <!-- ИЗМЕНЕННЫЙ БЛОК СОЗДАНИЯ СОБЫТИЯ -->
     <div class="admin-section" style="border-color: var(--accent);">
       <h2>📅 Создать событие (Осада, КМ)</h2>
       <form id="create-event-form" onsubmit="createEvent(event)" style="margin-bottom: 20px;">
+        <div class="form-row" style="margin-bottom: 10px;">
+          <div style="flex: 2;">
+            <label>Тип события</label>
+            <select id="event-type" required onchange="updateEventTitle()">
+              <option value="">Выберите тип...</option>
+              <optgroup label="🐉 Эпические боссы">
+                <option value="Queen Ant">👑 Queen Ant</option>
+                <option value="Valakas">🔥 Valakas</option>
+                <option value="Antharas">🐉 Antharas</option>
+                <option value="Baium">⚡ Baium</option>
+                <option value="Orfen">🌊 Orfen</option>
+                <option value="Beleth">👻 Beleth</option>
+                <option value="Core">💎 Core</option>
+                <option value="Frintezza">🎭 Frintezza</option>
+              </optgroup>
+              <optgroup label="🏰 Осады и ТВ">
+                <option value="Осада Гирана">🏰 Осада Гирана</option>
+                <option value="Осада Адена">🏰 Осада Адена</option>
+                <option value="Осада Диона">🏰 Осада Диона</option>
+                <option value="Осада Орен">🏰 Осада Орен</option>
+                <option value="Осада Иннадрила">🏰 Осада Иннадрила</option>
+                <option value="Осада Годдарда">🏰 Осада Годдарда</option>
+                <option value="Территориальная война (ТВ)">⚔️ Территориальная война (ТВ)</option>
+              </optgroup>
+              <optgroup label="🛡️ Клановые мероприятия">
+                <option value="КМ (Клановый Митинг)">🛡️ КМ (Клановый Митинг)</option>
+                <option value="Фарм инстансов">🕸️ Фарм инстансов</option>
+                <option value="Олимпиада">🏆 Олимпиада</option>
+              </optgroup>
+            </select>
+          </div>
+          <div style="flex: 1;">
+            <label>Дата</label>
+            <input type="date" id="event-date" required>
+          </div>
+          <div style="flex: 1;">
+            <label>Время (МСК)</label>
+            <input type="time" id="event-time" required>
+          </div>
+        </div>
         <div class="form-row">
-          <div><label>Название</label><input type="text" id="event-title" placeholder="Например: Осада Гирана" required></div>
-          <div><label>Дата и время</label><input type="datetime-local" id="event-date" required></div>
-          <div><label>Описание</label><input type="text" id="event-desc" placeholder="Сбор в Mumble за 15 минут"></div>
-          <div style="display: flex; align-items: flex-end;"><button type="submit" class="btn" style="width: 100%;">Создать</button></div>
+          <div>
+            <label>Описание (необязательно)</label>
+            <input type="text" id="event-desc" placeholder="Например: Сбор в Mumble за 15 минут">
+          </div>
+          <div style="display: flex; align-items: flex-end;">
+            <button type="submit" class="btn" style="width: 100%; height: 42px;">Создать событие</button>
+          </div>
         </div>
       </form>
       
@@ -209,6 +253,13 @@
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   let currentUser = null, currentRole = 'member', allProfiles = [], allParties = [];
+
+  // Устанавливаем сегодняшнюю дату по умолчанию
+  const today = new Date();
+  const yyyy = today.getFullYear();
+  const mm = String(today.getMonth() + 1).padStart(2, '0');
+  const dd = String(today.getDate()).padStart(2, '0');
+  document.getElementById('event-date').value = `${yyyy}-${mm}-${dd}`;
 
   // Проверка прав: управлять могут только admin и pl
   function canManage() {
@@ -465,14 +516,36 @@
   async function deleteSalary(id) { if (!requireManage()) return; if (!confirm('Удалить?')) return; await supabaseClient.from('salaries').delete().eq('id', id); loadSalariesTable(); }
   async function logout() { await supabaseClient.auth.signOut(); window.location.href = 'index.html'; }
 
+  // Обновление поля названия при выборе типа (если нужно)
+  function updateEventTitle() {
+    // Заглушка, так как теперь название берётся прямо из выбранного типа
+  }
+
   async function createEvent(e) {
     e.preventDefault();
     if (!requireManage()) return;
-    const title = document.getElementById('event-title').value;
+    
+    const title = document.getElementById('event-type').value;
     const date = document.getElementById('event-date').value;
+    const time = document.getElementById('event-time').value;
     const desc = document.getElementById('event-desc').value;
     
-    const { error } = await supabaseClient.from('events').insert([{ title, event_date: date, description: desc }]);
+    if (!title || !date || !time) {
+      alert('Заполните тип, дату и время!');
+      return;
+    }
+
+    // Объединяем дату и время в один ISO-формат
+    const dateTimeString = `${date}T${time}:00`;
+    const localDate = new Date(dateTimeString);
+    // Корректируем на часовой пояс, чтобы сохранилось точное местное время
+    const isoDate = localDate.toISOString();
+
+    const { error } = await supabaseClient.from('events').insert([{ 
+      title: title, 
+      event_date: isoDate, 
+      description: desc 
+    }]);
     
     if (error) { 
       alert('Ошибка создания события: ' + error.message); 
@@ -481,6 +554,8 @@
     
     alert('Событие добавлено!'); 
     document.getElementById('create-event-form').reset(); 
+    // Возвращаем сегодняшнюю дату
+    document.getElementById('event-date').value = `${yyyy}-${mm}-${dd}`;
     loadEventsAdmin();
   }
 
