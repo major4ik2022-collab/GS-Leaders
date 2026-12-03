@@ -179,7 +179,7 @@
 
   <section id="epics" class="container">
     <h2>Расписание Эпических Боссов (GMT+3)</h2>
-    <p style="color: var(--muted); margin-bottom: 1rem;">Таймеры обновляются автоматически по расписанию.</p>
+    <p style="color: var(--muted); margin-bottom: 1rem;">Таймеры обновляются автоматически. Босс считается живым 30 минут после респа, затем автоматически становится убитым.</p>
     <div class="table-container">
       <table>
         <thead><tr><th>Босс</th><th>Ур.</th><th>День респа</th><th>Время респа</th><th>Статус</th><th>Таймер</th></tr></thead>
@@ -254,83 +254,121 @@
 <script>
   document.getElementById('year').textContent = new Date().getFullYear();
 
+  // ============================================
+  // БОССЫ: день (1=Пн, 2=Вт, 3=Ср, 4=Чт), время респа (МСК), окно жизни (мин)
+  // ============================================
   const bossesData = [
-    { id: 'qa', name: '👑 Queen Ant', lvl: 85, day: 1, time: '20:15', respawnMin: 30 },
-    { id: 'antharas', name: '🐉 Antharas', lvl: 85, day: 1, time: '21:15', respawnMin: 30 },
-    { id: 'baium', name: '⚡ Baium', lvl: 83, day: 2, time: '20:15', respawnMin: 30 },
-    { id: 'orfen', name: '🌊 Orfen', lvl: 85, day: 2, time: '21:15', respawnMin: 30 },
-    { id: 'beleth', name: '👻 Beleth', lvl: 85, day: 3, time: '20:15', respawnMin: 30 },
-    { id: 'core', name: '💎 Core', lvl: 85, day: 3, time: '21:15', respawnMin: 30 },
-    { id: 'valakas', name: '🔥 Valakas', lvl: 85, day: 4, time: '21:15', respawnMin: 30 }
+    { id: 'qa',       name: '👑 Queen Ant', lvl: 85, day: 1, time: '20:15', aliveMin: 30 },
+    { id: 'antharas', name: '🐉 Antharas',  lvl: 85, day: 1, time: '21:15', aliveMin: 30 },
+    { id: 'baium',    name: '⚡ Baium',      lvl: 83, day: 2, time: '20:15', aliveMin: 30 },
+    { id: 'orfen',    name: '🌊 Orfen',      lvl: 85, day: 2, time: '21:15', aliveMin: 30 },
+    { id: 'beleth',   name: '👻 Beleth',    lvl: 85, day: 3, time: '20:15', aliveMin: 30 },
+    { id: 'core',     name: '💎 Core',      lvl: 85, day: 3, time: '21:15', aliveMin: 30 },
+    { id: 'valakas',  name: '🔥 Valakas',   lvl: 85, day: 4, time: '21:15', aliveMin: 30 }
   ];
+
   const DAY_NAMES = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
 
   function getNextRespawn(dayOfWeek, timeStr) {
     const now = new Date();
-    const parts = timeStr.split(':');
-    const h = parseInt(parts[0], 10), m = parseInt(parts[1], 10);
-    let targetDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0, 0);
-    let diffDays = dayOfWeek - targetDate.getDay();
+    const [h, m] = timeStr.split(':').map(Number);
+    let target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0, 0);
+    let diffDays = dayOfWeek - target.getDay();
     if (diffDays < 0) diffDays += 7;
-    targetDate.setDate(targetDate.getDate() + diffDays);
-    if (targetDate.getTime() + 30 * 60000 < now.getTime()) targetDate.setDate(targetDate.getDate() + 7);
-    return targetDate.getTime();
+    target.setDate(target.getDate() + diffDays);
+    return target.getTime();
+  }
+
+  function computeBossState(boss) {
+    const now = Date.now();
+    const respawn = getNextRespawn(boss.day, boss.time);
+    const aliveEnd = respawn + boss.aliveMin * 60 * 1000;
+    const weekAhead = respawn + 7 * 24 * 60 * 60 * 1000;
+
+    // Случай 1: сейчас в окне "жив"
+    if (now >= respawn && now <= aliveEnd) {
+      const left = Math.floor((aliveEnd - now) / 1000);
+      const lm = Math.floor(left / 60), ls = left % 60;
+      return {
+        status: 'alive',
+        statusText: '🔴 ЖИВ',
+        timerText: `умрёт через ${lm}м ${ls}с`,
+        isAlive: true,
+        respawnTime: respawn
+      };
+    }
+
+    // Случай 2: респ ещё впереди
+    if (now < respawn) {
+      const diff = respawn - now;
+      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hh = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const mm = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const ss = Math.floor((diff % (1000 * 60)) / 1000);
+      let t = '';
+      if (d > 0) t += `${d}д `;
+      if (hh > 0) t += `${hh}ч `;
+      t += `${mm}м ${ss}с`;
+      return {
+        status: 'dead',
+        statusText: '☠️ УБИТ',
+        timerText: `до респа: ${t}`,
+        isAlive: false,
+        respawnTime: respawn
+      };
+    }
+
+    // Случай 3: респ уже прошёл давно — следующий через неделю
+    const diff = weekAhead - now;
+    const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hh = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const mm = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    const ss = Math.floor((diff % (1000 * 60)) / 1000);
+    let t = '';
+    if (d > 0) t += `${d}д `;
+    if (hh > 0) t += `${hh}ч `;
+    t += `${mm}м ${ss}с`;
+    return {
+      status: 'dead',
+      statusText: '☠️ УБИТ',
+      timerText: `до респа: ${t}`,
+      isAlive: false,
+      respawnTime: weekAhead
+    };
   }
 
   function renderBossTable() {
     const tbody = document.getElementById('boss-timer-body');
     if (!tbody) return;
     tbody.innerHTML = '';
+
     bossesData.forEach(boss => {
-      const nextRespawnTime = getNextRespawn(boss.day, boss.time);
-      const now = Date.now();
-      const timeDiff = nextRespawnTime - now;
-      const isAlive = timeDiff > 0 && timeDiff <= (boss.respawnMin * 60 * 1000);
-      let statusHtml = '', statusText = '';
-      const dateFormatted = new Date(nextRespawnTime).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
-      if (isAlive) {
-        statusHtml = `<span class="timer alive">🔴 ПОЯВИЛСЯ!</span>`;
-        statusText = 'В игре';
-      } else {
-        statusHtml = `<span class="timer" id="timer-${boss.id}">Расчет...</span>`;
-        statusText = 'Убит';
-      }
+      const state = computeBossState(boss);
+      const respawnDate = new Date(state.respawnTime);
+      const dateFormatted = respawnDate.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
+      const timeFormatted = respawnDate.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+
+      const statusColor = state.isAlive ? 'var(--accent)' : '#ff4a4a';
+      const timerClass = state.isAlive ? 'timer alive' : 'timer';
+
       tbody.innerHTML += `<tr>
         <td data-label="Босс"><strong style="color: #fff;">${boss.name}</strong></td>
         <td data-label="Ур.">${boss.lvl}</td>
-        <td data-label="День">${DAY_NAMES[boss.day]} (${dateFormatted})</td>
-        <td data-label="Время">${boss.time}</td>
-        <td data-label="Статус" style="color: ${isAlive ? 'var(--accent)' : '#ff4a4a'}; font-weight: bold;">${statusText}</td>
-        <td data-label="Таймер">${statusHtml}</td>
+        <td data-label="День">${DAY_NAMES[boss.day]}</td>
+        <td data-label="Время респа">${timeFormatted} (${dateFormatted})</td>
+        <td data-label="Статус" style="color: ${statusColor}; font-weight: bold;">${state.statusText}</td>
+        <td data-label="Таймер"><span class="${timerClass}" id="timer-${boss.id}">${state.timerText}</span></td>
       </tr>`;
     });
-    updateTimers();
   }
 
-  function updateTimers() {
-    const now = Date.now();
-    bossesData.forEach(boss => {
-      const el = document.getElementById(`timer-${boss.id}`);
-      if (el) {
-        const nextRespawnTime = getNextRespawn(boss.day, boss.time);
-        const diff = nextRespawnTime - now;
-        if (diff <= 0) { renderBossTable(); return; }
-        const d = Math.floor(diff / (1000 * 60 * 60 * 24));
-        const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-        const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-        const s = Math.floor((diff % (1000 * 60)) / 1000);
-        let timeStr = '';
-        if (d > 0) timeStr += `${d}д `;
-        if (h > 0) timeStr += `${h}ч `;
-        timeStr += `${m}м ${s}с`;
-        el.innerHTML = timeStr;
-      }
-    });
-  }
-
+  // Перерисовываем таблицу каждую секунду — статус и таймеры обновляются автоматически
   renderBossTable();
-  setInterval(updateTimers, 1000);
+  setInterval(renderBossTable, 1000);
 
+  // ============================================
+  // ОСТАЛЬНОЙ КОД (паки, авторизация и т.д.)
+  // ============================================
   async function loadPartiesForAll() {
     const container = document.getElementById('parties-list');
     try {
