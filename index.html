@@ -285,20 +285,11 @@
     const aliveEnd = respawn + boss.aliveMin * 60 * 1000;
     const weekAhead = respawn + 7 * 24 * 60 * 60 * 1000;
 
-    // Случай 1: сейчас в окне "жив"
     if (now >= respawn && now <= aliveEnd) {
       const left = Math.floor((aliveEnd - now) / 1000);
       const lm = Math.floor(left / 60), ls = left % 60;
-      return {
-        status: 'alive',
-        statusText: '🔴 ЖИВ',
-        timerText: `умрёт через ${lm}м ${ls}с`,
-        isAlive: true,
-        respawnTime: respawn
-      };
+      return { status: 'alive', statusText: '🔴 ЖИВ', timerText: `умрёт через ${lm}м ${ls}с`, isAlive: true, respawnTime: respawn };
     }
-
-    // Случай 2: респ ещё впереди
     if (now < respawn) {
       const diff = respawn - now;
       const d = Math.floor(diff / (1000 * 60 * 60 * 24));
@@ -309,16 +300,8 @@
       if (d > 0) t += `${d}д `;
       if (hh > 0) t += `${hh}ч `;
       t += `${mm}м ${ss}с`;
-      return {
-        status: 'dead',
-        statusText: '☠️ УБИТ',
-        timerText: `до респа: ${t}`,
-        isAlive: false,
-        respawnTime: respawn
-      };
+      return { status: 'dead', statusText: '☠️ УБИТ', timerText: `до респа: ${t}`, isAlive: false, respawnTime: respawn };
     }
-
-    // Случай 3: респ уже прошёл давно — следующий через неделю
     const diff = weekAhead - now;
     const d = Math.floor(diff / (1000 * 60 * 60 * 24));
     const hh = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
@@ -328,46 +311,130 @@
     if (d > 0) t += `${d}д `;
     if (hh > 0) t += `${hh}ч `;
     t += `${mm}м ${ss}с`;
-    return {
-      status: 'dead',
-      statusText: '☠️ УБИТ',
-      timerText: `до респа: ${t}`,
-      isAlive: false,
-      respawnTime: weekAhead
-    };
+    return { status: 'dead', statusText: '☠️ УБИТ', timerText: `до респа: ${t}`, isAlive: false, respawnTime: weekAhead };
   }
 
   function renderBossTable() {
     const tbody = document.getElementById('boss-timer-body');
     if (!tbody) return;
     tbody.innerHTML = '';
-
     bossesData.forEach(boss => {
       const state = computeBossState(boss);
       const respawnDate = new Date(state.respawnTime);
       const dateFormatted = respawnDate.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
       const timeFormatted = respawnDate.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-
       const statusColor = state.isAlive ? 'var(--accent)' : '#ff4a4a';
       const timerClass = state.isAlive ? 'timer alive' : 'timer';
-
       tbody.innerHTML += `<tr>
         <td data-label="Босс"><strong style="color: #fff;">${boss.name}</strong></td>
         <td data-label="Ур.">${boss.lvl}</td>
         <td data-label="День">${DAY_NAMES[boss.day]}</td>
         <td data-label="Время респа">${timeFormatted} (${dateFormatted})</td>
         <td data-label="Статус" style="color: ${statusColor}; font-weight: bold;">${state.statusText}</td>
-        <td data-label="Таймер"><span class="${timerClass}" id="timer-${boss.id}">${state.timerText}</span></td>
+        <td data-label="Таймер"><span class="${timerClass}">${state.timerText}</span></td>
       </tr>`;
     });
   }
 
-  // Перерисовываем таблицу каждую секунду — статус и таймеры обновляются автоматически
   renderBossTable();
   setInterval(renderBossTable, 1000);
 
   // ============================================
-  // ОСТАЛЬНОЙ КОД (паки, авторизация и т.д.)
+  // ЗАГРУЗКА СОБЫТИЙ (плашки слева)
+  // ============================================
+  async function loadEventsBanner() {
+    const banner = document.getElementById('events-banner');
+    if (!banner) return;
+    try {
+      const { data, error } = await supabaseClient.from('events').select('*').order('event_date', { ascending: true });
+      if (error) throw error;
+      if (!data || data.length === 0) { banner.innerHTML = ''; return; }
+      
+      const now = Date.now();
+      const futureEvents = data.filter(ev => new Date(ev.event_date).getTime() > now - 60 * 60 * 1000); // показываем события, которые не закончились больше часа назад
+      
+      if (futureEvents.length === 0) { banner.innerHTML = ''; return; }
+      
+      banner.innerHTML = '';
+      futureEvents.forEach(ev => {
+        const evDate = new Date(ev.event_date);
+        const dateStr = evDate.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
+        const timeStr = evDate.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+        
+        const diff = evDate.getTime() - now;
+        let timerText = '';
+        let timerClass = 'event-mini-timer';
+        
+        if (diff > 0) {
+          const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+          const hh = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+          const mm = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+          const ss = Math.floor((diff % (1000 * 60)) / 1000);
+          if (d > 0) timerText += `${d}д `;
+          if (hh > 0) timerText += `${hh}ч `;
+          timerText += `${mm}м ${ss}с`;
+        } else {
+          timerText = '🔴 ИДЁТ СЕЙЧАС';
+          timerClass += ' alive';
+        }
+        
+        banner.innerHTML += `
+          <div class="event-mini-card" data-event-id="${ev.id}">
+            <div class="event-mini-img">
+              <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:2rem;color:var(--accent);">⚔️</div>
+            </div>
+            <div class="event-mini-body">
+              <div class="event-mini-title">${ev.title}</div>
+              <div class="event-mini-date">${dateStr} · ${timeStr} МСК</div>
+              <div class="${timerClass}">${timerText}</div>
+            </div>
+            <button class="event-mini-close" onclick="closeEventBanner(${ev.id})">&times;</button>
+          </div>
+        `;
+      });
+      
+      // Обновляем таймеры в плашках каждую секунду
+      if (window._eventsBannerInterval) clearInterval(window._eventsBannerInterval);
+      window._eventsBannerInterval = setInterval(() => {
+        futureEvents.forEach(ev => {
+          const card = banner.querySelector(`[data-event-id="${ev.id}"]`);
+          if (!card) return;
+          const timerEl = card.querySelector('.event-mini-timer');
+          if (!timerEl) return;
+          const diff = new Date(ev.event_date).getTime() - Date.now();
+          if (diff > 0) {
+            const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hh = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const mm = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const ss = Math.floor((diff % (1000 * 60)) / 1000);
+            let t = '';
+            if (d > 0) t += `${d}д `;
+            if (hh > 0) t += `${hh}ч `;
+            t += `${mm}м ${ss}с`;
+            timerEl.textContent = t;
+            timerEl.classList.remove('alive');
+          } else {
+            timerEl.textContent = '🔴 ИДЁТ СЕЙЧАС';
+            timerEl.classList.add('alive');
+          }
+        });
+      }, 1000);
+      
+    } catch (e) {
+      console.error('Ошибка загрузки событий:', e);
+    }
+  }
+
+  function closeEventBanner(id) {
+    const card = document.querySelector(`[data-event-id="${id}"]`);
+    if (card) card.remove();
+  }
+
+  loadEventsBanner();
+  setInterval(loadEventsBanner, 60000); // обновляем список раз в минуту
+
+  // ============================================
+  // ПАКИ (КП)
   // ============================================
   async function loadPartiesForAll() {
     const container = document.getElementById('parties-list');
@@ -404,6 +471,9 @@
   }
   loadPartiesForAll();
 
+  // ============================================
+  // АВТОРИЗАЦИЯ
+  // ============================================
   async function doLogin() {
     const email = document.getElementById('login-email').value;
     const pass = document.getElementById('login-pass').value;
