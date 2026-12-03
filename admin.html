@@ -237,6 +237,10 @@
     return many;
   }
 
+  // ============================================
+  // Утилиты для работы с датой/временем в МСК
+  // ============================================
+
   function getNowMsk() {
     const formatter = new Intl.DateTimeFormat('ru-RU', { timeZone: 'Europe/Moscow', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
     const parts = formatter.formatToParts(new Date());
@@ -244,6 +248,43 @@
     return { year: parseInt(get('year'), 10), month: parseInt(get('month'), 10), day: parseInt(get('day'), 10), hour: parseInt(get('hour'), 10), minute: parseInt(get('minute'), 10), second: parseInt(get('second'), 10) };
   }
 
+  // Парсит строку "YYYY-MM-DD" + "HH:MM" как МОСКОВСКОЕ время и возвращает ISO-строку (UTC)
+  function mskLocalToIso(dateStr, timeStr) {
+    // МСК = UTC+3 круглый год (без перехода на летнее время с 2014)
+    const [y, mo, d] = dateStr.split('-').map(Number);
+    const [h, mi] = timeStr.split(':').map(Number);
+    // Собираем как если бы это был UTC, затем вычитаем 3 часа = получаем UTC-момент МСК-времени
+    const asUtc = Date.UTC(y, mo - 1, d, h, mi, 0, 0);
+    return new Date(asUtc - 3 * 60 * 60 * 1000).toISOString();
+  }
+
+  // Берёт ISO-строку из БД и возвращает { date: 'YYYY-MM-DD', time: 'HH:MM' } в МСК
+  function isoToMskParts(isoStr) {
+    const formatter = new Intl.DateTimeFormat('ru-RU', {
+      timeZone: 'Europe/Moscow',
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', hour12: false
+    });
+    const parts = formatter.formatToParts(new Date(isoStr));
+    const get = (t) => parts.find(p => p.type === t).value;
+    return {
+      date: `${get('year')}-${get('month')}-${get('day')}`,
+      time: `${get('hour')}:${get('minute')}`
+    };
+  }
+
+  // Форматирует ISO-строку для отображения в списке событий (в МСК)
+  function formatIsoMsk(isoStr) {
+    return new Date(isoStr).toLocaleString('ru-RU', {
+      timeZone: 'Europe/Moscow',
+      dateStyle: 'short',
+      timeStyle: 'short'
+    });
+  }
+
+  // ============================================
+  // Инициализация формы создания события
+  // ============================================
   try {
     document.getElementById('event-date').value = getTodayMsk();
     const nowMsk = new Date(new Date().toLocaleString("en-US", {timeZone: "Europe/Moscow"}));
@@ -559,6 +600,8 @@
 
   // ============================================
   // СОБЫТИЯ (загрузка, создание, редактирование, удаление)
+  // Все операции с датой/временем — в МСК (Europe/Moscow),
+  // независимо от часового пояса браузера админа.
   // ============================================
   let allEventsCache = [];
 
@@ -569,11 +612,12 @@
     allEventsCache = data;
     list.innerHTML = '';
     data.forEach(ev => {
-      const dateFormatted = new Date(ev.event_date).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' });
+      // Отображаем дату в МСК, независимо от TZ браузера
+      const dateFormatted = formatIsoMsk(ev.event_date);
       list.innerHTML += `<div class="user-list-item" style="grid-template-columns: 1fr auto;">
         <div>
           <strong>⚔️ ${ev.title}</strong><br>
-          <span>${dateFormatted} · ${ev.description || 'без описания'}</span>
+          <span>${dateFormatted} МСК · ${ev.description || 'без описания'}</span>
         </div>
         <div class="event-actions">
           <button class="btn btn-small" onclick="openEditEventModal(${ev.id})" style="border-color: #f39c12; color: #f39c12;">✏️ Редактировать</button>
@@ -591,7 +635,8 @@
     const time = document.getElementById('event-time').value;
     const desc = document.getElementById('event-desc').value;
     if (!title || !date || !time) { showToast('Заполните обязательные поля!', 'error'); return; }
-    const eventDate = new Date(`${date}T${time}:00`).toISOString();
+    // Ввод трактуется как МСК → сохраняем корректный UTC-момент
+    const eventDate = mskLocalToIso(date, time);
     const { error } = await supabaseClient.from('events').insert([{ title, event_date: eventDate, description: desc }]);
     if (error) showToast('Ошибка: ' + error.message, 'error');
     else { showToast('Событие создано!', 'success'); document.getElementById('create-event-form').reset(); loadEventsAdmin(); }
@@ -604,12 +649,10 @@
     document.getElementById('edit-event-id').value = ev.id;
     document.getElementById('edit-event-title').value = ev.title || '';
 
-    const d = new Date(ev.event_date);
-    const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    const timeStr = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-
-    document.getElementById('edit-event-date').value = dateStr;
-    document.getElementById('edit-event-time').value = timeStr;
+    // Показываем поля в МСК, независимо от TZ браузера админа
+    const parts = isoToMskParts(ev.event_date);
+    document.getElementById('edit-event-date').value = parts.date;
+    document.getElementById('edit-event-time').value = parts.time;
     document.getElementById('edit-event-desc').value = ev.description || '';
 
     document.getElementById('editEventModal').classList.add('active');
@@ -629,7 +672,8 @@
 
     if (!title || !date || !time) { showToast('Заполните обязательные поля!', 'error'); return; }
 
-    const eventDate = new Date(`${date}T${time}:00`).toISOString();
+    // Ввод трактуется как МСК → сохраняем корректный UTC-момент
+    const eventDate = mskLocalToIso(date, time);
 
     const { error } = await supabaseClient.from('events').update({
       title, event_date: eventDate, description: desc
