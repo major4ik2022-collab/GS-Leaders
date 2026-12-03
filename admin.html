@@ -271,6 +271,30 @@
     return `${parts.find(p => p.type === 'year').value}-${parts.find(p => p.type === 'month').value}-${parts.find(p => p.type === 'day').value}`;
   }
 
+  function getNowMsk() {
+    // Возвращает объект с текущими датой и временем по МСК
+    const formatter = new Intl.DateTimeFormat('ru-RU', {
+      timeZone: 'Europe/Moscow',
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit',
+      hour12: false
+    });
+    const parts = formatter.formatToParts(new Date());
+    const get = (t) => parts.find(p => p.type === t).value;
+    return {
+      year: parseInt(get('year'), 10),
+      month: parseInt(get('month'), 10),
+      day: parseInt(get('day'), 10),
+      hour: parseInt(get('hour'), 10),
+      minute: parseInt(get('minute'), 10),
+      second: parseInt(get('second'), 10)
+    };
+  }
+
+  function formatDateMsk(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
   try {
     document.getElementById('event-date').value = getTodayMsk();
     const nowMsk = new Date(new Date().toLocaleString("en-US", {timeZone: "Europe/Moscow"}));
@@ -286,16 +310,82 @@
       
       if (!defaultTime) return;
 
-      document.getElementById('event-date').value = getTodayMsk();
-      document.getElementById('event-time').value = defaultTime;
-      
+      const dateInput = document.getElementById('event-date');
+      const timeInput = document.getElementById('event-time');
       const descInput = document.getElementById('event-desc');
-      if (opt.hasAttribute('data-end')) {
-        descInput.value = `Ивент начинается в ${defaultTime} МСК и заканчивается в ${opt.getAttribute('data-end')} МСК.`;
-      } else if (opt.getAttribute('data-window') > 0) {
-        descInput.value = `Респаун: ${defaultTime} (окно ±${opt.getAttribute('data-window')} мин) МСК.`;
+
+      const windowMin = parseInt(opt.getAttribute('data-window') || '0', 10);
+      const defaultEnd = opt.getAttribute('data-end');
+      const defaultDays = opt.getAttribute('data-days');
+      const isSunday = opt.getAttribute('data-sunday') === 'true';
+
+      // Вычисляем время сбора (вычитаем окно, если оно есть)
+      let startHour = 0, startMinute = 0;
+      const [baseH, baseM] = defaultTime.split(':').map(Number);
+      
+      let eventDateObj = new Date();
+      eventDateObj.setHours(baseH, baseM, 0, 0);
+      
+      if (windowMin > 0) {
+        eventDateObj.setMinutes(eventDateObj.getMinutes() - windowMin);
+      }
+      
+      startHour = eventDateObj.getHours();
+      startMinute = eventDateObj.getMinutes();
+
+      const now = getNowMsk();
+
+      // Формируем объект даты для сравнения (сегодня)
+      let candidate = new Date(now.year, now.month - 1, now.day, startHour, startMinute, 0);
+
+      // Учитываем специальные дни недели (Олимпиада 3х3, ТВ и т.д.)
+      if (defaultDays) {
+        const allowed = defaultDays.split(',').map(Number);
+        // Ищем ближайший день из списка (включая сегодня, если время не прошло)
+        let found = false;
+        for (let i = 0; i < 7; i++) {
+          const testDate = new Date(now.year, now.month - 1, now.day + i, startHour, startMinute, 0);
+          if (allowed.includes(testDate.getDay())) {
+            // Если это сегодня и время уже прошло — пропускаем
+            if (i === 0 && testDate.getTime() <= Date.now()) {
+              continue;
+            }
+            candidate = testDate;
+            found = true;
+            break;
+          }
+        }
+        if (!found) {
+          // Fallback: если не нашли в ближайшие 7 дней, ставим +7
+          candidate.setDate(candidate.getDate() + 7);
+        }
+      } else if (isSunday) {
+        // Ищем ближайшее воскресенье
+        const dayOfWeek = candidate.getDay(); // 0 = воскресенье
+        if (dayOfWeek !== 0) {
+          candidate.setDate(candidate.getDate() + (7 - dayOfWeek));
+        } else if (candidate.getTime() <= Date.now()) {
+          candidate.setDate(candidate.getDate() + 7);
+        }
       } else {
-        descInput.value = `Начало в ${defaultTime} МСК.`;
+        // Обычная логика: если время уже прошло сегодня — переносим на 7 дней
+        if (candidate.getTime() <= Date.now()) {
+          candidate.setDate(candidate.getDate() + 7);
+        }
+      }
+
+      dateInput.value = formatDateMsk(candidate);
+      timeInput.value = `${String(startHour).padStart(2, '0')}:${String(startMinute).padStart(2, '0')}`;
+
+      // Обновляем описание
+      const baseTimeStr = `${String(startHour).padStart(2, '0')}:${String(startMinute).padStart(2, '0')}`;
+      
+      if (defaultEnd) {
+        descInput.value = `Ивент начинается в ${baseTimeStr} МСК и заканчивается в ${defaultEnd} МСК.`;
+      } else if (windowMin > 0) {
+        descInput.value = `Сбор в ${baseTimeStr} МСК. Респаун: ${defaultTime} (окно ±${windowMin} мин) МСК.`;
+      } else {
+        descInput.value = `Начало в ${baseTimeStr} МСК.`;
       }
     } catch (e) {
       console.error('Ошибка в applyDefaultTime:', e);
@@ -545,7 +635,8 @@
       return;
     }
 
-    const dateTimeString = `${date}T${time}:00`;
+    // ВАЖНО: добавляем +03:00, чтобы Supabase сохранил корректное МСК-время без сдвига UTC
+    const dateTimeString = `${date}T${time}:00+03:00`;
 
     const { error } = await supabaseClient.from('events').insert([{ 
       title: title, 
