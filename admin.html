@@ -144,7 +144,7 @@
 
     <div class="admin-section" style="border-color: var(--accent);">
       <h2>📅 Создать событие (Осада, КМ)</h2>
-      <form id="create-event-form" onsubmit="createEvent(event)" style="margin-bottom: 20px;">
+      <form id="create-event-form" onsubmit="saveNewEvent(event)" style="margin-bottom: 20px;">
         <div class="form-row" style="margin-bottom: 10px;">
           <div style="flex: 2;">
             <label>Тип события</label>
@@ -203,7 +203,7 @@
             <input type="text" id="event-desc" placeholder="Например: Сбор в Mumble за 30 минут">
           </div>
           <div style="display: flex; align-items: flex-end;">
-            <button type="button" onclick="createEvent()" class="btn" style="width: 100%; height: 42px;">Создать событие</button>
+            <button type="submit" class="btn" style="width: 100%; height: 42px;">Создать событие</button>
           </div>
         </div>
         <p style="color: var(--muted); font-size: 0.8rem; margin-top: 10px;">💡 Для эпиков время выставляется на начало окна респа (за 15 минут до указанного времени).</p>
@@ -530,8 +530,9 @@
   async function deleteSalary(id) { if (!requireManage()) return; if (!confirm('Удалить?')) return; await supabaseClient.from('salaries').delete().eq('id', id); loadSalariesTable(); }
   async function logout() { await supabaseClient.auth.signOut(); window.location.href = 'index.html'; }
 
-  // ИСПРАВЛЕННАЯ ФУНКЦИЯ СОЗДАНИЯ СОБЫТИЯ
-  async function createEvent() {
+  // ПЕРЕИМЕНОВАННАЯ ФУНКЦИЯ (чтобы не конфликтовать с document.createEvent)
+  async function saveNewEvent(e) {
+    if (e) e.preventDefault();
     if (!requireManage()) return;
     
     const title = document.getElementById('event-type').value;
