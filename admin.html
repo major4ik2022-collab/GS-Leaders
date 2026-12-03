@@ -471,8 +471,17 @@
     const title = document.getElementById('event-title').value;
     const date = document.getElementById('event-date').value;
     const desc = document.getElementById('event-desc').value;
-    await supabaseClient.from('events').insert([{ title, event_date: date, description: desc }]);
-    alert('Событие добавлено!'); document.getElementById('create-event-form').reset(); loadEventsAdmin();
+    
+    const { error } = await supabaseClient.from('events').insert([{ title, event_date: date, description: desc }]);
+    
+    if (error) { 
+      alert('Ошибка создания события: ' + error.message); 
+      return; 
+    }
+    
+    alert('Событие добавлено!'); 
+    document.getElementById('create-event-form').reset(); 
+    loadEventsAdmin();
   }
 
   async function loadEventsAdmin() {
