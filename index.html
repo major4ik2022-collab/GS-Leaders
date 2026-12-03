@@ -376,10 +376,20 @@
     return { status: 'dead', statusText: '☠️ УБИТ', timerText: `до респа: ${t}`, isAlive: false, respawnTime: weekAhead };
   }
 
-  function getBossImageHtml(boss) {
-    // Перебираем расширения: webp -> png -> jpg
-    return `<img src="${boss.id}.webp" alt="${boss.name}" class="boss-img" 
-      onerror="this.onerror=null; this.src='${boss.id}.png'; this.onerror=function(){this.onerror=null; this.src='${boss.id}.jpg'; this.onerror=function(){this.outerHTML='<div class=\\'boss-img-fallback\\'>${boss.name.split(' ')[0]}</div>';};}">`;
+  // УНИВЕРСАЛЬНАЯ ФУНКЦИЯ ДЛЯ ПОИСКА КАРТИНОК С ЛЮБЫМ РАСШИРЕНИЕМ
+  function getImageFallbackHtml(id, altText, isModal = false) {
+    const imgClass = isModal ? '' : 'boss-img';
+    const fallbackClass = isModal ? '' : 'boss-img-fallback';
+    const style = isModal ? 'width: 100%; max-height: 180px; object-fit: cover; border-radius: 8px;' : '';
+    
+    // Сначала пробуем webp, потом png, потом jpg
+    return `<img src="${id}.webp" alt="${altText}" class="${imgClass}" style="${style}" 
+      onerror="this.onerror=null; this.src='${id}.png'; 
+               this.onerror=function(){ this.onerror=null; this.src='${id}.jpg'; 
+                 this.onerror=function(){ 
+                   this.outerHTML='<div class=\\'${fallbackClass}\\' style=\\'${style}\\'>${altText.split(' ')[0]}</div>'; 
+                 }; 
+               };">`;
   }
 
   function renderBossTable() {
@@ -393,8 +403,9 @@
       const timeFormatted = respawnDate.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
       const statusColor = state.isAlive ? 'var(--accent)' : '#ff4a4a';
       const timerClass = state.isAlive ? 'timer alive' : 'timer';
+      
       tbody.innerHTML += `<tr>
-        <td data-label="Фото">${getBossImageHtml(boss)}</td>
+        <td data-label="Фото">${getImageFallbackHtml(boss.id, boss.name)}</td>
         <td data-label="Босс"><strong style="color: #fff;">${boss.name}</strong></td>
         <td data-label="Ур.">${boss.lvl}</td>
         <td data-label="День">${DAY_NAMES[boss.day]}</td>
@@ -447,11 +458,9 @@
           timerClass += ' alive';
         }
 
-        // Подставляем картинку с перебором форматов (webp/png/jpg)
+        // Подставляем картинку с перебором форматов
         const bossId = findBossIdByTitle(ev.title);
-        const imgHtml = bossId 
-          ? `<img src="${bossId}.webp" onerror="this.onerror=null; this.src='${bossId}.png'; this.onerror=function(){this.onerror=null; this.src='${bossId}.jpg'; this.onerror=function(){this.outerHTML='<div class=\\'fallback\\'>⚔️</div>';};}">` 
-          : `<div class="fallback">⚔️</div>`;
+        const imgHtml = bossId ? getImageFallbackHtml(bossId, ev.title, false) : `<div class="fallback">⚔️</div>`;
         
         banner.innerHTML += `
           <div class="event-mini-card" data-event-id="${ev.id}" onclick="openModal('${ev.title}', false, '${bossId || ''}')" style="cursor:pointer;">
