@@ -137,16 +137,16 @@
   .boss-img { width: 60px; height: 60px; border-radius: 6px; object-fit: cover; border: 1px solid var(--border-strong); box-shadow: 0 0 10px rgba(57, 255, 20, 0.2); display: block; }
   .boss-img-fallback { width: 60px; height: 60px; border-radius: 6px; background: rgba(57, 255, 20, 0.1); border: 1px solid var(--border-strong); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; box-shadow: 0 0 10px rgba(57, 255, 20, 0.2); }
 
-  /* ===== Две колонки: эпики (слева, шире) + ежедневные (справа, уже) ===== */
+  /* ===== Две равные колонки ===== */
   .boss-columns {
     display: grid;
-    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
-    gap: 2rem;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
     align-items: start;
   }
   .boss-column-title {
     margin-bottom: 1rem;
-    font-size: 1.1rem;
+    font-size: 1.05rem;
     color: var(--accent);
     font-family: 'Cinzel', serif;
     text-transform: uppercase;
@@ -156,49 +156,82 @@
   }
   .boss-column-title.daily { color: #ffb347; }
 
-  /* Компактные таблицы, чтобы время не уезжало вниз */
+  /* Таблица без горизонтального скролла */
+  .boss-columns .table-container {
+    overflow-x: visible !important;
+    width: 100%;
+  }
   .boss-columns table {
     width: 100%;
     border-collapse: collapse;
-    table-layout: auto;
+    table-layout: fixed;
   }
   .boss-columns th,
   .boss-columns td {
-    padding: 0.55rem 0.5rem;
-    font-size: 0.9rem;
-    white-space: nowrap;
+    padding: 0.4rem 0.3rem;
+    font-size: 0.82rem;
     vertical-align: middle;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .boss-columns th {
-    font-size: 0.78rem;
+    font-size: 0.7rem;
     color: var(--muted);
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.03em;
     text-align: left;
     border-bottom: 1px solid var(--border);
   }
-  .boss-columns td[data-label="Босс"] {
-    white-space: normal;
-    min-width: 120px;
-  }
-  .boss-columns td[data-label="Фото"] { width: 60px; }
+  /* Колонки с фиксированной шириной, чтобы всё уместилось */
+  .boss-columns th:nth-child(1), .boss-columns td:nth-child(1) { width: 48px; }
+  .boss-columns th:nth-child(2), .boss-columns td:nth-child(2) { width: auto; }
+  .boss-columns th:nth-child(3), .boss-columns td:nth-child(3) { width: 34px; }
+  .boss-columns th:nth-child(4), .boss-columns td:nth-child(4) { width: 44px; }
+  .boss-columns th:nth-child(5), .boss-columns td:nth-child(5) { width: 70px; }
+  .boss-columns th:nth-child(6), .boss-columns td:nth-child(6) { width: 64px; }
+  .boss-columns th:nth-child(7), .boss-columns td:nth-child(7) { width: 96px; }
+
   .boss-columns td[data-label="Фото"] .boss-img,
   .boss-columns td[data-label="Фото"] .boss-img-fallback {
-    width: 44px; height: 44px; font-size: 1.3rem;
+    width: 40px; height: 40px; font-size: 1.2rem;
   }
-  .boss-columns td[data-label="Таймер"] { font-family: 'Courier New', monospace; color: #ff8a8a; font-weight: 700; }
-  .boss-columns td[data-label="Таймер"] .timer.alive { color: var(--accent); text-shadow: var(--glow); }
+  .boss-columns td[data-label="Босс"] {
+    font-size: 0.85rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .boss-columns td[data-label="Респаун"] { white-space: nowrap; }
+  .boss-columns td[data-label="Таймер"] {
+    font-family: 'Courier New', monospace;
+    color: #ff8a8a;
+    font-weight: 700;
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+  .boss-columns td[data-label="Таймер"] .timer.alive {
+    color: var(--accent);
+    text-shadow: var(--glow);
+  }
+  .boss-columns td[data-label="Статус"] { font-size: 0.78rem; white-space: nowrap; }
 
-  /* На средних экранах — ежедневные становятся уже, но всё ещё читаемы */
+  /* На ≤1000px — ещё компактнее */
   @media (max-width: 1000px) {
-    .boss-columns { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1.2rem; }
-    .boss-columns th, .boss-columns td { padding: 0.5rem 0.35rem; font-size: 0.85rem; }
+    .boss-columns th, .boss-columns td { padding: 0.35rem 0.2rem; font-size: 0.78rem; }
+    .boss-columns td[data-label="Таймер"] { font-size: 0.72rem; }
+    .boss-columns th:nth-child(1), .boss-columns td:nth-child(1) { width: 44px; }
+    .boss-columns th:nth-child(5), .boss-columns td:nth-child(5) { width: 64px; }
+    .boss-columns th:nth-child(7), .boss-columns td:nth-child(7) { width: 88px; }
   }
 
-  /* На узких — одна колонка, чтобы не было горизонтального скролла */
+  /* На ≤900px — одна колонка, таблицы снова просторные */
   @media (max-width: 900px) {
     .boss-columns { grid-template-columns: 1fr; gap: 2rem; }
-    .boss-columns th, .boss-columns td { padding: 0.6rem 0.5rem; font-size: 0.9rem; }
+    .boss-columns table { table-layout: auto; }
+    .boss-columns th, .boss-columns td { padding: 0.55rem 0.4rem; font-size: 0.85rem; }
+    .boss-columns th:nth-child(n), .boss-columns td:nth-child(n) { width: auto; }
+    .boss-columns td[data-label="Босс"] { white-space: normal; }
+    .boss-columns td[data-label="Таймер"] { font-size: 0.85rem; }
   }
 </style>
 </head>
@@ -435,7 +468,7 @@
     if (now >= respawn && now <= aliveEnd) {
       const left = Math.floor((aliveEnd - now) / 1000);
       const lm = Math.floor(left / 60), ls = left % 60;
-      return { status: 'alive', statusText: '🔴 ЖИВ', timerText: `умрёт через ${lm}м ${ls}с`, isAlive: true, respawnTime: respawn };
+      return { status: 'alive', statusText: '🔴 ЖИВ', timerText: `${lm}м ${ls}с`, isAlive: true, respawnTime: respawn };
     }
     if (now < respawn) {
       const diff = respawn - now;
@@ -447,7 +480,7 @@
       if (d > 0) t += `${d}д `;
       if (hh > 0) t += `${hh}ч `;
       t += `${mm}м ${ss}с`;
-      return { status: 'dead', statusText: '☠️ УБИТ', timerText: `до респа: ${t}`, isAlive: false, respawnTime: respawn };
+      return { status: 'dead', statusText: '☠️ УБИТ', timerText: t, isAlive: false, respawnTime: respawn };
     }
     const diff = weekAhead - now;
     const d = Math.floor(diff / (1000 * 60 * 60 * 24));
@@ -458,7 +491,7 @@
     if (d > 0) t += `${d}д `;
     if (hh > 0) t += `${hh}ч `;
     t += `${mm}м ${ss}с`;
-    return { status: 'dead', statusText: '☠️ УБИТ', timerText: `до респа: ${t}`, isAlive: false, respawnTime: weekAhead };
+    return { status: 'dead', statusText: '☠️ УБИТ', timerText: t, isAlive: false, respawnTime: weekAhead };
   }
 
   function getImageFallbackHtml(id, altText, isModal = false) {
@@ -487,10 +520,10 @@
       const timerClass = state.isAlive ? 'timer alive' : 'timer';
       tbody.innerHTML += `<tr>
         <td data-label="Фото">${getImageFallbackHtml(boss.id, boss.name)}</td>
-        <td data-label="Босс"><strong style="color: #fff;">${boss.name}</strong></td>
+        <td data-label="Босс" title="${boss.name}"><strong style="color: #fff;">${boss.name}</strong></td>
         <td data-label="Ур.">${boss.lvl}</td>
         <td data-label="День">${DAY_NAMES[boss.day].slice(0, 2)}</td>
-        <td data-label="Респаун">${timeFormatted}<br><span style="color: var(--muted); font-size: 0.8em;">${dateFormatted}</span></td>
+        <td data-label="Респаун">${timeFormatted}<br><span style="color: var(--muted); font-size: 0.75em;">${dateFormatted}</span></td>
         <td data-label="Статус" style="color: ${statusColor}; font-weight: bold;">${state.statusText}</td>
         <td data-label="Таймер"><span class="${timerClass}">${state.timerText}</span></td>
       </tr>`;
