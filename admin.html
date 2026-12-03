@@ -643,11 +643,12 @@
     }]);
     
     if (error) { 
-      alert('Ошибка создания события: ' + error.message); 
+      alert('ОШИБКА БАЗЫ: ' + error.message + '\n\nКод: ' + error.code + '\nДетали: ' + (error.details || 'нет')); 
+      console.error('Полная ошибка:', error);
       return; 
     }
     
-    alert('Событие добавлено!'); 
+    alert('Событие успешно создано!'); 
     document.getElementById('create-event-form').reset(); 
     
     document.getElementById('event-date').value = getTodayMsk();
