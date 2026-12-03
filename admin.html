@@ -175,7 +175,7 @@
                 <option value="Осада Годдарда" data-time="20:00" data-window="0">🏰 Осада Годдарда</option>
                 <option value="Осада Руны" data-time="20:00" data-window="0">🏰 Осада Руны</option>
                 <option value="Осада Шутгарта" data-time="20:00" data-window="0">🏰 Осада Шутгарта</option>
-                <option value="Территориальная война (ТВ)" data-time="20:00" data-window="0">⚔️ Территориальная война (ТВ)</option>
+                <option value="Территориальная война (ТВ)" data-time="17:45" data-window="0" data-sunday="true">⚔️ Территориальная война (ТВ)</option>
               </optgroup>
               <optgroup label="🛡️ Клановые мероприятия">
                 <option value="КМ (Клановый Митинг)" data-time="20:00" data-window="0">🛡️ КМ (Клановый Митинг)</option>
@@ -202,7 +202,7 @@
             <button type="submit" class="btn" style="width: 100%; height: 42px;">Создать событие</button>
           </div>
         </div>
-        <p style="color: var(--muted); font-size: 0.8rem; margin-top: 10px;">💡 Для эпиков время выставляется на начало окна респа (за 15 минут до указанного времени).</p>
+        <p style="color: var(--muted); font-size: 0.8rem; margin-top: 10px;">💡 Для эпиков время выставляется на начало окна респа (за 15 минут до указанного времени). Для ТВ — ближайшее воскресенье.</p>
       </form>
       
       <h3>Существующие события</h3>
@@ -292,6 +292,7 @@
     const selectedOption = select.options[select.selectedIndex];
     const defaultTime = selectedOption.getAttribute('data-time');
     const windowMinutes = parseInt(selectedOption.getAttribute('data-window') || '0', 10);
+    const isSunday = selectedOption.getAttribute('data-sunday') === 'true';
     
     if (!defaultTime) return; // Если время не задано, ничего не делаем
 
@@ -300,12 +301,23 @@
     
     // Создаем объект даты для выбранного времени сегодня
     const [targetHours, targetMinutes] = defaultTime.split(':').map(Number);
-    const targetDate = new Date(nowMsk);
+    let targetDate = new Date(nowMsk);
     targetDate.setHours(targetHours, targetMinutes, 0, 0);
 
     // Если время уже прошло (или до него меньше 30 минут), ставим на завтра
     if (targetDate <= nowMsk) {
       targetDate.setDate(targetDate.getDate() + 1);
+    }
+
+    // Если это ТВ, ищем ближайшее воскресенье
+    if (isSunday) {
+      while (targetDate.getDay() !== 0) { // 0 - это воскресенье
+        targetDate.setDate(targetDate.getDate() + 1);
+      }
+      // Если сегодня воскресенье, но время ТВ уже прошло, ставим на следующее воскресенье
+      if (targetDate.getDate() === nowMsk.getDate() && targetDate <= nowMsk) {
+        targetDate.setDate(targetDate.getDate() + 7);
+      }
     }
 
     // Вычитаем окно респа, чтобы поставить на начало окна
@@ -324,8 +336,18 @@
 
     // Автоматически заполняем описание
     const descInput = document.getElementById('event-desc');
-    let windowText = windowMinutes > 0 ? ` (окно ±${windowMinutes} мин)` : '';
-    descInput.value = `Сбор в Mumble за 30 минут до старта. Респаун: ${defaultTime}${windowText} МСК.`;
+    let descText = `Сбор в Mumble за 30 минут до старта. `;
+    
+    if (isSunday) {
+      // Для ТВ добавляем предупреждение
+      descText += `Регистрация на ТВ закрывается в 18:15 МСК (само ТВ начинается в 18:30).`;
+    } else {
+      // Для остальных событий
+      let windowText = windowMinutes > 0 ? ` (окно ±${windowMinutes} мин)` : '';
+      descText += `Респаун: ${defaultTime}${windowText} МСК.`;
+    }
+    
+    descInput.value = descText;
   }
 
   // Проверка прав: управлять могут только admin и pl
