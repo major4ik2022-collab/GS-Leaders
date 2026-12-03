@@ -2,12 +2,10 @@
 // ОБЩИЕ СКРИПТЫ ДЛЯ ВСЕХ СТРАНИЦ GANGSQUAD
 // ============================================
 
-// --- Инициализация Supabase ---
 const SUPABASE_URL = 'https://kvsnluhesrwyloxmlrkt.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_AG6xNnRdIJVZXvvbH8_-3A_u58srwWe';
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-// --- Функция: иконка класса Lineage 2 по названию ---
 function getClassIcon(className) {
   if (!className) return '❓';
   const cls = className.toLowerCase();
@@ -25,7 +23,6 @@ function getClassIcon(className) {
   return '❓';
 }
 
-// --- Функция: получить сегодняшнюю дату по МСК (YYYY-MM-DD) ---
 function getTodayMsk() {
   const formatter = new Intl.DateTimeFormat('ru-RU', {
     timeZone: 'Europe/Moscow',
@@ -35,12 +32,10 @@ function getTodayMsk() {
   return `${parts.find(p => p.type === 'year').value}-${parts.find(p => p.type === 'month').value}-${parts.find(p => p.type === 'day').value}`;
 }
 
-// --- Функция: форматирование даты в YYYY-MM-DD ---
 function formatDateMsk(d) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-// --- Функция: показать уведомление (вместо alert) ---
 function showToast(message, type = 'info') {
   const toast = document.createElement('div');
   toast.textContent = message;
@@ -59,9 +54,17 @@ function showToast(message, type = 'info') {
     setTimeout(() => toast.remove(), 300);
   }, 3000);
 }
+
 function getDisplayName(p) {
   if (!p) return 'Без ника';
   if (p.ingame_name && p.ingame_name.trim() !== '') return p.ingame_name;
   if (p.username && p.username.trim() !== '') return p.username;
   return 'Без ника';
+}
+
+function plural(n, one, few, many) {
+  const mod10 = n % 10, mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return one;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return few;
+  return many;
 }
