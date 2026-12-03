@@ -145,7 +145,7 @@
 
     <div class="admin-section" style="border-color: var(--accent);">
       <h2>📅 Создать событие (Осада, КМ)</h2>
-      <form id="create-event-form" onsubmit="createEvent(event)">
+      <form id="create-event-form" onsubmit="createEvent(event)" style="margin-bottom: 20px;">
         <div class="form-row">
           <div><label>Название</label><input type="text" id="event-title" placeholder="Например: Осада Гирана" required></div>
           <div><label>Дата и время</label><input type="datetime-local" id="event-date" required></div>
@@ -153,6 +153,9 @@
           <div style="display: flex; align-items: flex-end;"><button type="submit" class="btn" style="width: 100%;">Создать</button></div>
         </div>
       </form>
+      
+      <h3>Существующие события</h3>
+      <div id="events-admin-list">Загрузка событий...</div>
     </div>
 
     <div class="admin-section">
@@ -249,6 +252,7 @@
     currentRole = profile.role;
     document.getElementById('admin-content').style.display = 'block';
     loadAllData();
+    loadEventsAdmin();
   }
 
   async function loadAllData() { await loadParties(); await loadUsers(); await loadSalariesTable(); }
@@ -468,7 +472,40 @@
     const date = document.getElementById('event-date').value;
     const desc = document.getElementById('event-desc').value;
     await supabaseClient.from('events').insert([{ title, event_date: date, description: desc }]);
-    alert('Событие добавлено!'); document.getElementById('create-event-form').reset();
+    alert('Событие добавлено!'); document.getElementById('create-event-form').reset(); loadEventsAdmin();
+  }
+
+  async function loadEventsAdmin() {
+    const list = document.getElementById('events-admin-list');
+    const { data, error } = await supabaseClient.from('events').select('*').order('event_date', { ascending: true });
+    
+    if (error || !data || data.length === 0) {
+      list.innerHTML = '<p class="empty-msg">Событий пока нет.</p>';
+      return;
+    }
+    
+    list.innerHTML = '';
+    data.forEach(ev => {
+      const dateFormatted = new Date(ev.event_date).toLocaleString('ru-RU', { dateStyle: 'medium', timeStyle: 'short' });
+      list.innerHTML += `
+        <div class="user-list-item" style="display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <strong>⚔️ ${ev.title}</strong>
+            <span style="display: block; margin-top: 4px;">📅 ${dateFormatted}</span>
+            ${ev.description ? `<span style="display: block; margin-top: 4px; color: var(--muted);">${ev.description}</span>` : ''}
+          </div>
+          <button class="btn btn-small btn-danger" onclick="deleteEvent(${ev.id})">Удалить</button>
+        </div>
+      `;
+    });
+  }
+
+  async function deleteEvent(id) {
+    if (!requireManage()) return;
+    if (!confirm('Удалить это событие?')) return;
+    const { error } = await supabaseClient.from('events').delete().eq('id', id);
+    if (error) { alert('Ошибка удаления: ' + error.message); return; }
+    loadEventsAdmin();
   }
 
   checkAdmin();
