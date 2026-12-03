@@ -188,6 +188,7 @@
       main.style.display = 'block';
       loadAll();
     } catch (err) {
+      console.error(err);
       loading.innerHTML = "Ошибка подключения к базе данных.";
     }
   }
@@ -303,7 +304,6 @@
     const { data: members, error } = await supabaseClient.from('profiles').select('*').eq('party_id', currentProfile.party_id);
     if (error || !members) { membersList.innerHTML = '<p class="empty-msg">Ошибка загрузки участников пака.</p>'; return; }
 
-    // Подтянем классы участников из twinks (main)
     const memberIds = members.map(m => m.id);
     let mainClasses = {};
     if (memberIds.length > 0) {
