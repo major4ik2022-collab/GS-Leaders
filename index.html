@@ -126,11 +126,8 @@
     #epics td::before { content: attr(data-label); color: var(--muted); font-size: 0.75rem; text-transform: uppercase; flex-shrink: 0; }
   }
   
-  /* Стили для фото */
   .boss-img { width: 60px; height: 60px; border-radius: 6px; object-fit: cover; border: 1px solid var(--border-strong); box-shadow: 0 0 10px rgba(57, 255, 20, 0.2); display: block; }
   .boss-img-fallback { width: 60px; height: 60px; border-radius: 6px; background: rgba(57, 255, 20, 0.1); border: 1px solid var(--border-strong); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; box-shadow: 0 0 10px rgba(57, 255, 20, 0.2); }
-  
-  /* Стили для фото в плашках событий */
   .event-mini-img img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
   .event-mini-img .fallback { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 2rem; color: var(--accent); }
 </style>
@@ -253,7 +250,6 @@
     <div class="modal-title">Оформление заявки</div>
     <div class="modal-subtitle" id="modal-type-text">Соло-игрок</div>
     
-    <!-- Картинка в модальном окне -->
     <div id="modal-image-container" style="text-align: center; margin-bottom: 20px; display: none;">
       <img id="modal-image" src="" alt="Event" style="width: 100%; max-height: 180px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border-strong); box-shadow: 0 0 15px rgba(57, 255, 20, 0.2);">
     </div>
@@ -277,9 +273,6 @@
 <script>
   document.getElementById('year').textContent = new Date().getFullYear();
 
-  // ============================================
-  // БОССЫ: id (для картинок), имя, уровень, день (1=Пн), время, окно жизни
-  // ============================================
   const bossesData = [
     { id: 'salamandr', name: '🦎 Саламандр',    lvl: 85, day: 1, time: '20:00', aliveMin: 30 },
     { id: 'antharas',  name: '🐉 Антарас',      lvl: 85, day: 1, time: '21:15', aliveMin: 30 },
@@ -295,11 +288,8 @@
 
   const DAY_NAMES = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
 
-  // УЛУЧШЕННЫЙ поиск ID картинки по названию события (ищет кусочки слов)
   function findBossIdByTitle(title) {
     const t = title.toLowerCase();
-    
-    // Эпические боссы
     if (t.includes('саламандр') || t.includes('salamander')) return 'salamandr';
     if (t.includes('антарас') || t.includes('antharas')) return 'antharas';
     if (t.includes('queen') || t.includes('ак') || t.includes('ant')) return 'aq';
@@ -310,8 +300,6 @@
     if (t.includes('коре') || t.includes('core')) return 'core';
     if (t.includes('баюм') || t.includes('baium')) return 'baium';
     if (t.includes('фафурион') || t.includes('fafurion')) return 'fafurion';
-
-    // Замки (Осады)
     if (t.includes('глудио') || t.includes('gludio')) return 'gludio';
     if (t.includes('дион') || t.includes('dion')) return 'dion';
     if (t.includes('гиран') || t.includes('giran')) return 'giran';
@@ -321,13 +309,10 @@
     if (t.includes('годдард') || t.includes('goddard')) return 'goddard';
     if (t.includes('руна') || t.includes('rune')) return 'rune';
     if (t.includes('шутгарт') || t.includes('schuttgart')) return 'schuttgart';
-
-    // Клановые мероприятия
     if (t.includes('км') || t.includes('митинг') || t.includes('meeting')) return 'km';
     if (t.includes('фарм') || t.includes('farm')) return 'farm';
     if (t.includes('олимп') || t.includes('olympiad')) return 'olympiad';
     if (t.includes('тв') || t.includes('территориальная') || t.includes('tv')) return 'tv';
-
     return null;
   }
 
@@ -376,16 +361,16 @@
     return { status: 'dead', statusText: '☠️ УБИТ', timerText: `до респа: ${t}`, isAlive: false, respawnTime: weekAhead };
   }
 
-  // УНИВЕРСАЛЬНАЯ ФУНКЦИЯ ДЛЯ ПОИСКА КАРТИНОК С ЛЮБЫМ РАСШИРЕНИЕМ
+  // ИСПРАВЛЕННАЯ ФУНКЦИЯ ДЛЯ КАРТИНОК
   function getImageFallbackHtml(id, altText, isModal = false) {
     const imgClass = isModal ? '' : 'boss-img';
     const fallbackClass = isModal ? '' : 'boss-img-fallback';
     const style = isModal ? 'width: 100%; max-height: 180px; object-fit: cover; border-radius: 8px;' : '';
     
-    // Сначала пробуем webp, потом png, потом jpg
-    return `<img src="${id}.webp" alt="${altText}" class="${imgClass}" style="${style}" 
+    // Приоритет: jpg, потом png, потом webp
+    return `<img src="${id}.jpg" alt="${altText}" class="${imgClass}" style="${style}" 
       onerror="this.onerror=null; this.src='${id}.png'; 
-               this.onerror=function(){ this.onerror=null; this.src='${id}.jpg'; 
+               this.onerror=function(){ this.onerror=null; this.src='${id}.webp'; 
                  this.onerror=function(){ 
                    this.outerHTML='<div class=\\'${fallbackClass}\\' style=\\'${style}\\'>${altText.split(' ')[0]}</div>'; 
                  }; 
@@ -419,9 +404,6 @@
   renderBossTable();
   setInterval(renderBossTable, 1000);
 
-  // ============================================
-  // ЗАГРУЗКА СОБЫТИЙ (плашки слева)
-  // ============================================
   async function loadEventsBanner() {
     const banner = document.getElementById('events-banner');
     if (!banner) return;
@@ -458,7 +440,6 @@
           timerClass += ' alive';
         }
 
-        // Подставляем картинку с перебором форматов
         const bossId = findBossIdByTitle(ev.title);
         const imgHtml = bossId ? getImageFallbackHtml(bossId, ev.title, false) : `<div class="fallback">⚔️</div>`;
         
@@ -516,9 +497,6 @@
   loadEventsBanner();
   setInterval(loadEventsBanner, 60000);
 
-  // ============================================
-  // ПАКИ (КП)
-  // ============================================
   async function loadPartiesForAll() {
     const container = document.getElementById('parties-list');
     try {
@@ -554,9 +532,6 @@
   }
   loadPartiesForAll();
 
-  // ============================================
-  // АВТОРИЗАЦИЯ и МОДАЛКА
-  // ============================================
   function openModal(type, isGroup, bossId) {
     document.getElementById('modal-type-text').textContent = type;
     document.getElementById('group-size-container').style.display = isGroup ? 'block' : 'none';
@@ -565,13 +540,13 @@
     const imgEl = document.getElementById('modal-image');
     
     if (bossId) {
-      imgEl.src = `${bossId}.webp`;
+      imgEl.src = `${bossId}.jpg`;
       imgEl.onerror = function() {
         this.onerror = null;
         this.src = `${bossId}.png`;
         this.onerror = function() {
           this.onerror = null;
-          this.src = `${bossId}.jpg`;
+          this.src = `${bossId}.webp`;
           this.onerror = function() { imgContainer.style.display = 'none'; };
         };
       };
