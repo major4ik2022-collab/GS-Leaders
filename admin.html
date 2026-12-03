@@ -30,7 +30,6 @@
   #admin-content { display: none; }
   .tab-filter.active { background: var(--accent); color: #000; box-shadow: var(--glow); }
 
-  /* Модальное окно для редактирования */
   .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); backdrop-filter: blur(8px); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
   .modal-overlay.active { display: flex; }
   .modal-box { background: #050a07; border: 1px solid var(--accent); border-radius: 8px; padding: 2rem; max-width: 500px; width: 100%; box-shadow: 0 0 50px rgba(57, 255, 20, 0.2); border-top: 3px solid var(--accent); position: relative; max-height: 90vh; overflow-y: auto; }
@@ -205,7 +204,6 @@
   </div>
 </div>
 
-<!-- Модальное окно редактирования события -->
 <div class="modal-overlay" id="editEventModal">
   <div class="modal-box">
     <button class="modal-close" onclick="closeEditEventModal()">&times;</button>
@@ -230,18 +228,6 @@
 <script>
   let currentUser = null, currentRole = 'member', allProfiles = [], allParties = [];
 
-  // Утилита для правильного склонения: 1 игрок / 2 игрока / 5 игроков
-  function plural(n, one, few, many) {
-    const mod10 = n % 10, mod100 = n % 100;
-    if (mod10 === 1 && mod100 !== 11) return one;
-    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return few;
-    return many;
-  }
-
-  // ============================================
-  // Утилиты для работы с датой/временем в МСК
-  // ============================================
-
   function getNowMsk() {
     const formatter = new Intl.DateTimeFormat('ru-RU', { timeZone: 'Europe/Moscow', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
     const parts = formatter.formatToParts(new Date());
@@ -249,7 +235,6 @@
     return { year: parseInt(get('year'), 10), month: parseInt(get('month'), 10), day: parseInt(get('day'), 10), hour: parseInt(get('hour'), 10), minute: parseInt(get('minute'), 10), second: parseInt(get('second'), 10) };
   }
 
-  // Парсит строку "YYYY-MM-DD" + "HH:MM" как МОСКОВСКОЕ время и возвращает ISO-строку (UTC)
   function mskLocalToIso(dateStr, timeStr) {
     const [y, mo, d] = dateStr.split('-').map(Number);
     const [h, mi] = timeStr.split(':').map(Number);
@@ -257,7 +242,6 @@
     return new Date(asUtc - 3 * 60 * 60 * 1000).toISOString();
   }
 
-  // Берёт ISO-строку из БД и возвращает { date: 'YYYY-MM-DD', time: 'HH:MM' } в МСК
   function isoToMskParts(isoStr) {
     const formatter = new Intl.DateTimeFormat('ru-RU', {
       timeZone: 'Europe/Moscow',
@@ -272,7 +256,6 @@
     };
   }
 
-  // Форматирует ISO-строку для отображения в списке событий (в МСК)
   function formatIsoMsk(isoStr) {
     return new Date(isoStr).toLocaleString('ru-RU', {
       timeZone: 'Europe/Moscow',
@@ -281,9 +264,6 @@
     });
   }
 
-  // ============================================
-  // Инициализация формы создания события
-  // ============================================
   try {
     document.getElementById('event-date').value = getTodayMsk();
     const nowMsk = new Date(new Date().toLocaleString("en-US", {timeZone: "Europe/Moscow"}));
@@ -387,39 +367,32 @@
 
   async function deleteParty(id) {
     if (!requireManage()) return;
-
     const party = allParties.find(p => p.id === id);
     const partyName = party ? party.name : 'этот пак';
     const { count, error: countError } = await supabaseClient
       .from('profiles')
       .select('id', { count: 'exact', head: true })
       .eq('party_id', id);
-
     if (countError) {
       showToast('Ошибка проверки состава пака: ' + countError.message, 'error');
       return;
     }
-
     const membersCount = count || 0;
     const warning = membersCount > 0
       ? `В паке «${partyName}» ${membersCount} ${plural(membersCount, 'игрок', 'игрока', 'игроков')}.\n\nВсе они будут отвязаны от пака (сами аккаунты и персонажи сохранятся).\n\nПродолжить?`
       : `Удалить пустой пак «${partyName}»?`;
-
     if (!confirm(warning)) return;
-
     const { error: unlinkError } = await supabaseClient
       .from('profiles').update({ party_id: null }).eq('party_id', id);
     if (unlinkError) {
       showToast('Ошибка отвязки игроков: ' + unlinkError.message, 'error');
       return;
     }
-
     const { error } = await supabaseClient.from('parties').delete().eq('id', id);
     if (error) {
       showToast('Ошибка удаления пака: ' + error.message, 'error');
       return;
     }
-
     showToast(`Пак «${partyName}» удалён` + (membersCount > 0 ? `, отвязано игроков: ${membersCount}` : ''), 'success');
     loadAllData();
   }
@@ -517,12 +490,10 @@
 
   async function changeRole(userId, newRole) {
     if (currentRole !== 'admin') { showToast('Только Админ может менять права!', 'error'); return; }
-
     if (userId === currentUser.id && newRole !== 'admin') {
       showToast('Нельзя понизить собственную роль. Попросите другого админа.', 'error');
       return;
     }
-
     if (newRole !== 'admin') {
       const target = allProfiles.find(p => p.id === userId);
       if (target && target.role === 'admin') {
@@ -534,7 +505,6 @@
         if (!confirm(`Понизить админа «${getDisplayName(target)}» до роли «${newRole}»?`)) return;
       }
     }
-
     const { error } = await supabaseClient.from('profiles').update({ role: newRole }).eq('id', userId);
     if (error) showToast('Ошибка: ' + error.message, 'error');
     else { showToast('Роль обновлена!', 'success'); loadUsers(); }
@@ -592,9 +562,6 @@
     loadSalariesTable();
   }
 
-  // ============================================
-  // СОБЫТИЯ (всё в МСК)
-  // ============================================
   let allEventsCache = [];
 
   async function loadEventsAdmin() {
@@ -635,15 +602,12 @@
   function openEditEventModal(eventId) {
     const ev = allEventsCache.find(e => e.id === eventId);
     if (!ev) { showToast('Событие не найдено', 'error'); return; }
-
     document.getElementById('edit-event-id').value = ev.id;
     document.getElementById('edit-event-title').value = ev.title || '';
-
     const parts = isoToMskParts(ev.event_date);
     document.getElementById('edit-event-date').value = parts.date;
     document.getElementById('edit-event-time').value = parts.time;
     document.getElementById('edit-event-desc').value = ev.description || '';
-
     document.getElementById('editEventModal').classList.add('active');
   }
 
@@ -658,17 +622,12 @@
     const date = document.getElementById('edit-event-date').value;
     const time = document.getElementById('edit-event-time').value;
     const desc = document.getElementById('edit-event-desc').value.trim();
-
     if (!title || !date || !time) { showToast('Заполните обязательные поля!', 'error'); return; }
-
     const eventDate = mskLocalToIso(date, time);
-
     const { error } = await supabaseClient.from('events').update({
       title, event_date: eventDate, description: desc
     }).eq('id', id);
-
     if (error) { showToast('Ошибка: ' + error.message, 'error'); return; }
-
     showToast('Событие обновлено!', 'success');
     closeEditEventModal();
     loadEventsAdmin();
