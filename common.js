@@ -59,3 +59,9 @@ function showToast(message, type = 'info') {
     setTimeout(() => toast.remove(), 300);
   }, 3000);
 }
+function getDisplayName(p) {
+  if (!p) return 'Без ника';
+  if (p.ingame_name && p.ingame_name.trim() !== '') return p.ingame_name;
+  if (p.username && p.username.trim() !== '') return p.username;
+  return 'Без ника';
+}
