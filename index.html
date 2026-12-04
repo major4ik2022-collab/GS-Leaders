@@ -401,9 +401,11 @@
     const imgClass = isModal ? '' : 'boss-img';
     const fallbackClass = isModal ? '' : 'boss-img-fallback';
     const style = isModal ? 'width: 100%; max-height: 180px; object-fit: cover; border-radius: 8px;' : '';
-    return `<img src="${id}.webp" alt="${altText}" class="${imgClass}" loading="lazy" style="${style}"
+    
+    // ВОТ ТУТ 3 ВАРИАНТА ПОИСКА: сначала .jpg, потом .png, потом .webp
+    return `<img src="${id}.jpg" alt="${altText}" class="${imgClass}" loading="lazy" style="${style}"
       onerror="this.onerror=null; this.src='${id}.png';
-               this.onerror=function(){ this.onerror=null; this.src='${id}.jpg';
+               this.onerror=function(){ this.onerror=null; this.src='${id}.webp';
                  this.onerror=function(){
                    this.outerHTML='<div class=\\'${fallbackClass}\\' style=\\'${style}\\'>${altText.split(' ')[0]}</div>';
                  };
@@ -583,13 +585,14 @@
     const imgContainer = document.getElementById('modal-image-container');
     const imgEl = document.getElementById('modal-image');
     if (bossId) {
-      imgEl.src = `${bossId}.webp`;
+      // ВОТ ТУТ ТОЖЕ 3 ВАРИАНТА ДЛЯ МОДАЛКИ
+      imgEl.src = `${bossId}.jpg`;
       imgEl.onerror = function() {
         this.onerror = null;
         this.src = `${bossId}.png`;
         this.onerror = function() {
           this.onerror = null;
-          this.src = `${bossId}.jpg`;
+          this.src = `${bossId}.webp`;
           this.onerror = function() { imgContainer.style.display = 'none'; };
         };
       };
