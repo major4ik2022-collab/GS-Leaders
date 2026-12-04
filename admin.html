@@ -280,6 +280,22 @@
     });
   }
 
+  function resolveBossId(title) {
+    if (!title) return '';
+    const t = title.toLowerCase();
+    if (t.includes('queen ant')) return 'aq';
+    if (t.includes('valakas')) return 'valakas';
+    if (t.includes('antharas')) return 'antharas';
+    if (t.includes('baium')) return 'baium';
+    if (t.includes('orfen') || t.includes('орфен')) return 'orfen';
+    if (t.includes('beleth')) return 'beleth';
+    if (t.includes('core')) return 'core';
+    if (t.includes('линдвиор')) return 'lindvior';
+    if (t.includes('саламандр')) return 'salamandr';
+    if (t.includes('фафурион')) return 'fafurion';
+    return '';
+  }
+
   try {
     document.getElementById('event-date').value = getTodayMsk();
     const nowMsk = new Date(new Date().toLocaleString("en-US", {timeZone: "Europe/Moscow"}));
@@ -518,8 +534,8 @@
           <td>${roleButtons}</td>
           <td>
             <div style="display: flex; align-items: center; gap: 5px;">
-              <span style="font-weight: bold; color: var(--accent);">${u.km_visits}</span>
               <button class="btn btn-small" onclick="addKmVisit('${u.id}', ${u.km_visits}, -1)" style="padding: 2px 6px; font-size: 0.7rem; border-color: #e74c3c; color: #e74c3c;" title="Уменьшить на 1">-1</button>
+              <span style="font-weight: bold; color: var(--accent); min-width: 18px; text-align: center;">${u.km_visits}</span>
               <button class="btn btn-small" onclick="addKmVisit('${u.id}', ${u.km_visits}, 1)" style="padding: 2px 6px; font-size: 0.7rem; border-color: #f39c12; color: #f39c12;" title="Увеличить на 1">+1</button>
             </div>
           </td>
@@ -650,7 +666,14 @@
     const desc = document.getElementById('event-desc').value;
     if (!title || !date || !time) { showToast('Заполните обязательные поля!', 'error'); return; }
     const eventDate = mskLocalToIso(date, time);
-    const { error } = await supabaseClient.from('events').insert([{ title, event_date: eventDate, description: desc }]);
+    const bossId = resolveBossId(title);
+    const payload = { title, event_date: eventDate, description: desc };
+    if (bossId) payload.boss_id = bossId;
+
+    let { error } = await supabaseClient.from('events').insert([payload]);
+    if (error && bossId && error.message && error.message.includes('boss_id')) {
+      ({ error } = await supabaseClient.from('events').insert([{ title, event_date: eventDate, description: desc }]));
+    }
     if (error) showToast('Ошибка: ' + error.message, 'error');
     else { showToast('Событие создано!', 'success'); document.getElementById('create-event-form').reset(); loadEventsAdmin(); }
   }
@@ -680,9 +703,14 @@
     const desc = document.getElementById('edit-event-desc').value.trim();
     if (!title || !date || !time) { showToast('Заполните обязательные поля!', 'error'); return; }
     const eventDate = mskLocalToIso(date, time);
-    const { error } = await supabaseClient.from('events').update({
-      title, event_date: eventDate, description: desc
-    }).eq('id', id);
+    const bossId = resolveBossId(title);
+    const payload = { title, event_date: eventDate, description: desc };
+    if (bossId) payload.boss_id = bossId;
+
+    let { error } = await supabaseClient.from('events').update(payload).eq('id', id);
+    if (error && bossId && error.message && error.message.includes('boss_id')) {
+      ({ error } = await supabaseClient.from('events').update({ title, event_date: eventDate, description: desc }).eq('id', id));
+    }
     if (error) { showToast('Ошибка: ' + error.message, 'error'); return; }
     showToast('Событие обновлено!', 'success');
     closeEditEventModal();
@@ -706,3 +734,5 @@
 </body>
 </html>
 ```[cite: 3]
+
+Если в таблице `events` колонки `boss_id` нет, код автоматически сохранит событие без неё (и не выдаст ошибку), а главная страница всё равно подберёт картинку по названию босса.
