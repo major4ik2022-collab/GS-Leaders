@@ -6,9 +6,9 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Админ-панель — GangSquad</title>
 <link href="https://fonts.googleapis.com/css2?family=Philosopher:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=8">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="common.js?v=6"></script>
+<script src="common.js?v=7"></script>
 <style>
   body { padding: 20px; }
   .container { max-width: 1100px; margin: 0 auto; background: var(--surface); padding: 28px; border-radius: 12px; border: 1px solid var(--border-strong); }
@@ -29,6 +29,9 @@
   .id-tag { color: var(--muted); font-size: 0.72rem; font-family: 'Courier New', monospace; margin-left: 6px; }
   .dup-tag { color: var(--warn); font-size: 0.72rem; margin-left: 6px; }
 
+  .picker-bar .pk-actions { display: flex; gap: 6px; }
+  .picker-item .dup-tag { margin-left: 4px; }
+
   .event-row-check { display: flex; align-items: center; }
   .event-row-check input[type="checkbox"], .select-all input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); cursor: pointer; }
   .select-all { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; color: var(--muted); font-size: 0.85rem; }
@@ -38,6 +41,7 @@
   .event-item .sub { color: var(--muted); font-size: 0.85em; }
   .event-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
   .nearest-badge { display: inline-block; padding: 2px 8px; background: var(--accent); color: #000; border-radius: 999px; font-size: 0.68rem; font-weight: 700; margin-left: 8px; text-transform: uppercase; }
+  .att-badge { display: inline-block; padding: 2px 8px; background: var(--accent-dim); border: 1px solid var(--border-strong); color: var(--accent); border-radius: 999px; font-size: 0.68rem; font-weight: 700; margin-left: 8px; }
 
   .gallery-admin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
   .gallery-admin-item { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
@@ -52,6 +56,8 @@
   .party-admin-item strong { color: #fff; }
   .party-admin-item .pl-pick { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--muted); }
   .party-admin-item .pl-pick select { margin: 0; padding: 5px 8px; width: auto; max-width: 180px; font-size: 0.82rem; }
+
+  .log-details { color: var(--muted); font-size: 0.85em; word-break: break-word; }
 
   @media (max-width: 800px) {
     body { padding: 10px; }
@@ -87,7 +93,7 @@
           <div style="display: flex; align-items: flex-end;"><button type="submit" class="btn" style="width: 100%; margin-bottom: 15px;">Создать пак</button></div>
         </div>
       </form>
-      <div id="parties-admin-list">Загрузка паков...</div>
+      <div id="parties-admin-list"><span class="skeleton" style="height: 56px; margin-bottom: 10px;"></span><span class="skeleton" style="height: 56px;"></span></div>
     </div>
 
     <!-- ДОБАВИТЬ В ПАК -->
@@ -146,9 +152,10 @@
       </div>
       <div id="bulk-actions" class="hidden" style="display: none; align-items: center; gap: 14px; margin-bottom: 10px; flex-wrap: wrap;">
         <label class="select-all" style="margin: 0; text-transform: none;"><input type="checkbox" id="select-all-events"> Выбрать все</label>
+        <button class="btn btn-small" onclick="copySelectedEvents()">📋 Копировать выбранные на неделю</button>
         <button class="btn btn-small btn-danger" onclick="deleteSelectedEvents()">🗑️ Удалить выбранные</button>
       </div>
-      <div id="events-admin-list">Загрузка событий...</div>
+      <div id="events-admin-list"><span class="skeleton" style="height: 60px; margin-bottom: 8px;"></span><span class="skeleton" style="height: 60px;"></span></div>
     </div>
 
     <!-- АЧИВКИ -->
@@ -156,12 +163,21 @@
       <h2>🏆 Выдать ачивку</h2>
       <form id="award-achievement-form" onsubmit="awardAchievement(event)">
         <div class="form-row">
-          <div><label for="ach-user-id">Игрок</label><select id="ach-user-id" required></select></div>
-          <div><label for="ach-title">Название ачивки</label><input type="text" id="ach-title" placeholder="Например: Герой осады" maxlength="80" required></div>
-          <div><label for="ach-desc">Описание</label><input type="text" id="ach-desc" placeholder="За что выдана"></div>
+          <div style="flex: 2; min-width: 280px;">
+            <label>Игроки (можно отметить нескольких)</label>
+            <div id="ach-picker"></div>
+          </div>
+          <div style="flex: 2; min-width: 260px;">
+            <label for="ach-template">Шаблон ачивки</label>
+            <select id="ach-template" onchange="applyAchTemplate()"></select>
+            <label for="ach-title">Название ачивки</label>
+            <input type="text" id="ach-title" placeholder="Например: Герой осады" maxlength="80" required>
+            <label for="ach-desc">Описание</label>
+            <input type="text" id="ach-desc" placeholder="За что выдана">
+          </div>
         </div>
         <button type="submit" class="btn" id="ach-btn">Выдать ачивку</button>
-        <p class="hint">В списке игроков рядом с ником указаны пак и короткий ID. Если один ник встречается дважды, он помечен «⚠ дубль»: выдавайте ачивку тому профилю, который привязан к реальному аккаунту.</p>
+        <p class="hint">Отметьте игроков галочками, например всех, кто был на осаде. Если один ник встречается дважды, рядом появится «⚠ дубль» и короткий ID: выдавайте ачивку тому профилю, который привязан к реальному аккаунту.</p>
       </form>
       <h3>Последние выданные ачивки</h3>
       <div class="table-container">
@@ -177,10 +193,15 @@
       <h2>💰 Управление зарплатами</h2>
       <form id="award-salary-form" onsubmit="awardSalary(event)" style="margin-bottom: 16px;">
         <div class="form-row">
-          <div><label for="sal-user-id">Игрок</label><select id="sal-user-id" required></select></div>
-          <div><label for="sal-amount">Сумма (адены)</label><input type="number" id="sal-amount" min="1" placeholder="50000000" required></div>
-          <div><label for="sal-month">Период</label><input type="text" id="sal-month" placeholder="Ноябрь 2026" required></div>
-          <div><label for="sal-status">Статус</label><select id="sal-status"><option value="Ожидает">Ожидает</option><option value="Выплачено">Выплачено</option></select></div>
+          <div style="flex: 2; min-width: 280px;">
+            <label>Игрок</label>
+            <div id="sal-picker"></div>
+          </div>
+          <div style="flex: 2; min-width: 260px;">
+            <label for="sal-amount">Сумма (адены)</label><input type="number" id="sal-amount" min="1" placeholder="50000000" required>
+            <label for="sal-month">Период</label><input type="text" id="sal-month" placeholder="Ноябрь 2026" required>
+            <label for="sal-status">Статус</label><select id="sal-status"><option value="Ожидает">Ожидает</option><option value="Выплачено">Выплачено</option></select>
+          </div>
         </div>
         <button type="submit" class="btn" id="sal-btn">Начислить</button>
       </form>
@@ -204,7 +225,7 @@
           <div style="display: flex; align-items: flex-end;"><button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 15px;" id="upload-btn">Загрузить</button></div>
         </div>
       </form>
-      <div id="gallery-admin-list" class="gallery-admin-grid">Загрузка...</div>
+      <div id="gallery-admin-list" class="gallery-admin-grid"><span class="skeleton" style="height: 150px;"></span><span class="skeleton" style="height: 150px;"></span></div>
     </div>
 
     <!-- СОСТАВ -->
@@ -225,6 +246,21 @@
         <table>
           <thead><tr><th>Игрок</th><th>Пак</th><th>Роль</th><th>КМ</th><th>Действия</th></tr></thead>
           <tbody id="users-admin-list"><tr><td colspan="5" class="empty-msg">Загрузка...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ЖУРНАЛ ДЕЙСТВИЙ (только админ) -->
+    <div class="admin-section" id="audit-section" style="display: none;">
+      <h2>📜 Журнал действий</h2>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; flex-wrap: wrap;">
+        <span class="hint" style="margin: 0;">Последние 50 записей: кто и что менял.</span>
+        <button class="btn btn-small" onclick="loadAuditLog()">🔄 Обновить</button>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead><tr><th>Время (МСК)</th><th>Кто</th><th>Действие</th><th>Подробности</th></tr></thead>
+          <tbody id="audit-table-body"><tr><td colspan="4" class="empty-msg">Загрузка...</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -261,6 +297,18 @@
   </div>
 </div>
 
+<!-- Модалка: присутствующие на событии -->
+<div class="modal-overlay" id="attendanceModal">
+  <div class="modal-box" style="max-width: 560px;">
+    <button class="modal-close" onclick="closeAttendanceModal()" aria-label="Закрыть">&times;</button>
+    <div class="modal-title">👥 Присутствующие</div>
+    <p id="att-event-title" class="hint" style="text-align: center; margin: -0.6rem 0 14px;"></p>
+    <div id="att-picker"></div>
+    <p class="hint">Всем, кого отметили впервые, добавится +1 КМ. Если снять галочку с уже отмеченного игрока, его КМ уменьшится на 1.</p>
+    <button class="btn" style="width: 100%; margin-top: 12px;" id="att-save-btn" onclick="saveAttendance()">💾 Сохранить отметки</button>
+  </div>
+</div>
+
 <script>
   const $ = (id) => document.getElementById(id);
 
@@ -268,9 +316,12 @@
   let allProfiles = [], allParties = [], allTwinksMain = {};
   let currentFilter = 'all';
   let allEventsCache = [];
+  let attendanceCounts = {};
   let currentEventFilter = 'upcoming';
   const selectedEventIds = new Set();
   let usersLoading = false;
+  let achPicker = null, salPicker = null, attPicker = null;
+  let attEventId = null, attExisting = new Set();
 
   function canManage() { return currentRole === 'admin' || currentRole === 'pl'; }
   function requireManage() {
@@ -280,6 +331,7 @@
   const pad = (n) => String(n).padStart(2, '0');
   const escapeLike = (s) => s.replace(/[\\%_]/g, (c) => '\\' + c);
   const shortId = (id) => String(id).slice(0, 6);
+  const nameOf = (id) => { const p = allProfiles.find(x => x.id === id); return p ? getDisplayName(p) : 'неизвестный'; };
 
   // ============================================
   // ТИПЫ СОБЫТИЙ (боссы берутся из common.js)
@@ -354,6 +406,99 @@
   }
 
   // ============================================
+  // ВЫБОР ИГРОКОВ С ПОИСКОМ (мульти или один)
+  // ============================================
+  function nameCounts() {
+    const c = {};
+    allProfiles.forEach(p => { const k = getDisplayName(p).toLowerCase(); c[k] = (c[k] || 0) + 1; });
+    return c;
+  }
+
+  // Короткий ID показываем только у дублей
+  function idTag(p, counts) {
+    return counts[getDisplayName(p).toLowerCase()] > 1
+      ? `<span class="id-tag">#${shortId(p.id)}</span><span class="dup-tag">⚠ дубль</span>`
+      : '';
+  }
+
+  function createPicker(rootId, multi) {
+    const root = $(rootId);
+    const selected = new Set();
+    root.classList.add('picker');
+    root.innerHTML =
+      '<input type="text" class="pk-search" placeholder="🔍 Поиск игрока по нику или паку..." autocomplete="off" aria-label="Поиск игрока">' +
+      '<div class="picker-list"></div>' +
+      '<div class="picker-bar"><span class="pk-count"></span><span class="pk-actions">' +
+        (multi ? '<button type="button" class="btn btn-small pk-all">Выбрать найденных</button>' : '') +
+        '<button type="button" class="btn btn-small pk-none">Сбросить</button>' +
+      '</span></div>';
+    const search = root.querySelector('.pk-search');
+    const list = root.querySelector('.picker-list');
+    const countEl = root.querySelector('.pk-count');
+
+    function partyName(p) {
+      const party = allParties.find(x => x.id === p.party_id);
+      return party ? party.name : 'без пака';
+    }
+
+    function visible() {
+      const q = search.value.toLowerCase().trim();
+      if (!q) return allProfiles;
+      return allProfiles.filter(p => (getDisplayName(p) + ' ' + partyName(p)).toLowerCase().includes(q));
+    }
+
+    function updateCount() {
+      if (multi) countEl.textContent = selected.size ? `Выбрано: ${selected.size}` : 'Никто не выбран';
+      else {
+        const id = Array.from(selected)[0];
+        countEl.textContent = id ? 'Выбран: ' + nameOf(id) : 'Игрок не выбран';
+      }
+    }
+
+    function render() {
+      const counts = nameCounts();
+      const items = visible();
+      if (items.length === 0) { list.innerHTML = '<p class="empty-msg">Никого не найдено.</p>'; updateCount(); return; }
+      list.innerHTML = items.map(p => {
+        const dup = counts[getDisplayName(p).toLowerCase()] > 1;
+        return `<label class="picker-item">
+          <input type="${multi ? 'checkbox' : 'radio'}" name="pk-${rootId}" value="${escapeHtml(p.id)}" ${selected.has(p.id) ? 'checked' : ''}>
+          <span>${escapeHtml(getDisplayName(p))}${dup ? `<span class="dup-tag">⚠ дубль #${shortId(p.id)}</span>` : ''}</span>
+          <span class="sub">${escapeHtml(partyName(p))}</span>
+        </label>`;
+      }).join('');
+      updateCount();
+    }
+
+    list.addEventListener('change', e => {
+      const input = e.target.closest('input');
+      if (!input) return;
+      if (multi) { input.checked ? selected.add(input.value) : selected.delete(input.value); }
+      else { selected.clear(); selected.add(input.value); }
+      updateCount();
+    });
+    search.addEventListener('input', debounce(render, 150));
+    search.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
+    root.addEventListener('click', e => {
+      if (e.target.closest('.pk-all')) { visible().forEach(p => selected.add(p.id)); render(); }
+      else if (e.target.closest('.pk-none')) { selected.clear(); render(); }
+    });
+
+    return {
+      render,
+      getSelected: () => Array.from(selected),
+      setSelected: (ids) => { selected.clear(); ids.forEach(id => selected.add(id)); search.value = ''; render(); },
+      clear: () => { selected.clear(); search.value = ''; render(); }
+    };
+  }
+
+  function renderPickers() {
+    if (achPicker) achPicker.render();
+    if (salPicker) salPicker.render();
+    if (attPicker) attPicker.render();
+  }
+
+  // ============================================
   // ВХОД
   // ============================================
   async function checkAdmin() {
@@ -368,11 +513,19 @@
       }
       currentRole = profile.role;
       $('admin-content').style.display = 'block';
+      achPicker = createPicker('ach-picker', true);
+      salPicker = createPicker('sal-picker', false);
+      attPicker = createPicker('att-picker', true);
       buildEventTypeSelect();
+      buildAchTemplates();
       setDefaultDateTime();
       loadAllData();
       loadEventsAdmin();
       loadGalleryAdmin();
+      if (currentRole === 'admin') {
+        $('audit-section').style.display = 'block';
+        loadAuditLog();
+      }
     } catch (e) {
       console.error(e);
       $('auth-error').style.display = 'block';
@@ -404,7 +557,7 @@
       allTwinksMain = {};
       (twRes.data || []).forEach(t => { allTwinksMain[t.user_id] = t.class; });
       renderParties();
-      fillPlayerSelects();
+      renderPickers();
       renderUsersTable();
     } catch (e) {
       console.error(e);
@@ -413,28 +566,6 @@
     } finally {
       usersLoading = false;
     }
-  }
-
-  function nameCounts() {
-    const c = {};
-    allProfiles.forEach(p => { const k = getDisplayName(p).toLowerCase(); c[k] = (c[k] || 0) + 1; });
-    return c;
-  }
-
-  function playerLabel(p, counts) {
-    const party = allParties.find(x => x.id === p.party_id);
-    const dup = counts[getDisplayName(p).toLowerCase()] > 1 ? ' ⚠ дубль' : '';
-    return `${getDisplayName(p)} · ${party ? party.name : 'без пака'} · #${shortId(p.id)}${dup}`;
-  }
-
-  function fillPlayerSelects() {
-    const counts = nameCounts();
-    const opts = '<option value="">Выберите игрока...</option>' +
-      allProfiles.map(p => `<option value="${p.id}">${escapeHtml(playerLabel(p, counts))}</option>`).join('');
-    const ach = $('ach-user-id'), sal = $('sal-user-id');
-    const achVal = ach.value, salVal = sal.value;
-    ach.innerHTML = opts; sal.innerHTML = opts;
-    ach.value = achVal; sal.value = salVal;
   }
 
   function renderParties() {
@@ -471,11 +602,13 @@
     const sel = e.target.closest('[data-plsel]');
     if (!sel) return;
     if (!requireManage()) { renderParties(); return; }
-    const { error } = await supabaseClient.from('parties').update({ pl_id: sel.value || null }).eq('id', Number(sel.dataset.plsel));
+    const partyId = Number(sel.dataset.plsel);
+    const { error } = await supabaseClient.from('parties').update({ pl_id: sel.value || null }).eq('id', partyId);
     if (error) { showToast('Ошибка: ' + error.message, 'error'); renderParties(); return; }
     showToast('ПЛ пака обновлён', 'success');
-    const p = allParties.find(x => x.id === Number(sel.dataset.plsel));
+    const p = allParties.find(x => x.id === partyId);
     if (p) p.pl_id = sel.value || null;
+    logAction('Назначен ПЛ пака', `Пак «${p ? p.name : partyId}»: ${sel.value ? nameOf(sel.value) : 'не назначен'}`);
   });
 
   async function createParty(e) {
@@ -488,6 +621,7 @@
     if (error) { showToast('Ошибка: ' + error.message, 'error'); return; }
     $('create-party-form').reset();
     showToast('Пак создан!', 'success');
+    logAction('Создан пак', `«${name}»`);
     fetchPartiesAndProfiles();
   }
 
@@ -504,9 +638,11 @@
     const id = parseInt($('rename-party-id').value, 10);
     const name = $('rename-party-name').value.trim();
     if (!name) { showToast('Введите название', 'error'); return; }
+    const old = allParties.find(p => p.id === id);
     const { error } = await supabaseClient.from('parties').update({ name }).eq('id', id);
     if (error) { showToast('Ошибка: ' + error.message, 'error'); return; }
     showToast('Пак переименован', 'success');
+    logAction('Пак переименован', `«${old ? old.name : id}» → «${name}»`);
     closeRenamePartyModal();
     fetchPartiesAndProfiles();
   }
@@ -527,6 +663,7 @@
     const { error } = await supabaseClient.from('parties').delete().eq('id', id);
     if (error) { showToast('Ошибка удаления пака: ' + error.message, 'error'); return; }
     showToast(`Пак «${partyName}» удалён` + (n > 0 ? `, отвязано игроков: ${n}` : ''), 'success');
+    logAction('Удалён пак', `«${partyName}», отвязано игроков: ${n}`);
     fetchPartiesAndProfiles();
   }
 
@@ -574,6 +711,8 @@
         const ins = await supabaseClient.from('twinks').insert([{ user_id: newProfile.id, nickname: nick, class: className, is_main: true }]);
         if (ins.error) throw ins.error;
       }
+      const party = allParties.find(p => p.id === pId);
+      logAction('Игрок добавлен в пак', `${nick} → «${party ? party.name : pId}» (${className})`);
       showToast(`Игрок ${nick} добавлен в пак!`, 'success');
       $('add-member-form').reset();
       fetchPartiesAndProfiles();
@@ -608,7 +747,6 @@
     tbody.innerHTML = filtered.map(u => {
       const role = u.role || 'member';
       const name = getDisplayName(u);
-      const dup = counts[name.toLowerCase()] > 1 ? '<span class="dup-tag">⚠ дубль</span>' : '';
       const partyOptions = '<option value="">Без пака</option>' +
         allParties.map(pt => `<option value="${pt.id}" ${u.party_id === pt.id ? 'selected' : ''}>${escapeHtml(pt.name)}</option>`).join('');
 
@@ -621,7 +759,7 @@
         : `<span style="color: var(--muted); font-size: 0.85rem;">${role === 'admin' ? 'Админ' : role === 'pl' ? 'ПЛ' : 'Рядовой'}</span>`;
 
       return `<tr>
-        <td><strong style="color:#fff;">${escapeHtml(name)}</strong><span class="id-tag">#${shortId(u.id)}</span>${dup}</td>
+        <td><strong style="color:#fff;">${escapeHtml(name)}</strong>${idTag(u, counts)}</td>
         <td><select class="inline-select" data-partysel="${u.id}">${partyOptions}</select></td>
         <td>${roleCell}</td>
         <td><div class="km-box">
@@ -654,27 +792,34 @@
   }));
   $('user-search').addEventListener('input', debounce(renderUsersTable, 200));
 
-  // КМ: берём свежее значение из базы и пишем только если оно не изменилось
-  async function addKmVisit(userId, change) {
-    if (!requireManage()) return;
+  // КМ: берём свежее значение из базы и пишем только если оно не изменилось.
+  // Возвращает true (изменено), false (ошибка) или null (значение не изменилось, например уже 0).
+  async function changeKm(userId, change) {
     for (let attempt = 0; attempt < 3; attempt++) {
       const { data: cur, error } = await supabaseClient.from('profiles').select('km_visits').eq('id', userId).single();
-      if (error) { showToast('Ошибка: ' + error.message, 'error'); return; }
+      if (error) { console.warn(error); return false; }
       const old = cur.km_visits;
       const nv = Math.max(0, (old || 0) + change);
-      if (nv === (old || 0)) { return; }
+      if (nv === (old || 0)) return null;
       let q = supabaseClient.from('profiles').update({ km_visits: nv }).eq('id', userId);
       q = old === null ? q.is('km_visits', null) : q.eq('km_visits', old);
       const { data: upd, error: e2 } = await q.select('id');
-      if (e2) { showToast('Ошибка: ' + e2.message, 'error'); return; }
+      if (e2) { console.warn(e2); return false; }
       if (upd && upd.length > 0) {
         const p = allProfiles.find(x => x.id === userId);
         if (p) p.km_visits = nv;
-        renderUsersTable();
-        return;
+        return true;
       }
     }
-    showToast('Не удалось изменить КМ (значение менялось или нет прав на запись). Попробуйте ещё раз.', 'error');
+    return false;
+  }
+
+  async function addKmVisit(userId, change) {
+    if (!requireManage()) return;
+    const res = await changeKm(userId, change);
+    if (res === false) { showToast('Не удалось изменить КМ (значение менялось или нет прав на запись). Попробуйте ещё раз.', 'error'); return; }
+    if (res === true) logAction('Изменён КМ', `${nameOf(userId)}: ${change > 0 ? '+' : ''}${change}`);
+    renderUsersTable();
   }
 
   async function changeRole(userId, newRole) {
@@ -690,9 +835,11 @@
       if ((count || 0) <= 1) { showToast('Нельзя понизить последнего админа в клане.', 'error'); return; }
       if (!confirm(`Понизить админа «${getDisplayName(target)}» до роли «${newRole}»?`)) return;
     }
+    const oldRole = target.role || 'member';
     const { error } = await supabaseClient.from('profiles').update({ role: newRole }).eq('id', userId);
     if (error) { showToast('Ошибка: ' + error.message, 'error'); return; }
     showToast('Роль обновлена!', 'success');
+    logAction('Сменена роль', `${getDisplayName(target)}: ${oldRole} → ${newRole}`);
     target.role = newRole;
     renderUsersTable();
     renderParties();
@@ -714,6 +861,7 @@
     const oldParty = allParties.find(p => p.id === target.party_id && p.pl_id === userId);
     if (oldParty) await supabaseClient.from('parties').update({ pl_id: null }).eq('id', oldParty.id);
     showToast('Пак обновлён', 'success');
+    logAction('Игрок переведён', `${getDisplayName(target)} → ${newParty ? '«' + newParty.name + '»' : 'без пака'}`);
     fetchPartiesAndProfiles();
   }
 
@@ -721,34 +869,58 @@
     if (!requireManage()) return;
     if (id === currentUser.id) { showToast('Нельзя удалить собственный профиль.', 'error'); return; }
     const target = allProfiles.find(p => p.id === id);
-    if (!confirm(`Удалить профиль «${target ? getDisplayName(target) : id}»? Будут удалены его персонажи, ачивки и начисления. Аккаунт в auth останется (удаление auth — только через Supabase Admin API).`)) return;
+    const name = target ? getDisplayName(target) : id;
+    if (!confirm(`Удалить профиль «${name}»? Будут удалены его персонажи, ачивки и начисления. Аккаунт в auth останется (удаление auth — только через Supabase Admin API).`)) return;
     for (const table of ['twinks', 'achievements', 'salaries']) {
       const r = await supabaseClient.from(table).delete().eq('user_id', id);
       if (r.error) { showToast(`Ошибка удаления (${table}): ` + r.error.message, 'error'); return; }
     }
+    // отметки присутствия (таблица может ещё не существовать, это не ошибка)
+    await supabaseClient.from('event_attendance').delete().eq('user_id', id);
     await supabaseClient.from('parties').update({ pl_id: null }).eq('pl_id', id);
     const { error } = await supabaseClient.from('profiles').delete().eq('id', id);
     if (error) { showToast('Ошибка удаления: ' + error.message, 'error'); return; }
     showToast('Профиль удалён (аккаунт остался в auth)', 'success');
+    logAction('Удалён профиль', name);
     loadAllData();
   }
 
   // ============================================
-  // АЧИВКИ
+  // АЧИВКИ (шаблоны, массовая выдача)
   // ============================================
+  function buildAchTemplates() {
+    $('ach-template').innerHTML = '<option value="">Свой вариант (ввести вручную)</option>' +
+      ACHIEVEMENT_DEFAULTS.map((t, i) => `<option value="${i}">🏆 ${escapeHtml(t.title)}</option>`).join('');
+  }
+
+  function applyAchTemplate() {
+    const idx = $('ach-template').value;
+    if (idx === '') return;
+    const t = ACHIEVEMENT_DEFAULTS[Number(idx)];
+    if (!t) return;
+    $('ach-title').value = t.title;
+    $('ach-desc').value = t.description || '';
+  }
+
   async function awardAchievement(e) {
     e.preventDefault();
     if (!requireManage()) return;
-    const userId = $('ach-user-id').value;
+    const ids = achPicker.getSelected();
     const title = $('ach-title').value.trim();
     const desc = $('ach-desc').value.trim();
-    if (!userId || !title) { showToast('Выберите игрока и введите название', 'error'); return; }
+    if (ids.length === 0 || !title) { showToast('Отметьте игроков и введите название ачивки', 'error'); return; }
+    if (ids.length > 1 && !confirm(`Выдать ачивку «${title}» игрокам: ${ids.length}?`)) return;
     const btn = $('ach-btn');
     btn.disabled = true;
     try {
-      const { error } = await supabaseClient.from('achievements').insert([{ user_id: userId, title, description: desc || null }]);
+      const rows = ids.map(id => ({ user_id: id, title, description: desc || null }));
+      const { error } = await supabaseClient.from('achievements').insert(rows);
       if (error) throw error;
-      showToast('Ачивка выдана!', 'success');
+      showToast(ids.length > 1 ? `Ачивка выдана игрокам: ${ids.length}` : 'Ачивка выдана!', 'success');
+      const names = ids.map(nameOf);
+      logAction('Выдана ачивка', `«${title}» → ${names.slice(0, 15).join(', ')}${names.length > 15 ? ` и ещё ${names.length - 15}` : ''} (всего ${ids.length})`);
+      achPicker.clear();
+      $('ach-template').value = '';
       $('ach-title').value = '';
       $('ach-desc').value = '';
       await loadAchievementsAdmin();
@@ -767,14 +939,17 @@
     if (res.error) { tbody.innerHTML = `<tr><td colspan="4" class="empty-msg">Ошибка: ${escapeHtml(res.error.message)}</td></tr>`; return; }
     const data = res.data || [];
     if (data.length === 0) { tbody.innerHTML = '<tr><td colspan="4" class="empty-msg">Ачивок пока нет.</td></tr>'; return; }
+    const counts = nameCounts();
     tbody.innerHTML = data.map(a => {
       const p = allProfiles.find(x => x.id === a.user_id);
-      const who = p ? `${escapeHtml(getDisplayName(p))}<span class="id-tag">#${shortId(p.id)}</span>` : `<span style="color:var(--warn);">неизвестный профиль</span><span class="id-tag">#${shortId(a.user_id)}</span>`;
+      const who = p
+        ? `${escapeHtml(getDisplayName(p))}${idTag(p, counts)}`
+        : `<span style="color:var(--warn);">неизвестный профиль</span><span class="id-tag">#${shortId(a.user_id)}</span>`;
       return `<tr>
         <td>${who}</td>
         <td>🏆 ${escapeHtml(a.title)}</td>
         <td>${a.date_awarded ? formatMsk(a.date_awarded, { dateStyle: 'short', timeStyle: undefined }) : '—'}</td>
-        <td><button class="btn btn-small btn-danger" data-delach="${a.id}">Удалить</button></td>
+        <td><button class="btn btn-small btn-danger" data-delach="${a.id}" data-who="${escapeHtml(p ? getDisplayName(p) : a.user_id)}" data-title="${escapeHtml(a.title)}">Удалить</button></td>
       </tr>`;
     }).join('');
   }
@@ -787,6 +962,7 @@
     const { error } = await supabaseClient.from('achievements').delete().eq('id', btn.dataset.delach);
     if (error) { showToast('Ошибка: ' + error.message, 'error'); return; }
     showToast('Ачивка удалена', 'success');
+    logAction('Удалена ачивка', `«${btn.dataset.title}» у игрока ${btn.dataset.who}`);
     loadAchievementsAdmin();
   });
 
@@ -796,18 +972,22 @@
   async function awardSalary(e) {
     e.preventDefault();
     if (!requireManage()) return;
-    const userId = $('sal-user-id').value;
+    const ids = salPicker.getSelected();
+    const userId = ids[0];
     const amount = parseInt($('sal-amount').value, 10);
     const month = $('sal-month').value.trim();
     const status = $('sal-status').value;
-    if (!userId || !amount || amount < 1 || !month) { showToast('Заполните все поля корректно', 'error'); return; }
+    if (!userId) { showToast('Выберите игрока', 'error'); return; }
+    if (!amount || amount < 1 || !month) { showToast('Заполните все поля корректно', 'error'); return; }
     const btn = $('sal-btn');
     btn.disabled = true;
     try {
       const { error } = await supabaseClient.from('salaries').insert([{ user_id: userId, amount, month, status }]);
       if (error) throw error;
       showToast('Зарплата начислена!', 'success');
+      logAction('Начислена зарплата', `${nameOf(userId)}: ${formatMoney(amount)}, ${month}, ${status}`);
       $('award-salary-form').reset();
+      salPicker.clear();
       await loadSalariesTable();
     } catch (err) {
       showToast('Зарплата НЕ начислена: ' + err.message, 'error');
@@ -821,17 +1001,19 @@
     const { data: salaries, error } = await supabaseClient.from('salaries').select('*').order('created_at', { ascending: false });
     if (error) { tbody.innerHTML = `<tr><td colspan="5" class="empty-msg">Ошибка: ${escapeHtml(error.message)}</td></tr>`; return; }
     if (!salaries || salaries.length === 0) { tbody.innerHTML = '<tr><td colspan="5" class="empty-msg">Нет начислений.</td></tr>'; return; }
+    const counts = nameCounts();
     tbody.innerHTML = salaries.map(s => {
       const p = allProfiles.find(x => x.id === s.user_id);
       const paid = s.status === 'Выплачено';
+      const who = p ? `${escapeHtml(getDisplayName(p))}${idTag(p, counts)}` : 'Неизвестный';
       return `<tr>
-        <td>${escapeHtml(p ? getDisplayName(p) : 'Неизвестный')}</td>
-        <td>${Number(s.amount).toLocaleString('ru-RU')}</td>
+        <td>${who}</td>
+        <td>${formatMoney(s.amount)}</td>
         <td>${escapeHtml(s.month)}</td>
         <td style="color: ${paid ? 'var(--accent)' : 'var(--warn)'}; font-weight: 600;">${escapeHtml(s.status)}</td>
         <td><div style="display:flex; gap:6px; flex-wrap:wrap;">
-          ${paid ? '' : `<button class="btn btn-small" data-paysal="${s.id}">✅ Выплачено</button>`}
-          <button class="btn btn-small btn-danger" data-delsal="${s.id}">Удалить</button>
+          ${paid ? '' : `<button class="btn btn-small" data-paysal="${s.id}" data-who="${escapeHtml(p ? getDisplayName(p) : '')}" data-info="${escapeHtml(formatMoney(s.amount) + ', ' + s.month)}">✅ Выплачено</button>`}
+          <button class="btn btn-small btn-danger" data-delsal="${s.id}" data-who="${escapeHtml(p ? getDisplayName(p) : '')}" data-info="${escapeHtml(formatMoney(s.amount) + ', ' + s.month)}">Удалить</button>
         </div></td>
       </tr>`;
     }).join('');
@@ -846,11 +1028,13 @@
       const { error } = await supabaseClient.from('salaries').update({ status: 'Выплачено' }).eq('id', pay.dataset.paysal);
       if (error) { showToast('Ошибка: ' + error.message, 'error'); return; }
       showToast('Отмечено как выплачено', 'success');
+      logAction('Зарплата выплачена', `${pay.dataset.who}: ${pay.dataset.info}`);
     } else {
       if (!confirm('Удалить начисление?')) return;
       const { error } = await supabaseClient.from('salaries').delete().eq('id', del.dataset.delsal);
       if (error) { showToast('Ошибка: ' + error.message, 'error'); return; }
       showToast('Начисление удалено', 'success');
+      logAction('Удалено начисление', `${del.dataset.who}: ${del.dataset.info}`);
     }
     loadSalariesTable();
   });
@@ -860,10 +1044,15 @@
   // ============================================
   async function loadEventsAdmin() {
     const list = $('events-admin-list');
-    list.innerHTML = '<p class="empty-msg"><span class="spinner"></span>Загрузка...</p>';
     const { data, error } = await supabaseClient.from('events').select('*').order('event_date', { ascending: true });
     if (error) { list.innerHTML = `<p class="empty-msg">Ошибка: ${escapeHtml(error.message)}</p>`; return; }
     allEventsCache = data || [];
+
+    // сколько игроков отмечено на каждом событии (если таблица уже создана)
+    attendanceCounts = {};
+    const att = await supabaseClient.from('event_attendance').select('event_id');
+    if (!att.error) (att.data || []).forEach(r => { attendanceCounts[r.event_id] = (attendanceCounts[r.event_id] || 0) + 1; });
+
     renderEventsAdmin();
   }
 
@@ -897,13 +1086,16 @@
     if (filtered.length === 0) { list.innerHTML = '<p class="empty-msg">Событий нет.</p>'; return; }
     list.innerHTML = filtered.map(ev => {
       const isPast = new Date(ev.event_date).getTime() < now;
+      const attN = attendanceCounts[ev.id] || 0;
       return `<div class="event-item ${isPast ? 'past' : ''}">
         <div class="event-row-check"><input type="checkbox" data-evcheck="${ev.id}" ${selectedEventIds.has(ev.id) ? 'checked' : ''}></div>
         <div>
-          <strong>⚔️ ${escapeHtml(ev.title)}</strong>${ev.id === nearestId ? '<span class="nearest-badge">Ближайшее</span>' : ''}<br>
+          <strong>⚔️ ${escapeHtml(ev.title)}</strong>${ev.id === nearestId ? '<span class="nearest-badge">Ближайшее</span>' : ''}${attN ? `<span class="att-badge">✅ отмечено: ${attN}</span>` : ''}<br>
           <span class="sub">${formatMsk(ev.event_date, { dateStyle: 'short', timeStyle: 'short' })} МСК · ${escapeHtml(ev.description || 'без описания')}</span>
         </div>
         <div class="event-actions">
+          <button class="btn btn-small btn-primary" data-attev="${ev.id}">👥 Присутствующие</button>
+          <button class="btn btn-small" data-copyev="${ev.id}" title="Создать такое же событие через 7 дней">📋 +7 дней</button>
           <button class="btn btn-small" data-editev="${ev.id}" style="border-color: var(--warn); color: var(--warn);">✏️ Редактировать</button>
           <button class="btn btn-small btn-danger" data-delev="${ev.id}">Удалить</button>
         </div>
@@ -912,6 +1104,10 @@
   }
 
   $('events-admin-list').addEventListener('click', e => {
+    const att = e.target.closest('[data-attev]');
+    if (att) { openAttendanceModal(Number(att.dataset.attev)); return; }
+    const cp = e.target.closest('[data-copyev]');
+    if (cp) { copyEventsWeek([Number(cp.dataset.copyev)]); return; }
     const edit = e.target.closest('[data-editev]');
     if (edit) { openEditEventModal(Number(edit.dataset.editev)); return; }
     const del = e.target.closest('[data-delev]');
@@ -933,10 +1129,47 @@
     if (!requireManage()) return;
     if (selectedEventIds.size === 0) { showToast('Ничего не выбрано', 'error'); return; }
     if (!confirm(`Удалить выбранные события (${selectedEventIds.size})?`)) return;
-    const { error } = await supabaseClient.from('events').delete().in('id', Array.from(selectedEventIds));
+    const ids = Array.from(selectedEventIds);
+    const titles = allEventsCache.filter(ev => selectedEventIds.has(ev.id)).map(ev => ev.title);
+    const { error } = await supabaseClient.from('events').delete().in('id', ids);
     if (error) { showToast('Ошибка: ' + error.message, 'error'); return; }
     selectedEventIds.clear();
     showToast('События удалены', 'success');
+    logAction('Удалены события', `${ids.length} шт.: ${titles.slice(0, 10).join(', ')}`);
+    loadEventsAdmin();
+  }
+
+  // Копирование событий на следующую неделю (+7 дней, время то же)
+  function copySelectedEvents() {
+    if (selectedEventIds.size === 0) { showToast('Ничего не выбрано', 'error'); return; }
+    if (!confirm(`Создать копии выбранных событий (${selectedEventIds.size}) на следующую неделю?`)) return;
+    copyEventsWeek(Array.from(selectedEventIds));
+  }
+
+  async function copyEventsWeek(ids) {
+    if (!requireManage()) return;
+    const source = allEventsCache.filter(ev => ids.includes(ev.id));
+    if (source.length === 0) { showToast('События не найдены', 'error'); return; }
+    const existing = new Set(allEventsCache.map(ev => ev.title + '|' + new Date(ev.event_date).getTime()));
+    const rows = [];
+    let skipped = 0;
+    source.forEach(ev => {
+      const ts = new Date(ev.event_date).getTime() + WEEK_MS;
+      if (existing.has(ev.title + '|' + ts)) { skipped++; return; }
+      const row = { title: ev.title, event_date: new Date(ts).toISOString(), description: ev.description || '' };
+      if (ev.boss_id) row.boss_id = ev.boss_id;
+      rows.push(row);
+    });
+    if (rows.length === 0) { showToast('Такие события на следующей неделе уже есть', 'error'); return; }
+
+    let { error } = await supabaseClient.from('events').insert(rows);
+    if (error && error.message && error.message.includes('boss_id')) {
+      ({ error } = await supabaseClient.from('events').insert(rows.map(r => { const c = { ...r }; delete c.boss_id; return c; })));
+    }
+    if (error) { showToast('Ошибка: ' + error.message, 'error'); return; }
+    showToast(`Скопировано на неделю: ${rows.length}` + (skipped ? `, пропущено (уже есть): ${skipped}` : ''), 'success');
+    logAction('События скопированы на неделю', `${rows.length} шт.: ${rows.slice(0, 10).map(r => r.title).join(', ')}`);
+    selectedEventIds.clear();
     loadEventsAdmin();
   }
 
@@ -959,6 +1192,7 @@
     }
     if (error) { showToast('Ошибка: ' + error.message, 'error'); return; }
     showToast('Событие создано!', 'success');
+    logAction('Создано событие', `${title}, ${date} ${time} МСК`);
     $('create-event-form').reset();
     setDefaultDateTime();
     loadEventsAdmin();
@@ -995,18 +1229,98 @@
     }
     if (error) { showToast('Ошибка: ' + error.message, 'error'); return; }
     showToast('Событие обновлено!', 'success');
+    logAction('Изменено событие', `${title}, ${date} ${time} МСК`);
     closeEditEventModal();
     loadEventsAdmin();
   }
 
   async function deleteEvent(id) {
     if (!requireManage()) return;
+    const ev = allEventsCache.find(x => x.id === id);
     if (!confirm('Удалить событие?')) return;
     const { error } = await supabaseClient.from('events').delete().eq('id', id);
     if (error) { showToast('Ошибка: ' + error.message, 'error'); return; }
     selectedEventIds.delete(id);
     showToast('Событие удалено', 'success');
+    logAction('Удалено событие', ev ? `${ev.title}, ${formatMsk(ev.event_date)} МСК` : String(id));
     loadEventsAdmin();
+  }
+
+  // ============================================
+  // ОТМЕТКА ПРИСУТСТВУЮЩИХ НА СОБЫТИИ (+1 КМ)
+  // ============================================
+  async function openAttendanceModal(eventId) {
+    if (!requireManage()) return;
+    const ev = allEventsCache.find(x => x.id === eventId);
+    if (!ev) { showToast('Событие не найдено', 'error'); return; }
+    const { data, error } = await supabaseClient.from('event_attendance').select('user_id').eq('event_id', eventId);
+    if (error) {
+      showToast('Таблица отметок недоступна: ' + error.message + '. Выполните new_tables.sql в Supabase.', 'error');
+      return;
+    }
+    attEventId = eventId;
+    attExisting = new Set((data || []).map(r => r.user_id));
+    $('att-event-title').textContent = `${ev.title} · ${formatMsk(ev.event_date)} МСК`;
+    attPicker.setSelected(Array.from(attExisting));
+    $('attendanceModal').classList.add('active');
+  }
+  function closeAttendanceModal() { $('attendanceModal').classList.remove('active'); }
+
+  async function saveAttendance() {
+    if (!requireManage()) return;
+    if (attEventId === null) return;
+    const ev = allEventsCache.find(x => x.id === attEventId);
+    const selected = new Set(attPicker.getSelected());
+    const toAdd = Array.from(selected).filter(id => !attExisting.has(id));
+    const toRemove = Array.from(attExisting).filter(id => !selected.has(id));
+    if (toAdd.length === 0 && toRemove.length === 0) { showToast('Изменений нет', 'info'); return; }
+    if (!confirm(`Сохранить отметки?\n\nНовых присутствующих (+1 КМ): ${toAdd.length}\nСнять отметку (-1 КМ): ${toRemove.length}`)) return;
+
+    const btn = $('att-save-btn');
+    btn.disabled = true;
+    try {
+      if (toAdd.length > 0) {
+        const ins = await supabaseClient.from('event_attendance').insert(toAdd.map(id => ({ event_id: attEventId, user_id: id })));
+        if (ins.error) throw ins.error;
+      }
+      if (toRemove.length > 0) {
+        const del = await supabaseClient.from('event_attendance').delete().eq('event_id', attEventId).in('user_id', toRemove);
+        if (del.error) throw del.error;
+      }
+      let failed = 0;
+      for (const id of toAdd) { if ((await changeKm(id, 1)) === false) failed++; }
+      for (const id of toRemove) { if ((await changeKm(id, -1)) === false) failed++; }
+
+      logAction('Отмечены присутствующие', `${ev ? ev.title : attEventId}: +1 КМ ${toAdd.length}, -1 КМ ${toRemove.length}` + (toAdd.length ? ` (${toAdd.slice(0, 15).map(nameOf).join(', ')}${toAdd.length > 15 ? '…' : ''})` : ''));
+      if (failed > 0) showToast(`Отметки сохранены, но КМ не обновился у игроков: ${failed}. Проверьте таблицу состава.`, 'error');
+      else showToast(`Готово: +1 КМ для ${toAdd.length}` + (toRemove.length ? `, -1 КМ для ${toRemove.length}` : ''), 'success');
+      closeAttendanceModal();
+      await Promise.all([fetchPartiesAndProfiles(), loadEventsAdmin()]);
+    } catch (err) {
+      console.error(err);
+      showToast('Ошибка: ' + err.message, 'error');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  // ============================================
+  // ЖУРНАЛ ДЕЙСТВИЙ
+  // ============================================
+  async function loadAuditLog() {
+    const tbody = $('audit-table-body');
+    const { data, error } = await supabaseClient.from('audit_log').select('*').order('created_at', { ascending: false }).limit(50);
+    if (error) {
+      tbody.innerHTML = `<tr><td colspan="4" class="empty-msg">Журнал недоступен: ${escapeHtml(error.message)}. Выполните new_tables.sql в Supabase.</td></tr>`;
+      return;
+    }
+    if (!data || data.length === 0) { tbody.innerHTML = '<tr><td colspan="4" class="empty-msg">Записей пока нет.</td></tr>'; return; }
+    tbody.innerHTML = data.map(r => `<tr>
+      <td style="white-space: nowrap;">${formatMsk(r.created_at)}</td>
+      <td>${escapeHtml(r.actor_name || '—')}</td>
+      <td>${escapeHtml(r.action)}</td>
+      <td class="log-details">${escapeHtml(r.details || '')}</td>
+    </tr>`).join('');
   }
 
   // ============================================
@@ -1021,13 +1335,13 @@
       <div class="gallery-admin-item">
         <img src="${escapeHtml(img.image_url)}" alt="${escapeHtml(img.title)}" loading="lazy">
         <div class="cap" title="${escapeHtml(img.title)}">${escapeHtml(img.title)}</div>
-        <button class="btn btn-small btn-danger" data-delgal="${img.id}" data-url="${escapeHtml(img.image_url)}">Удалить</button>
+        <button class="btn btn-small btn-danger" data-delgal="${img.id}" data-url="${escapeHtml(img.image_url)}" data-title="${escapeHtml(img.title)}">Удалить</button>
       </div>`).join('');
   }
 
   $('gallery-admin-list').addEventListener('click', e => {
     const btn = e.target.closest('[data-delgal]');
-    if (btn) deleteGalleryImage(Number(btn.dataset.delgal), btn.dataset.url);
+    if (btn) deleteGalleryImage(Number(btn.dataset.delgal), btn.dataset.url, btn.dataset.title);
   });
 
   async function uploadGalleryImage(e) {
@@ -1055,6 +1369,7 @@
         throw dbError;
       }
       showToast('Фото добавлено в галерею!', 'success');
+      logAction('Добавлено фото в галерею', title);
       $('upload-gallery-form').reset();
       loadGalleryAdmin();
     } catch (err) {
@@ -1065,7 +1380,7 @@
     }
   }
 
-  async function deleteGalleryImage(id, url) {
+  async function deleteGalleryImage(id, url, title) {
     if (!requireManage()) return;
     if (!confirm('Удалить это фото из галереи?')) return;
     const { error } = await supabaseClient.from('gallery').delete().eq('id', id);
@@ -1075,13 +1390,14 @@
       await supabaseClient.storage.from('gallery').remove([fileName]);
     } catch (e) { console.warn('Файл в хранилище не удалён:', e); }
     showToast('Фото удалено', 'success');
+    logAction('Удалено фото из галереи', title || String(id));
     loadGalleryAdmin();
   }
 
   // ============================================
   // ОБЩЕЕ
   // ============================================
-  ['editEventModal', 'renamePartyModal'].forEach(id => {
+  ['editEventModal', 'renamePartyModal', 'attendanceModal'].forEach(id => {
     const el = $(id);
     el.addEventListener('mousedown', e => { if (e.target === el) el.classList.remove('active'); });
   });
