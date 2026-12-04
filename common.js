@@ -47,7 +47,6 @@ function getTodayMsk() {
 }
 
 function formatDateMsk(d) {
-  // d — объект Date, возвращает YYYY-MM-DD по МСК
   const formatter = new Intl.DateTimeFormat('ru-RU', {
     timeZone: 'Europe/Moscow', year: 'numeric', month: '2-digit', day: '2-digit'
   });
@@ -56,7 +55,6 @@ function formatDateMsk(d) {
   return `${get('year')}-${get('month')}-${get('day')}`;
 }
 
-// Универсальный форматтер: принимает ISO-строку или Date, возвращает строку в МСК
 function formatMsk(input, opts = {}) {
   if (!input) return '';
   const d = input instanceof Date ? input : new Date(input);
@@ -65,12 +63,10 @@ function formatMsk(input, opts = {}) {
   return d.toLocaleString('ru-RU', { ...defaultOpts, ...opts });
 }
 
-// Только дата в МСК
 function formatDateOnlyMsk(input) {
   return formatMsk(input, { dateStyle: 'medium', timeStyle: undefined });
 }
 
-// Только время в МСК (ЧЧ:ММ)
 function formatTimeMsk(input) {
   if (!input) return '';
   const d = input instanceof Date ? input : new Date(input);
@@ -78,7 +74,6 @@ function formatTimeMsk(input) {
   return d.toLocaleTimeString('ru-RU', { timeZone: 'Europe/Moscow', hour: '2-digit', minute: '2-digit' });
 }
 
-// Дата + время по МСК из пары строк (date='YYYY-MM-DD', time='HH:MM') → ISO
 function mskLocalToIso(dateStr, timeStr) {
   const [y, mo, d] = dateStr.split('-').map(Number);
   const [h, mi] = timeStr.split(':').map(Number);
@@ -86,7 +81,6 @@ function mskLocalToIso(dateStr, timeStr) {
   return new Date(asUtc - 3 * 60 * 60 * 1000).toISOString();
 }
 
-// ISO → { date: 'YYYY-MM-DD', time: 'HH:MM' } в МСК
 function isoToMskParts(isoStr) {
   const formatter = new Intl.DateTimeFormat('ru-RU', {
     timeZone: 'Europe/Moscow',
@@ -166,7 +160,8 @@ function resolveBossId(title) {
   if (t.includes('иннадрил') || t.includes('innadril')) return 'innadril';
   if (t.includes('годдард') || t.includes('goddard')) return 'goddard';
   if (t.includes('руна') || t.includes('runa') || t.includes('rune')) return 'rune';
-  if (t.includes('шутгарт') || t.includes('shuttgart')) return 'shuttgart';
+  // Штутгарт: ID картинки = schuttgart (как имя файла)
+  if (t.includes('шутгарт') || t.includes('schuttgart') || t.includes('shuttgart')) return 'schuttgart';
 
   // ТВ / Олимпиада / КМ / Инсты — картинок нет
   return '';
@@ -175,8 +170,6 @@ function resolveBossId(title) {
 // ============================================
 // HTML КАРТИНКИ С ЦЕПОЧКОЙ ФОРМАТОВ
 // ============================================
-// bossImageHtml('rune', 'Осада Руна', 'boss-img')
-// Пробует .jpg → .png → .webp → fallback (эмодзи/логотип)
 function bossImageHtml(id, alt, className = 'boss-img', fallbackEmoji = '⚔️') {
   if (!id) {
     const fbClass = className.replace('-img', '-img-fallback');
@@ -184,11 +177,8 @@ function bossImageHtml(id, alt, className = 'boss-img', fallbackEmoji = '⚔️'
   }
   const safeAlt = escapeHtml(alt || id);
   const safeId = escapeHtml(id);
-  // Уникальный onerror через data-атрибуты не сработает для img, поэтому встраиваем напрямую
   return `<img src="${safeId}.jpg" alt="${safeAlt}" class="${className}" loading="lazy"
     onerror="if(!this.dataset.step){this.dataset.step='1';this.src='${safeId}.png';}
              else if(this.dataset.step==='1'){this.dataset.step='2';this.src='${safeId}.webp';}
              else{this.outerHTML='<div class=\\'${className.replace('-img', '-img-fallback')}\\'>${fallbackEmoji}</div>';}">`;
 }
-
-// Универсальная безопасная подстановка текста в innerHTML — уже есть escapeHtml
