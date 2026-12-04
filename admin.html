@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="common.js"></script>
+<script src="common.js?v=4"></script>
 <style>
   body { padding: 20px; }
   .container { max-width: 1100px; margin: 0 auto; background: rgba(5, 10, 7, 0.8); padding: 30px; border-radius: 12px; border: 1px solid var(--border-strong); box-shadow: 0 0 30px rgba(57, 255, 20, 0.1); }
@@ -199,6 +199,30 @@
       <div class="table-container"><table><thead><tr><th>Игрок</th><th>Сумма</th><th>Период</th><th>Статус</th><th>Действия</th></tr></thead><tbody id="salaries-table-body"><tr><td colspan="5" class="empty-msg">Загрузка...</td></tr></tbody></table></div>
     </div>
 
+    <div class="admin-section" style="border-color: #0088cc;">
+      <h2>🖼️ Управление галереей</h2>
+      <form id="upload-gallery-form" onsubmit="uploadGalleryImage(event)" style="margin-bottom: 20px;">
+        <div class="form-row">
+          <div>
+            <label>Название / Описание</label>
+            <input type="text" id="gallery-title" placeholder="Например: Осада Адена 2026" required>
+          </div>
+          <div>
+            <label>Ссылка на видео (YouTube/Medal, необязательно)</label>
+            <input type="url" id="gallery-video" placeholder="https://youtube.com/...">
+          </div>
+          <div>
+            <label>Файл (Картинка/Скриншот)</label>
+            <input type="file" id="gallery-file" accept="image/*" required style="padding: 8px; background: rgba(0,0,0,0.6); border: 1px solid var(--border); color: #fff;">
+          </div>
+          <div style="display: flex; align-items: flex-end;">
+            <button type="submit" class="btn btn-primary" style="width: 100%;" id="upload-btn">Загрузить</button>
+          </div>
+        </div>
+      </form>
+      <div id="gallery-admin-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px;">Загрузка...</div>
+    </div>
+
     <div class="admin-section">
       <h2>👥 Управление составом и правами</h2>
       
@@ -353,6 +377,7 @@
     document.getElementById('admin-content').style.display = 'block';
     loadAllData();
     loadEventsAdmin();
+    loadGalleryAdmin();
   }
 
   async function loadAllData() { await loadParties(); await loadUsers(); await loadSalariesTable(); }
@@ -656,141 +681,76 @@
     loadSalariesTable();
   }
 
-  // ---------- СОБЫТИЯ ----------
-  async function loadEventsAdmin() {
-    const list = document.getElementById('events-admin-list');
-    list.innerHTML = '<p class="empty-msg"><span class="spinner"></span>Загрузка...</p>';
-    const { data, error } = await supabaseClient.from('events').select('*').order('event_date', { ascending: true });
-    if (error || !data || data.length === 0) { list.innerHTML = '<p class="empty-msg">Событий пока нет.</p>'; return; }
-    allEventsCache = data;
-    renderEventsAdmin();
+  async function loadGalleryAdmin() {
+    const list = document.getElementById('gallery-admin-list');
+    if (!list) return;
+    const { data, error } = await supabaseClient.from('gallery').select('*').order('created_at', { ascending: false });
+    if (error || !data || data.length === 0) { list.innerHTML = '<p class="empty-msg">Галерея пуста.</p>'; return; }
+    
+    list.innerHTML = data.map(img => `
+      <div style="background: rgba(0,0,0,0.5); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; position: relative;">
+        <img src="${img.image_url}" style="width: 100%; height: 120px; object-fit: cover;">
+        <div style="padding: 5px; font-size: 0.8rem; text-align: center; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(img.title)}</div>
+        <button class="btn btn-small btn-danger" onclick="deleteGalleryImage(${img.id}, '${img.image_url}')" style="width: 100%; border-radius: 0; border: none; border-top: 1px solid var(--border);">Удалить</button>
+      </div>
+    `).join('');
   }
 
-  function setEventFilter(filter, btn) {
-    currentEventFilter = filter;
-    document.querySelectorAll('.tab-filter[data-evfilter]').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    renderEventsAdmin();
-  }
-
-  function renderEventsAdmin() {
-    const list = document.getElementById('events-admin-list');
-    const now = Date.now();
-    let filtered = allEventsCache.filter(ev => {
-      const ts = new Date(ev.event_date).getTime();
-      if (currentEventFilter === 'upcoming') return ts >= now;
-      if (currentEventFilter === 'past') return ts < now;
-      return true;
-    });
-
-    // ближайшее будущее
-    const upcoming = allEventsCache.filter(ev => new Date(ev.event_date).getTime() >= now).sort((a,b) => new Date(a.event_date) - new Date(b.event_date));
-    const nearestId = upcoming[0]?.id;
-
-    document.getElementById('bulk-actions').style.display = filtered.length > 0 ? 'block' : 'none';
-
-    if (filtered.length === 0) { list.innerHTML = '<p class="empty-msg">Событий нет.</p>'; return; }
-    list.innerHTML = '';
-    filtered.forEach(ev => {
-      const dateFormatted = formatMsk(ev.event_date, { dateStyle: 'short', timeStyle: 'short' });
-      const isPast = new Date(ev.event_date).getTime() < now;
-      const isNearest = ev.id === nearestId;
-      const checked = selectedEventIds.has(ev.id) ? 'checked' : '';
-      list.innerHTML += `<div class="user-list-item ${isPast ? 'past-event' : ''}" style="grid-template-columns: auto 1fr auto;">
-        <div class="event-row">
-          <input type="checkbox" ${checked} onchange="toggleEventSelect(${ev.id}, this.checked)">
-        </div>
-        <div>
-          <strong>⚔️ ${escapeHtml(ev.title)}</strong>${isNearest ? '<span class="nearest-badge">Ближайшее</span>' : ''}<br>
-          <span>${dateFormatted} МСК · ${escapeHtml(ev.description || 'без описания')}</span>
-        </div>
-        <div class="event-actions">
-          <button class="btn btn-small" onclick="openEditEventModal(${ev.id})" style="border-color: #f39c12; color: #f39c12;">✏️ Редактировать</button>
-          <button class="btn btn-small btn-danger" onclick="deleteEvent(${ev.id})">Удалить</button>
-        </div>
-      </div>`;
-    });
-  }
-
-  function toggleEventSelect(id, checked) {
-    if (checked) selectedEventIds.add(id); else selectedEventIds.delete(id);
-  }
-
-  async function deleteSelectedEvents() {
-    if (!requireManage()) return;
-    if (selectedEventIds.size === 0) { showToast('Ничего не выбрано', 'error'); return; }
-    if (!confirm(`Удалить выбранные события (${selectedEventIds.size})?`)) return;
-    const ids = Array.from(selectedEventIds);
-    const { error } = await supabaseClient.from('events').delete().in('id', ids);
-    if (error) { showToast('Ошибка: ' + error.message, 'error'); return; }
-    selectedEventIds.clear();
-    showToast('События удалены', 'success');
-    loadEventsAdmin();
-  }
-
-  async function saveNewEvent(e) {
+  async function uploadGalleryImage(e) {
     e.preventDefault();
     if (!requireManage()) return;
-    const title = document.getElementById('event-type').value;
-    const date = document.getElementById('event-date').value;
-    const time = document.getElementById('event-time').value;
-    const desc = document.getElementById('event-desc').value;
-    if (!title || !date || !time) { showToast('Заполните обязательные поля!', 'error'); return; }
-    const eventDate = mskLocalToIso(date, time);
-    const bossId = resolveBossId(title);
-    const payload = { title, event_date: eventDate, description: desc };
-    if (bossId) payload.boss_id = bossId;
+    const title = document.getElementById('gallery-title').value;
+    const videoUrl = document.getElementById('gallery-video').value;
+    const fileInput = document.getElementById('gallery-file');
+    const file = fileInput.files[0];
+    if (!file) return;
 
-    let { error } = await supabaseClient.from('events').insert([payload]);
-    if (error && bossId && error.message && error.message.includes('boss_id')) {
-      ({ error } = await supabaseClient.from('events').insert([{ title, event_date: eventDate, description: desc }]));
+    const btn = document.getElementById('upload-btn');
+    btn.textContent = 'Загрузка...';
+    btn.disabled = true;
+
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
+      const { data: uploadData, error: uploadError } = await supabaseClient.storage
+        .from('gallery')
+        .upload(fileName, file);
+
+      if (uploadError) throw uploadError;
+
+      const { data: urlData } = supabaseClient.storage.from('gallery').getPublicUrl(fileName);
+      const publicUrl = urlData.publicUrl;
+
+      const { error: dbError } = await supabaseClient.from('gallery').insert([{
+        title: title,
+        image_url: publicUrl,
+        video_url: videoUrl || null
+      }]);
+
+      if (dbError) throw dbError;
+
+      showToast('Фото добавлено в галерею!', 'success');
+      document.getElementById('upload-gallery-form').reset();
+      loadGalleryAdmin();
+    } catch (err) {
+      showToast('Ошибка: ' + err.message, 'error');
+    } finally {
+      btn.textContent = 'Загрузить';
+      btn.disabled = false;
     }
-    if (error) showToast('Ошибка: ' + error.message, 'error');
-    else { showToast('Событие создано!', 'success'); document.getElementById('create-event-form').reset(); loadEventsAdmin(); }
   }
 
-  function openEditEventModal(eventId) {
-    const ev = allEventsCache.find(e => e.id === eventId);
-    if (!ev) { showToast('Событие не найдено', 'error'); return; }
-    document.getElementById('edit-event-id').value = ev.id;
-    document.getElementById('edit-event-title').value = ev.title || '';
-    const parts = isoToMskParts(ev.event_date);
-    document.getElementById('edit-event-date').value = parts.date;
-    document.getElementById('edit-event-time').value = parts.time;
-    document.getElementById('edit-event-desc').value = ev.description || '';
-    document.getElementById('editEventModal').classList.add('active');
-  }
-
-  function closeEditEventModal() { document.getElementById('editEventModal').classList.remove('active'); }
-
-  async function saveEditedEvent() {
+  async function deleteGalleryImage(id, url) {
     if (!requireManage()) return;
-    const id = parseInt(document.getElementById('edit-event-id').value, 10);
-    const title = document.getElementById('edit-event-title').value.trim();
-    const date = document.getElementById('edit-event-date').value;
-    const time = document.getElementById('edit-event-time').value;
-    const desc = document.getElementById('edit-event-desc').value.trim();
-    if (!title || !date || !time) { showToast('Заполните обязательные поля!', 'error'); return; }
-    const eventDate = mskLocalToIso(date, time);
-    const bossId = resolveBossId(title);
-    const payload = { title, event_date: eventDate, description: desc };
-    if (bossId) payload.boss_id = bossId;
-
-    let { error } = await supabaseClient.from('events').update(payload).eq('id', id);
-    if (error && bossId && error.message && error.message.includes('boss_id')) {
-      ({ error } = await supabaseClient.from('events').update({ title, event_date: eventDate, description: desc }).eq('id', id));
-    }
-    if (error) { showToast('Ошибка: ' + error.message, 'error'); return; }
-    showToast('Событие обновлено!', 'success');
-    closeEditEventModal();
-    loadEventsAdmin();
-  }
-
-  async function deleteEvent(id) {
-    if (!requireManage()) return;
-    if (!confirm('Удалить событие?')) return;
-    await supabaseClient.from('events').delete().eq('id', id);
-    loadEventsAdmin();
+    if (!confirm('Удалить это фото из галереи?')) return;
+    
+    await supabaseClient.from('gallery').delete().eq('id', id);
+    
+    const fileName = url.split('/').pop();
+    await supabaseClient.storage.from('gallery').remove([fileName]);
+    
+    showToast('Фото удалено', 'success');
+    loadGalleryAdmin();
   }
 
   async function logout() {
