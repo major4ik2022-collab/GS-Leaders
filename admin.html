@@ -519,7 +519,8 @@
           <td>
             <div style="display: flex; align-items: center; gap: 5px;">
               <span style="font-weight: bold; color: var(--accent);">${u.km_visits}</span>
-              <button class="btn btn-small" onclick="addKmVisit('${u.id}', ${u.km_visits}, 1)" style="padding: 2px 6px; font-size: 0.7rem; border-color: #f39c12; color: #f39c12;">+1</button>
+              <button class="btn btn-small" onclick="addKmVisit('${u.id}', ${u.km_visits}, -1)" style="padding: 2px 6px; font-size: 0.7rem; border-color: #e74c3c; color: #e74c3c;" title="Уменьшить на 1">-1</button>
+              <button class="btn btn-small" onclick="addKmVisit('${u.id}', ${u.km_visits}, 1)" style="padding: 2px 6px; font-size: 0.7rem; border-color: #f39c12; color: #f39c12;" title="Увеличить на 1">+1</button>
             </div>
           </td>
           <td>
@@ -704,3 +705,4 @@
 </script>
 </body>
 </html>
+```[cite: 3]
