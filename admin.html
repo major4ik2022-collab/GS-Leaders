@@ -370,7 +370,6 @@
     sel.innerHTML = html;
   }
 
-  // Ближайший слот в будущем (всё в МСК); days: массив дней недели или null
   function nextMskSlot(startH, startM, days) {
     const nowReal = Date.now();
     const n = new Date(nowReal + MSK_OFFSET_MS);
@@ -414,7 +413,6 @@
     return c;
   }
 
-  // Короткий ID показываем только у дублей
   function idTag(p, counts) {
     return counts[getDisplayName(p).toLowerCase()] > 1
       ? `<span class="id-tag">#${shortId(p.id)}</span><span class="dup-tag">⚠ дубль</span>`
@@ -519,6 +517,7 @@
       buildEventTypeSelect();
       buildAchTemplates();
       setDefaultDateTime();
+      setDefaultSalaryPeriod(); // <--- Автоподстановка текущего месяца для зарплаты
       loadAllData();
       loadEventsAdmin();
       loadGalleryAdmin();
@@ -530,6 +529,23 @@
       console.error(e);
       $('auth-error').style.display = 'block';
     }
+  }
+
+  // ============================================
+  // ЗАРПЛАТЫ: Автоподстановка текущего месяца
+  // ============================================
+  function setDefaultSalaryPeriod() {
+    const monthInput = $('sal-month');
+    if (!monthInput || monthInput.value) return; // не перезаписываем, если уже что-то введено
+    
+    // Получаем текущую дату по МСК
+    const nowMsk = new Date(Date.now() + MSK_OFFSET_MS);
+    const months = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+    
+    const currentMonth = months[nowMsk.getUTCMonth()];
+    const currentYear = nowMsk.getUTCFullYear();
+    
+    monthInput.value = `${currentMonth} ${currentYear}`;
   }
 
   async function loadAllData() {
@@ -792,8 +808,6 @@
   }));
   $('user-search').addEventListener('input', debounce(renderUsersTable, 200));
 
-  // КМ: берём свежее значение из базы и пишем только если оно не изменилось.
-  // Возвращает true (изменено), false (ошибка) или null (значение не изменилось, например уже 0).
   async function changeKm(userId, change) {
     for (let attempt = 0; attempt < 3; attempt++) {
       const { data: cur, error } = await supabaseClient.from('profiles').select('km_visits').eq('id', userId).single();
@@ -857,7 +871,6 @@
     }
     const { error } = await supabaseClient.from('profiles').update({ party_id: partyId }).eq('id', userId);
     if (error) { showToast('Ошибка: ' + error.message, 'error'); renderUsersTable(); return; }
-    // если игрок был ПЛом старого пака, снимаем назначение
     const oldParty = allParties.find(p => p.id === target.party_id && p.pl_id === userId);
     if (oldParty) await supabaseClient.from('parties').update({ pl_id: null }).eq('id', oldParty.id);
     showToast('Пак обновлён', 'success');
@@ -875,7 +888,6 @@
       const r = await supabaseClient.from(table).delete().eq('user_id', id);
       if (r.error) { showToast(`Ошибка удаления (${table}): ` + r.error.message, 'error'); return; }
     }
-    // отметки присутствия (таблица может ещё не существовать, это не ошибка)
     await supabaseClient.from('event_attendance').delete().eq('user_id', id);
     await supabaseClient.from('parties').update({ pl_id: null }).eq('pl_id', id);
     const { error } = await supabaseClient.from('profiles').delete().eq('id', id);
@@ -886,7 +898,7 @@
   }
 
   // ============================================
-  // АЧИВКИ (шаблоны, массовая выдача)
+  // АЧИВКИ
   // ============================================
   function buildAchTemplates() {
     $('ach-template').innerHTML = '<option value="">Свой вариант (ввести вручную)</option>' +
@@ -987,6 +999,7 @@
       showToast('Зарплата начислена!', 'success');
       logAction('Начислена зарплата', `${nameOf(userId)}: ${formatMoney(amount)}, ${month}, ${status}`);
       $('award-salary-form').reset();
+      setDefaultSalaryPeriod(); // Снова ставим текущий месяц после сброса формы
       salPicker.clear();
       await loadSalariesTable();
     } catch (err) {
@@ -1048,7 +1061,6 @@
     if (error) { list.innerHTML = `<p class="empty-msg">Ошибка: ${escapeHtml(error.message)}</p>`; return; }
     allEventsCache = data || [];
 
-    // сколько игроков отмечено на каждом событии (если таблица уже создана)
     attendanceCounts = {};
     const att = await supabaseClient.from('event_attendance').select('event_id');
     if (!att.error) (att.data || []).forEach(r => { attendanceCounts[r.event_id] = (attendanceCounts[r.event_id] || 0) + 1; });
@@ -1139,7 +1151,6 @@
     loadEventsAdmin();
   }
 
-  // Копирование событий на следующую неделю (+7 дней, время то же)
   function copySelectedEvents() {
     if (selectedEventIds.size === 0) { showToast('Ничего не выбрано', 'error'); return; }
     if (!confirm(`Создать копии выбранных событий (${selectedEventIds.size}) на следующую неделю?`)) return;
@@ -1247,7 +1258,7 @@
   }
 
   // ============================================
-  // ОТМЕТКА ПРИСУТСТВУЮЩИХ НА СОБЫТИИ (+1 КМ)
+  // ОТМЕТКА ПРИСУТСТВУЮЩИХ НА СОБЫТИИ
   // ============================================
   async function openAttendanceModal(eventId) {
     if (!requireManage()) return;
