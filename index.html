@@ -7,9 +7,9 @@
 <meta name="description" content="GANGSQUAD — активный клан Scryde x50. Прайм, осады, эпики, Mumble. Набор открыт.">
 <link rel="icon" type="image/png" href="logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Philosopher:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="common.js?v=6"></script>
+<script src="common.js?v=7"></script>
 <style>
   section { padding: 4rem 0; scroll-margin-top: 70px; }
   h2 { font-size: clamp(1.4rem, 3.5vw, 2rem); margin-bottom: 1.2rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border); }
@@ -38,12 +38,16 @@
   .sub { max-width: 500px; margin: 1.2rem 0 2rem; color: #a7bcb0; font-size: 1.05rem; }
   .server-badge { display: inline-block; padding: 0.3rem 1rem; border: 1px solid var(--border-strong); border-radius: 999px; font-size: 0.78rem; color: var(--accent); margin-bottom: 1.4rem; background: rgba(0, 0, 0, 0.5); }
 
+  /* ---------- Счётчики ---------- */
+  #stats { padding: 2rem 0 0; }
+  .stat-tile .num.small { font-size: 1.15rem; line-height: 1.5; font-family: 'Courier New', monospace; }
+  .stat-tile .lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
   /* ---------- Сетки ---------- */
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.2rem; }
 
   /* ---------- Ближайшие события ---------- */
   #events-block { margin-bottom: 2rem; }
-  #events-block.hidden { display: none; }
   .events-title { font-size: 1.05rem; margin-bottom: 0.8rem; color: var(--accent); }
   .events-banner { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
   .event-mini-card { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--border-strong); border-left: 3px solid var(--accent); border-radius: 10px; padding: 10px 28px 10px 10px; position: relative; cursor: pointer; animation: bannerIn .3s ease-out; transition: background .2s; }
@@ -68,7 +72,10 @@
   .boss-columns .respawn-date { color: var(--muted); font-size: 0.75em; }
   .boss-status { font-weight: 700; }
   .boss-status.alive { color: var(--accent); }
+  .boss-status.soon { color: var(--warn); }
   .boss-status.dead { color: #ff5a5a; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: 0.8rem; margin-bottom: 1rem; }
+  .legend b { font-weight: 600; }
 
   /* ---------- Паки ---------- */
   .search-bar-container { display: flex; gap: 10px; margin-bottom: 1.5rem; flex-wrap: wrap; align-items: center; }
@@ -108,6 +115,7 @@
   .mumble-line { margin-bottom: 0.5rem; font-size: 0.95rem; }
   .mumble-line strong { color: var(--accent); font-weight: 600; }
   .mumble-line code { background: rgba(0,0,0,.5); padding: 2px 8px; border-radius: 4px; color: #fff; user-select: all; }
+  .mumble-actions { margin-top: 1rem; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 
   /* ---------- Набор ---------- */
   .join-card { text-align: center; padding: 1.8rem 1.4rem; cursor: pointer; }
@@ -225,6 +233,14 @@
     </div>
   </section>
 
+  <section id="stats" class="container">
+    <div class="stat-tiles">
+      <div class="stat-tile"><div class="num" id="stat-players">—</div><div class="lbl">Игроков в клане</div></div>
+      <div class="stat-tile"><div class="num" id="stat-parties">—</div><div class="lbl">Паков (КП)</div></div>
+      <div class="stat-tile" style="grid-column: span 2; min-width: 240px;"><div class="num small" id="stat-next-num">—</div><div class="lbl" id="stat-next-lbl">Ближайшее событие</div></div>
+    </div>
+  </section>
+
   <section id="about" class="container">
     <h2>О клане</h2>
     <div class="grid">
@@ -243,7 +259,12 @@
       <div class="events-banner" id="events-banner"></div>
     </div>
 
-    <p class="lead">Таймеры обновляются автоматически. Босс считается живым 30 минут после респауна, затем становится убитым.</p>
+    <p class="lead" style="margin-bottom: 0.6rem;">Таймеры обновляются автоматически. Босс считается живым 30 минут после респауна, затем становится убитым.</p>
+    <div class="legend">
+      <span><b style="color: var(--accent);">● ЖИВ</b> — босс сейчас на споте</span>
+      <span><b style="color: var(--warn);">● СКОРО</b> — респаун меньше чем через 30 минут</span>
+      <span><b style="color: #ff5a5a;">● УБИТ</b> — ждём респауна</span>
+    </div>
     <div class="boss-columns">
       <div>
         <div class="boss-column-title">🐉 Эпические боссы</div>
@@ -275,9 +296,7 @@
       <button class="btn btn-primary" onclick="toggleView()" id="view-toggle-btn">👥 Показать свободных агентов</button>
     </div>
 
-    <div id="parties-list" class="party-grid">
-      <p class="grid-msg">Загрузка данных о паках...</p>
-    </div>
+    <div id="parties-list" class="party-grid"></div>
 
     <div id="free-agents-container" class="hidden" style="margin-top: 1rem;">
       <h3 style="margin-bottom: 1rem;">Свободные агенты (без пака)</h3>
@@ -288,9 +307,7 @@
   <section id="gallery" class="container">
     <h2>📸 Наша галерея</h2>
     <p class="lead">Яркие моменты из жизни клана: осады, замесы и убийства эпиков.</p>
-    <div id="public-gallery">
-      <p class="grid-msg">Загрузка...</p>
-    </div>
+    <div id="public-gallery"></div>
   </section>
 
   <section id="mumble" class="container">
@@ -300,6 +317,7 @@
       <div class="mumble-line"><strong>Адрес:</strong> <code id="mumble-host"></code></div>
       <div class="mumble-line"><strong>Порт:</strong> <code id="mumble-port"></code></div>
       <div class="mumble-line"><strong>Пароль:</strong> <span id="mumble-pass"></span></div>
+      <div class="mumble-actions" id="mumble-actions"></div>
     </div>
   </section>
 
@@ -363,32 +381,31 @@
   // ============================================
   // НАСТРОЙКИ
   // ============================================
-  const MUMBLE = { host: 's2.mumble-voip.com', port: '25886', pass: '555333' };
   const TG_PL = 'major4ik2024';
   const TG_ADMIN = 'Salutan4ik';
+
+  const $ = (id) => document.getElementById(id);
 
   // ============================================
   // ОБЩЕЕ: меню, наверх, модальные окна
   // ============================================
-  document.getElementById('year').textContent = new Date().getFullYear();
+  $('year').textContent = new Date().getFullYear();
 
   function toggleNav() {
-    const nav = document.getElementById('main-nav');
-    const open = nav.classList.toggle('open');
-    document.getElementById('burger').setAttribute('aria-expanded', open ? 'true' : 'false');
+    const open = $('main-nav').classList.toggle('open');
+    $('burger').setAttribute('aria-expanded', open ? 'true' : 'false');
   }
   document.querySelectorAll('#main-nav a').forEach(a => a.addEventListener('click', () => {
-    document.getElementById('main-nav').classList.remove('open');
-    document.getElementById('burger').setAttribute('aria-expanded', 'false');
+    $('main-nav').classList.remove('open');
+    $('burger').setAttribute('aria-expanded', 'false');
   }));
 
   window.addEventListener('scroll', () => {
-    document.getElementById('back-to-top').classList.toggle('visible', window.scrollY > 600);
+    $('back-to-top').classList.toggle('visible', window.scrollY > 600);
   }, { passive: true });
 
-  // Закрытие модальных окон по клику на фон и по Esc
   ['joinModal', 'authModal'].forEach(id => {
-    const el = document.getElementById(id);
+    const el = $(id);
     el.addEventListener('mousedown', e => { if (e.target === el) el.classList.remove('active'); });
   });
   document.addEventListener('keydown', e => {
@@ -396,34 +413,45 @@
   });
 
   // ============================================
-  // MUMBLE (пароль только для вошедших)
+  // MUMBLE (пароль из таблицы site_settings, только для вошедших)
   // ============================================
-  function renderMumble(loggedIn) {
-    document.getElementById('mumble-host').textContent = MUMBLE.host;
-    document.getElementById('mumble-port').textContent = MUMBLE.port;
-    const passEl = document.getElementById('mumble-pass');
-    if (loggedIn) {
-      passEl.innerHTML = '<code>' + escapeHtml(MUMBLE.pass) + '</code>';
-    } else {
+  function renderMumble(state) {
+    $('mumble-host').textContent = MUMBLE.host;
+    $('mumble-port').textContent = MUMBLE.port;
+    const passEl = $('mumble-pass');
+    const actions = $('mumble-actions');
+
+    if (!state || !state.loggedIn) {
       passEl.innerHTML = '<a onclick="openAuth(\'login\')" style="cursor:pointer;">Войдите, чтобы увидеть пароль</a>';
+      actions.innerHTML = '';
+      return;
     }
+    if (!state.pass) {
+      passEl.innerHTML = '<span style="color: var(--muted);">не задан, спросите админа</span>';
+      actions.innerHTML = '';
+      return;
+    }
+    passEl.innerHTML = '<code>' + escapeHtml(state.pass) + '</code>';
+    actions.innerHTML =
+      `<a class="btn btn-primary" href="${escapeHtml(mumbleUrl(state.nick, state.pass))}">🎧 Подключиться в Mumble</a>` +
+      '<span style="color: var(--muted); font-size: 0.8rem;">Откроется приложение Mumble. Оно должно быть установлено.</span>';
   }
 
   // ============================================
   // АВТОРИЗАЦИЯ
   // ============================================
-  function openAuth(type) { document.getElementById('authModal').classList.add('active'); switchAuth(type); }
-  function closeAuth() { document.getElementById('authModal').classList.remove('active'); }
+  function openAuth(type) { $('authModal').classList.add('active'); switchAuth(type); }
+  function closeAuth() { $('authModal').classList.remove('active'); }
   function switchAuth(type) {
-    document.getElementById('login-form').classList.toggle('hidden', type !== 'login');
-    document.getElementById('register-form').classList.toggle('hidden', type !== 'register');
+    $('login-form').classList.toggle('hidden', type !== 'login');
+    $('register-form').classList.toggle('hidden', type !== 'register');
   }
 
   async function doLogin() {
-    const email = document.getElementById('login-email').value.trim();
-    const pass = document.getElementById('login-pass').value;
+    const email = $('login-email').value.trim();
+    const pass = $('login-pass').value;
     if (!email || !pass) { showToast('Введите Email и пароль', 'error'); return; }
-    const btn = document.getElementById('login-btn');
+    const btn = $('login-btn');
     btn.disabled = true;
     const { error } = await supabaseClient.auth.signInWithPassword({ email, password: pass });
     btn.disabled = false;
@@ -432,10 +460,10 @@
   }
 
   async function doRegister() {
-    const email = document.getElementById('reg-email').value.trim();
-    const pass = document.getElementById('reg-pass').value;
+    const email = $('reg-email').value.trim();
+    const pass = $('reg-pass').value;
     if (!email || pass.length < 6) { showToast('Введите Email и пароль от 6 символов', 'error'); return; }
-    const btn = document.getElementById('reg-btn');
+    const btn = $('reg-btn');
     btn.disabled = true;
     const { error } = await supabaseClient.auth.signUp({ email, password: pass });
     btn.disabled = false;
@@ -449,26 +477,39 @@
   async function checkAuthUI() {
     const { data: { session } } = await supabaseClient.auth.getSession();
     const loggedIn = !!session;
-    document.getElementById('guest-buttons').classList.toggle('hidden', loggedIn);
-    document.getElementById('user-buttons').classList.toggle('hidden', !loggedIn);
-    document.getElementById('user-buttons').style.display = loggedIn ? 'flex' : 'none';
-    renderMumble(loggedIn);
+    $('guest-buttons').classList.toggle('hidden', loggedIn);
+    $('user-buttons').classList.toggle('hidden', !loggedIn);
+    $('user-buttons').style.display = loggedIn ? 'flex' : 'none';
+
+    if (!loggedIn) { renderMumble({ loggedIn: false }); return; }
+
+    try {
+      const [setRes, profRes] = await Promise.all([
+        supabaseClient.from('site_settings').select('value').eq('key', 'mumble_pass').maybeSingle(),
+        supabaseClient.from('profiles').select('ingame_name, username').eq('id', session.user.id).maybeSingle()
+      ]);
+      const pass = setRes.data ? setRes.data.value : '';
+      const nick = profRes.data ? getDisplayName(profRes.data) : '';
+      renderMumble({ loggedIn: true, pass, nick: nick === 'Без ника' ? '' : nick });
+    } catch (e) {
+      console.error(e);
+      renderMumble({ loggedIn: true, pass: '', nick: '' });
+    }
   }
 
-  ['login-email', 'login-pass'].forEach(id => document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); }));
-  ['reg-email', 'reg-pass'].forEach(id => document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') doRegister(); }));
+  ['login-email', 'login-pass'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); }));
+  ['reg-email', 'reg-pass'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') doRegister(); }));
 
   // ============================================
   // ЗАЯВКА В КЛАН
   // ============================================
   function openModal(type, isGroup, bossId) {
-    document.getElementById('modal-type-text').textContent = type;
-    document.getElementById('group-size-container').classList.toggle('hidden', !isGroup);
-    const imgContainer = document.getElementById('modal-image-container');
-    imgContainer.innerHTML = bossId ? bossImageHtml(bossId, type, 'boss-img', '⚔️') : '';
-    document.getElementById('joinModal').classList.add('active');
+    $('modal-type-text').textContent = type;
+    $('group-size-container').classList.toggle('hidden', !isGroup);
+    $('modal-image-container').innerHTML = bossId ? bossImageHtml(bossId, type, 'boss-img', '⚔️') : '';
+    $('joinModal').classList.add('active');
   }
-  function closeModal() { document.getElementById('joinModal').classList.remove('active'); }
+  function closeModal() { $('joinModal').classList.remove('active'); }
 
   document.querySelectorAll('.join-card').forEach(card => {
     const open = () => openModal(card.dataset.join, card.dataset.group === '1');
@@ -478,14 +519,14 @@
 
   function sendToTG(e, who) {
     e.preventDefault();
-    const nick = document.getElementById('input-nick').value.trim();
-    const cls = document.getElementById('input-class').value.trim();
-    const online = document.getElementById('input-online').value.trim();
-    const count = document.getElementById('input-count').value;
-    const type = document.getElementById('modal-type-text').textContent;
+    const nick = $('input-nick').value.trim();
+    const cls = $('input-class').value.trim();
+    const online = $('input-online').value.trim();
+    const count = $('input-count').value;
+    const type = $('modal-type-text').textContent;
     if (!nick) { showToast('Укажите ник в игре', 'error'); return; }
     let text = `Заявка в GangSquad\nТип: ${type}\nНик: ${nick}\nКласс: ${cls || '—'}\nОнлайн: ${online || '—'}`;
-    if (!document.getElementById('group-size-container').classList.contains('hidden')) text += `\nКол-во: ${count}`;
+    if (!$('group-size-container').classList.contains('hidden')) text += `\nКол-во: ${count}`;
     const user = who === 'pl' ? TG_PL : TG_ADMIN;
     window.open(`https://t.me/${user}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
   }
@@ -521,15 +562,16 @@
   }
 
   function renderEvents() {
-    const block = document.getElementById('events-block');
-    const banner = document.getElementById('events-banner');
+    const block = $('events-block');
+    const banner = $('events-banner');
     const list = visibleEvents();
     const key = list.map(ev => ev.id).join(',');
+
+    updateNextEventTile();
 
     if (list.length === 0) { block.classList.add('hidden'); banner.innerHTML = ''; eventsKey = ''; return; }
     block.classList.remove('hidden');
 
-    // Пересобираем HTML только если изменился набор событий
     if (key !== eventsKey) {
       eventsKey = key;
       banner.innerHTML = list.map(ev => {
@@ -551,7 +593,6 @@
       }).join('');
     }
 
-    // Каждую секунду обновляется только текст таймеров
     banner.querySelectorAll('.event-timer').forEach(el => {
       const t = eventTimerText(Number(el.dataset.ts));
       el.textContent = t.text;
@@ -559,7 +600,7 @@
     });
   }
 
-  document.getElementById('events-banner').addEventListener('click', e => {
+  $('events-banner').addEventListener('click', e => {
     const closeBtn = e.target.closest('[data-close]');
     if (closeBtn) {
       e.stopPropagation();
@@ -576,32 +617,62 @@
   });
 
   // ============================================
+  // СЧЁТЧИКИ
+  // ============================================
+  function updateNextEventTile() {
+    const num = $('stat-next-num');
+    const lbl = $('stat-next-lbl');
+    const now = Date.now();
+    const next = eventsCache.find(ev => new Date(ev.event_date).getTime() >= now - 30 * 60000);
+    if (!next) {
+      num.textContent = 'нет событий';
+      lbl.textContent = 'Ближайшее событие';
+      return;
+    }
+    const t = eventTimerText(new Date(next.event_date).getTime());
+    num.textContent = t.text;
+    lbl.textContent = 'Ближайшее: ' + (next.title || 'Событие');
+  }
+
+  function updatePartyStats() {
+    $('stat-players').textContent = allProfiles.filter(p => p.ingame_name && p.ingame_name.trim() !== '').length;
+    $('stat-parties').textContent = allParties.length;
+  }
+
+  // ============================================
   // ТАБЛИЦЫ БОССОВ
   // ============================================
+  function bossStatusClass(state) { return state.isAlive ? 'alive' : (state.isSoon ? 'soon' : 'dead'); }
+  function bossRowClass(state) { return state.isAlive ? 'is-alive' : (state.isSoon ? 'is-soon' : ''); }
+
   function buildBossRowHtml(boss) {
     const state = computeBossState(boss);
     const rd = new Date(state.respawnTime);
     const dateFormatted = formatDateMsk(rd).split('-').reverse().slice(0, 2).join('.');
-    return `<tr>
+    const cls = bossStatusClass(state);
+    return `<tr class="${bossRowClass(state)}">
       <td data-label="Фото">${bossImageHtml(boss.id, boss.name, 'boss-img')}</td>
       <td data-label="Босс"><span class="boss-name">${boss.icon} ${escapeHtml(boss.name)}</span></td>
       <td data-label="Ур.">${boss.lvl}</td>
       <td data-label="День">${DAY_NAMES[boss.day]}</td>
       <td data-label="Респаун"><span class="respawn-time">${formatTimeMsk(rd)}</span> <span class="respawn-date">${dateFormatted}</span></td>
-      <td data-label="Статус"><span class="boss-status ${state.isAlive ? 'alive' : 'dead'}">${state.statusText}</span></td>
-      <td data-label="Таймер"><span class="timer ${state.isAlive ? 'alive' : ''}">${state.timerText}</span></td>
+      <td data-label="Статус"><span class="boss-status ${cls}">${state.statusText}</span></td>
+      <td data-label="Таймер"><span class="timer ${cls === 'dead' ? '' : cls}">${state.timerText}</span></td>
     </tr>`;
   }
 
   function updateBossRow(boss, row) {
     const state = computeBossState(boss);
     const rd = new Date(state.respawnTime);
+    const cls = bossStatusClass(state);
+    row.classList.toggle('is-alive', state.isAlive);
+    row.classList.toggle('is-soon', !state.isAlive && state.isSoon);
     const status = row.querySelector('.boss-status');
     const timer = row.querySelector('.timer');
     const time = row.querySelector('.respawn-time');
     const date = row.querySelector('.respawn-date');
-    if (status) { status.textContent = state.statusText; status.className = 'boss-status ' + (state.isAlive ? 'alive' : 'dead'); }
-    if (timer) { timer.textContent = state.timerText; timer.classList.toggle('alive', state.isAlive); }
+    if (status) { status.textContent = state.statusText; status.className = 'boss-status ' + cls; }
+    if (timer) { timer.textContent = state.timerText; timer.className = 'timer ' + (cls === 'dead' ? '' : cls); }
     if (time) time.textContent = formatTimeMsk(rd);
     if (date) date.textContent = formatDateMsk(rd).split('-').reverse().slice(0, 2).join('.');
   }
@@ -612,7 +683,7 @@
       { id: 'daily-boss-timer-body', list: DAILY_BOSSES }
     ];
     groups.forEach(g => {
-      const tbody = document.getElementById(g.id);
+      const tbody = $(g.id);
       tbody.innerHTML = g.list.map(buildBossRowHtml).join('');
       g.rows = Array.from(tbody.querySelectorAll('tr'));
     });
@@ -630,14 +701,14 @@
 
   function toggleView() {
     showFreeAgents = !showFreeAgents;
-    document.getElementById('view-toggle-btn').textContent = showFreeAgents ? '🛡️ Показать паки' : '👥 Показать свободных агентов';
-    document.getElementById('parties-list').classList.toggle('hidden', showFreeAgents);
-    document.getElementById('free-agents-container').classList.toggle('hidden', !showFreeAgents);
+    $('view-toggle-btn').textContent = showFreeAgents ? '🛡️ Показать паки' : '👥 Показать свободных агентов';
+    $('parties-list').classList.toggle('hidden', showFreeAgents);
+    $('free-agents-container').classList.toggle('hidden', !showFreeAgents);
     renderParties();
   }
 
   async function loadParties() {
-    const container = document.getElementById('parties-list');
+    const container = $('parties-list');
     try {
       const [p, pr, tw] = await Promise.all([
         supabaseClient.from('parties').select('*').order('name'),
@@ -653,6 +724,7 @@
         if (t.is_main || !mainClassByUser[t.user_id]) mainClassByUser[t.user_id] = t.class;
       });
       partiesLoaded = true;
+      updatePartyStats();
       renderParties();
     } catch (e) {
       console.error(e);
@@ -662,12 +734,12 @@
 
   function renderParties() {
     if (!partiesLoaded) return;
-    const search = (document.getElementById('party-search').value || '').toLowerCase().trim();
+    const search = ($('party-search').value || '').toLowerCase().trim();
     showFreeAgents ? renderFreeAgents(search) : renderPartyCards(search);
   }
 
   function renderFreeAgents(search) {
-    const list = document.getElementById('free-agents-list');
+    const list = $('free-agents-list');
     const agents = allProfiles.filter(a => !a.party_id && a.ingame_name && a.ingame_name.trim() !== '')
       .filter(a => a.ingame_name.toLowerCase().includes(search));
     if (agents.length === 0) { list.innerHTML = '<p class="empty-msg" style="grid-column:1/-1;">Нет свободных агентов.</p>'; return; }
@@ -678,7 +750,7 @@
   }
 
   function renderPartyCards(search) {
-    const container = document.getElementById('parties-list');
+    const container = $('parties-list');
     if (allParties.length === 0) { container.innerHTML = '<p class="grid-msg">Пока нет сформированных паков.</p>'; return; }
 
     const html = allParties.map(party => {
@@ -716,20 +788,20 @@
     container.innerHTML = html || '<p class="grid-msg">По вашему запросу ничего не найдено.</p>';
   }
 
-  document.getElementById('parties-list').addEventListener('click', e => {
+  $('parties-list').addEventListener('click', e => {
     const btn = e.target.closest('[data-apply]');
     if (!btn) return;
     const text = encodeURIComponent(`Привет! Хочу вступить в пак "${btn.dataset.apply}" клана GangSquad. Мой ник: ___`);
     window.open(`https://t.me/${TG_PL}?text=${text}`, '_blank', 'noopener');
   });
 
-  document.getElementById('party-search').addEventListener('input', debounce(renderParties, 200));
+  $('party-search').addEventListener('input', debounce(renderParties, 200));
 
   // ============================================
   // ГАЛЕРЕЯ
   // ============================================
   async function loadPublicGallery() {
-    const container = document.getElementById('public-gallery');
+    const container = $('public-gallery');
     const { data, error } = await supabaseClient.from('gallery').select('*').order('created_at', { ascending: false });
     if (error || !data || data.length === 0) {
       container.innerHTML = '<p class="grid-msg">В галерее пока нет фото.</p>';
@@ -753,7 +825,11 @@
   // ЗАПУСК
   // ============================================
   document.addEventListener('DOMContentLoaded', () => {
-    renderMumble(false);
+    // скелетоны, пока грузятся данные
+    $('parties-list').innerHTML = skeleton(3, 190);
+    $('public-gallery').innerHTML = skeleton(4, 230);
+
+    renderMumble({ loggedIn: false });
     initBossTables();
     checkAuthUI();
     loadParties();
