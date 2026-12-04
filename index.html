@@ -9,7 +9,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  /* ВСЕ СТИЛИ ТУТ, БЕЗ ВНЕШНИХ ФАЙЛОВ */
   :root {
     --bg: #020302; --text: #d1e0d7; --muted: #8da898; --accent: #39ff14;
     --accent-dim: rgba(57, 255, 20, 0.12); --border: rgba(57, 255, 20, 0.15);
@@ -80,7 +79,7 @@
   .party-member-row .member-class { color: var(--muted); font-size: 0.85em; font-style: italic; }
   .party-card-footer { margin-top: auto; display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid var(--border); }
   .search-bar-container { display: flex; gap: 10px; margin-bottom: 2rem; flex-wrap: wrap; align-items: center; }
-  .search-bar-container input { flex: 1; min-width: 200px; margin: 0; }
+  .search-bar-container input { flex: 1; min-width: 200px; margin: 0; padding: 10px 14px; background: rgba(0,0,0,0.6); border: 1px solid var(--border); color: var(--accent); border-radius: 6px; }
   .search-bar-container .btn { margin: 0; white-space: nowrap; }
   .free-agents-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
   .agent-card { background: rgba(0,0,0,0.4); border: 1px solid var(--border); padding: 15px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; }
@@ -195,7 +194,6 @@
 
 <div class="events-banner" id="events-banner"></div>
 
-<!-- Модалка входа -->
 <div class="auth-modal" id="authModal">
   <div class="auth-box">
     <span class="modal-close" onclick="closeAuth()">&times;</span>
@@ -342,20 +340,13 @@
 </footer>
 
 <script>
-  // ============================================
-  // ИНИЦИАЛИЗАЦИЯ SUPABASE
-  // ============================================
   const SUPABASE_URL = 'https://kvsnluhesrwyloxmlrkt.supabase.co'; 
   const SUPABASE_ANON_KEY = 'sb_publishable_AG6xNnRdIJVZXvvbH8_-3A_u58srwWe'; 
-
   const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   document.getElementById('year').textContent = new Date().getFullYear();
   function toggleNav() { document.getElementById('main-nav').classList.toggle('open'); }
 
-  // ============================================
-  // ФУНКЦИЯ ДЛЯ ОПРЕДЕЛЕНИЯ ИКОНКИ КЛАССА (ИСПРАВЛЕНИЕ ОШИБКИ)
-  // ============================================
   function getClassIcon(className) {
     if (!className) return '⚔️';
     const c = className.toLowerCase();
@@ -366,6 +357,45 @@
     if (c.includes('mage') || c.includes('necromancer') || c.includes('soultaker') || c.includes('spellhowler') || c.includes('storm screamer') || c.includes('archmage')) return '🔮';
     if (c.includes('rogue') || c.includes('adventurer') || c.includes('wind rider') || c.includes('ghost hunter')) return '🗡️';
     return '⚔️';
+  }
+
+  // ============================================
+  // БАННЕР СОБЫТИЙ ВВЕРХУ СЛЕВА
+  // ============================================
+  async function loadEventsBanner() {
+    const banner = document.getElementById('events-banner');
+    if (!banner) return;
+
+    try {
+      const { data: events, error } = await supabaseClient.from('events').select('*').order('created_at', { ascending: false });
+      if (error || !events || events.length === 0) {
+        banner.innerHTML = '';
+        return;
+      }
+
+      banner.innerHTML = events.map(ev => {
+        const title = ev.title || ev.name || 'Событие';
+        const dateStr = ev.event_date || ev.date || '';
+        const timeStr = ev.event_time || ev.time || '';
+        const imgSrc = ev.image_url || ev.image || (ev.boss_id ? `${ev.boss_id}.jpg` : 'logo.png');
+
+        return `
+          <div class="event-mini-card" onclick="openModal('${title.replace(/'/g, "\\'")}', false, '${ev.boss_id || ''}')">
+            <div class="event-mini-img">
+              <img src="${imgSrc}" alt="${title}" onerror="this.outerHTML='<div class=\\'fallback\\'>🔥</div>'">
+            </div>
+            <div class="event-mini-body">
+              <div class="event-mini-title" title="${title}">${title}</div>
+              <div class="event-mini-date">${dateStr}</div>
+              <div class="event-mini-timer">${timeStr}</div>
+            </div>
+            <button class="event-mini-close" title="Скрыть" onclick="event.stopPropagation(); this.closest('.event-mini-card').remove();">&times;</button>
+          </div>
+        `;
+      }).join('');
+    } catch (e) {
+      console.error('Ошибка загрузки событий:', e);
+    }
   }
 
   // ============================================
@@ -676,6 +706,7 @@
     initBossTables();
     loadPartiesForAll();
     checkAuthUI();
+    loadEventsBanner();
   });
 </script>
 </body>
