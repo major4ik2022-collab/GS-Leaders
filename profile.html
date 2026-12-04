@@ -5,90 +5,105 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Личный кабинет — GangSquad</title>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=Philosopher:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=6">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="common.js"></script>
+<script src="common.js?v=6"></script>
 <style>
   body { padding: 20px; }
   .container { max-width: 1000px; margin: 0 auto; }
-  #loading-screen { text-align: center; padding: 100px 20px; color: var(--accent); font-size: 1.5rem; font-family: 'Cinzel', serif; text-shadow: var(--glow); }
-  .header-bar { display: flex; justify-content: space-between; align-items: center; background: rgba(5, 10, 7, 0.8); backdrop-filter: blur(10px); padding: 20px 30px; border-radius: 12px; border: 1px solid var(--border-strong); margin-bottom: 20px; box-shadow: 0 0 20px rgba(57, 255, 20, 0.1); flex-wrap: wrap; gap: 10px; }
-  .header-bar h1 { font-size: 1.8rem; margin: 0; }
-  .header-bar .user-info { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
-  #user-email { color: var(--accent); font-weight: bold; font-size: 0.9rem; font-family: 'Inter', sans-serif; text-shadow: var(--glow); }
-  .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
-  .tab-btn { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 12px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; transition: all 0.3s; font-size: 0.9rem; font-family: 'Cinzel', serif; }
+  h2 { font-size: 1.5rem; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  h3 { font-size: 1.2rem; margin-bottom: 12px; }
+
+  #loading-screen { text-align: center; padding: 100px 20px; color: var(--accent); font-size: 1.4rem; font-family: 'Philosopher', sans-serif; }
+
+  .header-bar { display: flex; justify-content: space-between; align-items: center; background: var(--surface); padding: 18px 26px; border-radius: 12px; border: 1px solid var(--border-strong); margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+  .header-bar h1 { font-size: 1.7rem; margin: 0; text-transform: uppercase; }
+  .user-info { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  #user-email { color: var(--accent); font-weight: 600; font-size: 0.9rem; }
+
+  .tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+  .tab-btn { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 11px 18px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.9rem; font-family: 'Inter', sans-serif; transition: .2s; }
   .tab-btn:hover { background: var(--accent-dim); color: #fff; border-color: var(--accent); }
-  .tab-btn.active { background: rgba(57, 255, 20, 0.15); color: var(--accent); border-color: var(--accent); box-shadow: inset 0 0 15px rgba(57, 255, 20, 0.1), var(--glow); }
-  .tab-content { display: none; background: rgba(5, 10, 7, 0.6); backdrop-filter: blur(5px); padding: 30px; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+  .tab-btn.active { background: var(--accent-dim); color: var(--accent); border-color: var(--accent); }
+  .tab-content { display: none; background: var(--surface); padding: 28px; border-radius: 12px; border: 1px solid var(--border); }
   .tab-content.active { display: block; }
-  h2 { margin-top: 0; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 10px; font-size: 1.8rem;}
-  h3 { margin-bottom: 15px; font-size: 1.3rem; }
-  .stat-card { background: linear-gradient(135deg, rgba(57, 255, 20, 0.1), rgba(0,0,0,0.3)); border: 1px solid var(--accent); border-radius: 12px; padding: 25px; margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 0 20px rgba(57, 255, 20, 0.15); }
-  .stat-card h3 { margin: 0; font-size: 1.2rem; color: #fff; }
-  .stat-number { font-size: 3rem; font-weight: 900; color: var(--accent); text-shadow: 0 0 20px var(--accent); line-height: 1; }
-  .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; }
-  .char-card { background: rgba(0,0,0,0.4); padding: 20px; border-radius: 8px; border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; transition: 0.3s; gap: 15px; }
-  .char-card:hover { border-color: var(--border-strong); background: rgba(57, 255, 20, 0.05); }
-  .char-card.main { border-left: 4px solid var(--accent); background: rgba(57, 255, 20, 0.05); }
+
+  .stat-card { background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 12px; padding: 22px; margin-bottom: 28px; display: flex; justify-content: space-between; align-items: center; gap: 15px; }
+  .stat-card h3 { margin: 0; color: #fff; }
+  .stat-number { font-size: 3rem; font-weight: 700; color: var(--accent); line-height: 1; }
+
+  .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; margin-bottom: 28px; }
+  .char-card { background: var(--surface-2); padding: 18px; border-radius: 8px; border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 14px; transition: border-color .2s; }
+  .char-card:hover { border-color: var(--border-strong); }
+  .char-card.main { border-left: 4px solid var(--accent); }
   .char-card .info { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 0; }
-  .char-card .info strong { color: #fff; font-size: 1.15em; font-family: 'Cinzel', serif; letter-spacing: 1px; word-break: break-all; }
-  .char-card .badge-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .char-card .info strong { color: #fff; font-size: 1.1em; font-family: 'Philosopher', sans-serif; word-break: break-word; }
   .char-card .class-name { color: var(--muted); font-size: 0.9em; }
-  .char-card .actions { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
-  .char-card .actions .btn { white-space: nowrap; }
-  .toggle-main { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; padding: 5px 10px; border-radius: 5px; border: 1px solid var(--border); transition: 0.2s; font-size: 0.8rem; font-family: 'Cinzel', serif; }
-  .toggle-main:hover { border-color: var(--accent); background: rgba(57, 255, 20, 0.05); }
-  .toggle-main.is-main { border-color: var(--accent); background: rgba(57, 255, 20, 0.15); color: var(--accent); box-shadow: 0 0 10px rgba(57, 255, 20, 0.2); }
-  .toggle-main .switch { width: 32px; height: 18px; background: rgba(0,0,0,0.6); border-radius: 9px; position: relative; transition: 0.3s; border: 1px solid var(--border); flex-shrink: 0; }
-  .toggle-main .switch::after { content: ''; position: absolute; top: 1px; left: 1px; width: 14px; height: 14px; background: var(--muted); border-radius: 50%; transition: 0.3s; }
+
+  .toggle-main { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border); font-size: 0.78rem; font-weight: 600; width: fit-content; background: transparent; color: var(--muted); font-family: 'Inter', sans-serif; transition: .2s; }
+  .toggle-main:hover { border-color: var(--accent); }
+  .toggle-main.is-main { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); cursor: default; }
+  .toggle-main .switch { width: 30px; height: 16px; background: rgba(0,0,0,0.6); border-radius: 8px; position: relative; border: 1px solid var(--border); flex-shrink: 0; }
+  .toggle-main .switch::after { content: ''; position: absolute; top: 1px; left: 1px; width: 12px; height: 12px; background: var(--muted); border-radius: 50%; transition: .2s; }
   .toggle-main.is-main .switch { background: var(--accent); border-color: var(--accent); }
   .toggle-main.is-main .switch::after { left: 15px; background: #000; }
-  .list-item { background: rgba(0,0,0,0.4); padding: 15px; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--border); flex-wrap: wrap; gap: 10px; transition: 0.3s; }
-  .list-item:hover { border-color: var(--border-strong); }
-  .list-item strong { color: #fff; font-size: 1.1em; font-family: 'Cinzel', serif;}
-  .list-item > div > span:not(.badge) { color: var(--muted); font-size: 0.9em; }
-  .list-item .member-class-inline { color: var(--muted); font-size: 0.85em; font-style: italic; display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; }
-  .achievement-card { background: rgba(0, 255, 100, 0.05); padding: 20px; margin-bottom: 10px; border-radius: 8px; border-left: 4px solid #00ff55; border-right: 1px solid rgba(80,200,120,0.2); }
-  .achievement-card h4 { color: #00ff55; margin: 0 0 5px 0; font-size: 1.2rem; font-family: 'Cinzel', serif;}
-  .salary-card { background: rgba(0, 136, 204, 0.05); padding: 20px; margin-bottom: 10px; border-radius: 8px; border-left: 4px solid #0088cc; border-right: 1px solid rgba(0,136,204,0.2); }
-  .salary-card h4 { color: #00a0eb; margin: 0 0 5px 0; font-size: 1.2rem; font-family: 'Cinzel', serif;}
-  .search-input { width: 100%; padding: 12px; background: rgba(0,0,0,0.6); border: 1px solid var(--border); color: var(--accent); border-radius: 5px; font-family: 'Inter', sans-serif; font-size: 1rem; margin-bottom: 15px; }
-  .search-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 10px rgba(57, 255, 20, 0.3); }
-  .filter-buttons { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
-  .filter-btn { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 8px 15px; border-radius: 20px; cursor: pointer; font-size: 0.85rem; transition: 0.2s; }
-  .filter-btn.active { background: var(--accent); color: #000; border-color: var(--accent); font-weight: bold; }
-  .empty-msg { color: var(--muted); text-align: center; padding: 20px; }
-  .nearest-event { border-left-color: var(--accent) !important; box-shadow: 0 0 15px rgba(57, 255, 20, 0.15); }
-  .nearest-badge { display: inline-block; padding: 2px 8px; background: var(--accent); color: #000; border-radius: 999px; font-size: 0.65rem; font-weight: 700; margin-left: 8px; text-transform: uppercase; vertical-align: middle; }
+
+  .list-item { background: var(--surface-2); padding: 14px; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--border); flex-wrap: wrap; gap: 10px; }
+  .list-item strong { color: #fff; font-family: 'Philosopher', sans-serif; font-size: 1.05em; }
+  .list-item .sub { color: var(--muted); font-size: 0.85em; }
+  .member-class-inline { color: var(--muted); font-size: 0.85em; font-style: italic; margin-left: 6px; }
+
+  .info-card { padding: 18px; margin-bottom: 10px; border-radius: 8px; border-left: 4px solid; background: var(--surface-2); }
+  .info-card h4 { margin: 0 0 6px; font-size: 1.1rem; }
+  .info-card p { color: var(--text); font-size: 0.93rem; }
+  .info-card .meta { color: var(--muted); font-size: 0.8em; margin-top: 8px; }
+  .info-card.ach { border-left-color: #00ff55; }
+  .info-card.ach h4 { color: #00ff55; }
+  .info-card.sal { border-left-color: var(--info); }
+  .info-card.sal h4 { color: #00a0eb; }
+  .info-card.evt { border-left-color: var(--warn); }
+  .info-card.evt h4 { color: var(--warn); }
+  .info-card.evt.nearest { border-color: var(--accent); border-left-color: var(--accent); }
+  .info-card.news { border-left-color: var(--info); }
+  .info-card.news h4 { color: #00a0eb; }
+  .info-card h4 .date { font-size: 0.78rem; color: var(--muted); font-family: 'Inter', sans-serif; font-weight: 400; float: right; margin-left: 10px; }
+  .nearest-badge { display: inline-block; padding: 2px 8px; background: var(--accent); color: #000; border-radius: 999px; font-size: 0.65rem; font-weight: 700; margin-left: 8px; text-transform: uppercase; vertical-align: middle; font-family: 'Inter', sans-serif; }
+
+  .search-input { margin: 0 0 15px; }
+
+  @media (max-width: 600px) {
+    body { padding: 12px; }
+    .tab-content { padding: 18px; }
+    .info-card h4 .date { float: none; display: block; margin: 4px 0 0; }
+  }
 </style>
 </head>
 <body>
 
 <div id="loading-screen">Загрузка данных...</div>
 
-<div class="container" id="main-content" style="display: none;">
+<div class="container hidden" id="main-content">
   <div class="header-bar">
-    <h1>ЛИЧНЫЙ КАБИНЕТ</h1>
+    <h1>Личный кабинет</h1>
     <div class="user-info">
       <span id="user-email"></span>
       <a href="index.html" class="btn btn-small">На главную</a>
-      <a href="admin.html" class="btn btn-small btn-danger" style="display: none;" id="admin-link">Админка</a>
-      <button class="btn btn-small" onclick="signOut()" style="background: rgba(255,255,255,0.1); border-color: #fff; color: #fff;">Выйти</button>
+      <a href="admin.html" class="btn btn-small btn-danger hidden" id="admin-link">Админка</a>
+      <button class="btn btn-small" onclick="signOut()">Выйти</button>
     </div>
   </div>
 
-  <div class="tabs">
-    <button class="tab-btn active" onclick="openTab('tab-profile', this)">Персонажи</button>
-    <button class="tab-btn" onclick="openTab('tab-party', this)">Мой Пак</button>
-    <button class="tab-btn" onclick="openTab('tab-clan', this)">Сокланы</button>
-    <button class="tab-btn" onclick="openTab('tab-rewards', this)">Награды</button>
-    <button class="tab-btn" onclick="openTab('tab-calendar', this)">Календарь</button>
-    <button class="tab-btn" onclick="openTab('tab-news', this)">Новости</button>
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="tab-profile" role="tab">Персонажи</button>
+    <button class="tab-btn" data-tab="tab-party" role="tab">Мой пак</button>
+    <button class="tab-btn" data-tab="tab-clan" role="tab">Сокланы</button>
+    <button class="tab-btn" data-tab="tab-rewards" role="tab">Награды</button>
+    <button class="tab-btn" data-tab="tab-calendar" role="tab">Календарь</button>
+    <button class="tab-btn" data-tab="tab-news" role="tab">Новости</button>
   </div>
 
-  <!-- Вкладка Персонажи -->
+  <!-- Персонажи -->
   <div id="tab-profile" class="tab-content active">
     <div class="stat-card">
       <div>
@@ -97,22 +112,26 @@
       </div>
       <div class="stat-number" id="km-stat">0</div>
     </div>
-    <h2>Основы</h2>
+
+    <h2>Основа</h2>
     <div id="mains-list" class="grid-cards">Загрузка...</div>
-    <h2 style="margin-top: 30px;">Твины</h2>
+
+    <h2>Твины</h2>
     <div id="twinks-list" class="grid-cards">Загрузка...</div>
-    <h2 style="margin-top: 30px;">Добавить персонажа</h2>
+
+    <h2>Добавить персонажа</h2>
     <form id="add-twink-form" onsubmit="addTwink(event)">
       <div class="form-row">
-        <div><input type="text" id="twink-nickname" placeholder="Ник персонажа" required></div>
+        <div><label for="twink-nickname">Ник персонажа</label><input type="text" id="twink-nickname" placeholder="Ник персонажа" maxlength="32" required></div>
         <div>
-          <select id="twink-class">
+          <label for="twink-class">Класс</label>
+          <select id="twink-class" required>
             <option value="">Выберите класс...</option>
             <optgroup label="🛡️ Танки / Рыцари"><option value="Paladin">🛡️ Paladin</option><option value="Dark Avenger">🛡️ Dark Avenger</option><option value="Temple Knight">🛡️ Temple Knight</option><option value="Shillien Knight">🛡️ Shillien Knight</option><option value="Phoenix Knight">🛡️ Phoenix Knight</option><option value="Hell Knight">🛡️ Hell Knight</option><option value="Eva's Templar">🛡️ Eva's Templar</option><option value="Shillien Templar">🛡️ Shillien Templar</option></optgroup>
             <optgroup label="⚔️ Воины"><option value="Gladiator">⚔️ Gladiator</option><option value="Warlord">⚔️ Warlord</option><option value="Destroyer">⚔️ Destroyer</option><option value="Tyrant">⚔️ Tyrant</option><option value="Duelist">⚔️ Duelist</option><option value="Dreadnought">⚔️ Dreadnought</option><option value="Titan">⚔️ Titan</option><option value="Grand Khavatari">⚔️ Grand Khavatari</option></optgroup>
             <optgroup label="🗡️ Дагеры"><option value="Treasure Hunter">🗡️ Treasure Hunter</option><option value="Plains Walker">🗡️ Plains Walker</option><option value="Abyss Walker">🗡️ Abyss Walker</option><option value="Adventurer">🗡️ Adventurer</option><option value="Wind Rider">🗡️ Wind Rider</option><option value="Ghost Hunter">🗡️ Ghost Hunter</option></optgroup>
             <optgroup label="🏹 Лучники"><option value="Hawkeye">🏹 Hawkeye</option><option value="Silver Ranger">🏹 Silver Ranger</option><option value="Phantom Ranger">🏹 Phantom Ranger</option><option value="Sagittarius">🏹 Sagittarius</option><option value="Moonlight Sentinel">🏹 Moonlight Sentinel</option><option value="Ghost Sentinel">🏹 Ghost Sentinel</option></optgroup>
-            <optgroup label="🪄 Маги"><option value="Sorcerer">🪄 Sorcerer</option><option value="Necromancer">🪄 Necromancer</option><option value="Spellsinger">🪄 Spellsinger</option><option value="Spellhowler">🪄 Spellhowler</option><option value="Archmage">🪄 Archmage</option><option value="Soultaker">🪄 Soultaker</option><option value="Mystic Muse">🪄 Mistic Muse</option><option value="Storm Screamer">🪄 Storm Screamer</option></optgroup>
+            <optgroup label="🪄 Маги"><option value="Sorcerer">🪄 Sorcerer</option><option value="Necromancer">🪄 Necromancer</option><option value="Spellsinger">🪄 Spellsinger</option><option value="Spellhowler">🪄 Spellhowler</option><option value="Archmage">🪄 Archmage</option><option value="Soultaker">🪄 Soultaker</option><option value="Mystic Muse">🪄 Mystic Muse</option><option value="Storm Screamer">🪄 Storm Screamer</option></optgroup>
             <optgroup label="🐾 Призыватели"><option value="Warlock">🐾 Warlock</option><option value="Elemental Summoner">🐾 Elemental Summoner</option><option value="Phantom Summoner">🐾 Phantom Summoner</option><option value="Arcana Lord">🐾 Arcana Lord</option><option value="Elemental Master">🐾 Elemental Master</option><option value="Spectral Master">🐾 Spectral Master</option></optgroup>
             <optgroup label="✨ Хилы"><option value="Bishop">✨ Bishop</option><option value="Prophet">✨ Prophet</option><option value="Elven Elder">✨ Elven Elder</option><option value="Shillien Elder">✨ Shillien Elder</option><option value="Cardinal">✨ Cardinal</option><option value="Hierophant">✨ Hierophant</option><option value="Eva's Saint">✨ Eva's Saint</option><option value="Shillien Saint">✨ Shillien Saint</option></optgroup>
             <optgroup label="🎵 Барды"><option value="Swordsinger">🎵 Swordsinger</option><option value="Bladedancer">🎵 Bladedancer</option><option value="Sword Muse">🎵 Sword Muse</option><option value="Spectral Dancer">🎵 Spectral Dancer</option></optgroup>
@@ -123,56 +142,54 @@
         </div>
       </div>
       <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
-        <input type="checkbox" id="twink-is-main" style="width: auto; margin: 0; accent-color: #50c878;">
-        <label for="twink-is-main" style="color: #a0c0a0; cursor: pointer;">Это моя основа (Main)</label>
+        <input type="checkbox" id="twink-is-main" style="width: auto; margin: 0; accent-color: var(--accent);">
+        <label for="twink-is-main" style="margin: 0; cursor: pointer; text-transform: none; font-size: 0.9rem;">Это моя основа (Main)</label>
       </div>
-      <button type="submit" class="btn">Добавить персонажа</button>
+      <button type="submit" class="btn" id="add-twink-btn">Добавить персонажа</button>
     </form>
   </div>
 
-  <!-- Вкладка Мой Пак -->
+  <!-- Мой пак -->
   <div id="tab-party" class="tab-content">
-    <h2>Мой Пак (КП)</h2>
+    <h2>Мой пак (КП)</h2>
     <div id="my-party-info">Загрузка...</div>
-    <h3 style="margin-top: 30px;">Список участников</h3>
+    <h3 style="margin-top: 28px;">Список участников</h3>
     <div id="party-members-list">Загрузка...</div>
   </div>
 
-  <!-- Вкладка Сокланы -->
+  <!-- Сокланы -->
   <div id="tab-clan" class="tab-content">
-    <h2>Все сокланы <span id="clan-count" style="font-size: 1rem; color: var(--muted); font-family: 'Inter', sans-serif;">(0)</span></h2>
-    
+    <h2>Все сокланы <span id="clan-count" style="font-size: 1rem; color: var(--muted); font-family: 'Inter', sans-serif; font-weight: 400;">(0)</span></h2>
     <div class="filter-buttons">
-      <button class="filter-btn active" onclick="setClanFilter('all', this)">Все</button>
-      <button class="filter-btn" onclick="setClanFilter('admin', this)">Админы</button>
-      <button class="filter-btn" onclick="setClanFilter('pl', this)">ПЛы</button>
-      <button class="filter-btn" onclick="setClanFilter('member', this)">Рядовые</button>
+      <button class="filter-btn active" data-clanfilter="all">Все</button>
+      <button class="filter-btn" data-clanfilter="admin">Админы</button>
+      <button class="filter-btn" data-clanfilter="pl">ПЛы</button>
+      <button class="filter-btn" data-clanfilter="member">Рядовые</button>
     </div>
-
-    <input type="text" id="clan-search" class="search-input" placeholder="🔍 Поиск по нику или классу..." oninput="renderClanMembers()">
+    <input type="text" id="clan-search" class="search-input" placeholder="🔍 Поиск по нику или классу...">
     <div id="clan-members-list">Загрузка...</div>
   </div>
 
-  <!-- Вкладка Награды -->
+  <!-- Награды -->
   <div id="tab-rewards" class="tab-content">
     <h2>Мои ачивки</h2>
     <div id="achievements-list">Загрузка...</div>
-    <h2 style="margin-top: 30px;">Мои зарплаты</h2>
+    <h2 style="margin-top: 28px;">Мои зарплаты</h2>
     <div id="salaries-list">Загрузка...</div>
   </div>
 
-  <!-- Вкладка Календарь -->
+  <!-- Календарь -->
   <div id="tab-calendar" class="tab-content">
     <h2>📅 Календарь событий и осад</h2>
     <div class="filter-buttons">
-      <button class="filter-btn active" onclick="setEventFilterProfile('upcoming', this)">Будущие</button>
-      <button class="filter-btn" onclick="setEventFilterProfile('past', this)">Прошедшие</button>
-      <button class="filter-btn" onclick="setEventFilterProfile('all', this)">Все</button>
+      <button class="filter-btn active" data-evfilter="upcoming">Будущие</button>
+      <button class="filter-btn" data-evfilter="past">Прошедшие</button>
+      <button class="filter-btn" data-evfilter="all">Все</button>
     </div>
     <div id="events-list">Загрузка событий...</div>
   </div>
 
-  <!-- Вкладка Новости -->
+  <!-- Новости -->
   <div id="tab-news" class="tab-content">
     <h2>📢 Доска объявлений</h2>
     <div id="news-list">Загрузка объявлений...</div>
@@ -186,294 +203,362 @@
   let allClanMembersCache = [];
   let allClanTwinksCache = [];
   let currentClanFilter = 'all';
-  let allEventsProfileCache = [];
-  let currentEventFilterProfile = 'upcoming';
+  let allEventsCache = [];
+  let currentEventFilter = 'upcoming';
 
-  window.openTab = function(tabId, btn) {
+  const $ = (id) => document.getElementById(id);
+
+  // ============================================
+  // ВКЛАДКИ
+  // ============================================
+  function openTab(tabId) {
+    if (!$(tabId)) tabId = 'tab-profile';
     document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-    document.getElementById(tabId).classList.add('active');
-    btn.classList.add('active');
-  };
+    document.querySelectorAll('.tab-btn').forEach(el => {
+      const on = el.dataset.tab === tabId;
+      el.classList.toggle('active', on);
+      el.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    $(tabId).classList.add('active');
+    history.replaceState(null, '', '#' + tabId);
+  }
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => openTab(btn.dataset.tab)));
 
-  function setClanFilter(filter, btn) {
-    currentClanFilter = filter;
-    document.querySelectorAll('#tab-clan .filter-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
+  document.querySelectorAll('[data-clanfilter]').forEach(btn => btn.addEventListener('click', () => {
+    currentClanFilter = btn.dataset.clanfilter;
+    document.querySelectorAll('[data-clanfilter]').forEach(b => b.classList.toggle('active', b === btn));
     renderClanMembers();
-  }
+  }));
 
-  function setEventFilterProfile(filter, btn) {
-    currentEventFilterProfile = filter;
-    document.querySelectorAll('#tab-calendar .filter-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    renderEventsProfile();
-  }
+  document.querySelectorAll('[data-evfilter]').forEach(btn => btn.addEventListener('click', () => {
+    currentEventFilter = btn.dataset.evfilter;
+    document.querySelectorAll('[data-evfilter]').forEach(b => b.classList.toggle('active', b === btn));
+    renderEvents();
+  }));
 
+  $('clan-search').addEventListener('input', debounce(renderClanMembers, 200));
+
+  // Клики по карточкам персонажей (делегирование)
+  document.addEventListener('click', e => {
+    const setBtn = e.target.closest('[data-setmain]');
+    if (setBtn) { setAsMain(Number(setBtn.dataset.setmain)); return; }
+    const delBtn = e.target.closest('[data-deltwink]');
+    if (delBtn) { deleteTwink(Number(delBtn.dataset.deltwink)); }
+  });
+
+  // ============================================
+  // ВХОД И ЗАГРУЗКА
+  // ============================================
   async function checkUser() {
-    const loading = document.getElementById('loading-screen');
-    const main = document.getElementById('main-content');
+    const loading = $('loading-screen');
     try {
       const { data: { session } } = await supabaseClient.auth.getSession();
       if (!session) {
-        loading.innerHTML = "Вы не авторизованы.<br><br>Чтобы зайти в кабинет, нужно сначала войти на сайте.<br><br><a href='index.html' class='btn' style='margin-top:20px;display:inline-block;'>На главную</a>";
+        loading.innerHTML = "Вы не авторизованы.<br><br>Чтобы зайти в кабинет, сначала войдите на сайте.<br><br><a href='index.html' class='btn' style='margin-top:20px;'>На главную</a>";
         return;
       }
       currentUser = session.user;
-      document.getElementById('user-email').innerText = currentUser.email;
-      const { data: profile } = await supabaseClient.from('profiles').select('*').eq('id', currentUser.id).single();
+      $('user-email').textContent = currentUser.email;
+
+      const { data: profile, error } = await supabaseClient.from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
+      if (error) throw error;
       currentProfile = profile;
-      if (profile && (profile.role === 'admin' || profile.role === 'pl')) {
-        document.getElementById('admin-link').style.display = 'inline-block';
-      }
-      document.getElementById('km-stat').innerText = (profile && profile.km_visits !== undefined) ? profile.km_visits : '0';
-      loading.style.display = 'none';
-      main.style.display = 'block';
+
+      if (profile && (profile.role === 'admin' || profile.role === 'pl')) $('admin-link').classList.remove('hidden');
+      $('km-stat').textContent = (profile && profile.km_visits != null) ? profile.km_visits : '0';
+
+      loading.classList.add('hidden');
+      $('main-content').classList.remove('hidden');
+      openTab(location.hash.slice(1) || 'tab-profile');
       loadAll();
     } catch (err) {
       console.error(err);
-      loading.innerHTML = "Ошибка подключения к базе данных.";
+      loading.textContent = 'Ошибка подключения к базе данных.';
     }
   }
 
-  async function loadAll() {
-    await loadTwinks();
-    await loadParty();
-    await loadClanMembers();
-    await loadAchievements();
-    await loadSalaries();
-    await loadEvents();
-    await loadNews();
+  function loadAll() {
+    return Promise.all([
+      loadTwinks(), loadParty(), loadClanMembers(),
+      loadAchievements(), loadSalaries(), loadEvents(), loadNews()
+    ]);
   }
 
+  // ============================================
+  // ПЕРСОНАЖИ
+  // ============================================
   async function loadTwinks() {
-    const mainsList = document.getElementById('mains-list');
-    const twinksList = document.getElementById('twinks-list');
-    const { data, error } = await supabaseClient.from('twinks').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: true });
-    if (error) { mainsList.innerHTML = 'Ошибка: ' + escapeHtml(error.message); twinksList.innerHTML = 'Ошибка загрузки'; return; }
-    allMyTwinks = data || [];
-    mainsList.innerHTML = ''; twinksList.innerHTML = '';
-    if (!allMyTwinks || allMyTwinks.length === 0) {
-      mainsList.innerHTML = '<p class="empty-msg">Основа не указана.</p>';
-      twinksList.innerHTML = '<p class="empty-msg">Твинов нет.</p>';
+    const mainsList = $('mains-list');
+    const twinksList = $('twinks-list');
+    const { data, error } = await supabaseClient.from('twinks').select('*')
+      .eq('user_id', currentUser.id).order('created_at', { ascending: true });
+    if (error) {
+      mainsList.innerHTML = '<p class="empty-msg">Ошибка: ' + escapeHtml(error.message) + '</p>';
+      twinksList.innerHTML = '<p class="empty-msg">Ошибка загрузки</p>';
       return;
     }
+    allMyTwinks = data || [];
     const mains = allMyTwinks.filter(t => t.is_main === true);
     const twinks = allMyTwinks.filter(t => t.is_main !== true);
-    if (mains.length === 0) mainsList.innerHTML = '<p class="empty-msg">Основа не указана.</p>';
-    else mains.forEach(t => { mainsList.innerHTML += renderCharCard(t, true); });
-    if (twinks.length === 0) twinksList.innerHTML = '<p class="empty-msg">Твинов нет.</p>';
-    else twinks.forEach(t => { twinksList.innerHTML += renderCharCard(t, false); });
+    mainsList.innerHTML = mains.length ? mains.map(t => renderCharCard(t, true)).join('') : '<p class="empty-msg">Основа не указана.</p>';
+    twinksList.innerHTML = twinks.length ? twinks.map(t => renderCharCard(t, false)).join('') : '<p class="empty-msg">Твинов нет.</p>';
   }
 
   function renderCharCard(t, isMain) {
-    const icon = getClassIcon(t.class);
     const clsName = t.class || 'Класс не указан';
-    const toggleClass = isMain ? 'toggle-main is-main' : 'toggle-main';
-    const toggleText = isMain ? 'ОСНОВА' : 'ТВИН';
-    const toggleCursor = isMain ? 'cursor:default;' : '';
+    const toggle = isMain
+      ? '<div class="toggle-main is-main"><span class="switch"></span><span>ОСНОВА</span></div>'
+      : `<button type="button" class="toggle-main" data-setmain="${t.id}"><span class="switch"></span><span>ТВИН · сделать основой</span></button>`;
     return `
       <div class="char-card ${isMain ? 'main' : ''}">
         <div class="info">
           <strong>${escapeHtml(t.nickname)}</strong>
-          <div class="badge-row">
-            <span class="class-name">${icon} ${escapeHtml(clsName)}</span>
-          </div>
-          <div class="${toggleClass}" ${isMain ? '' : 'onclick="setAsMain(' + t.id + ')"'} style="${toggleCursor}">
-            <span class="switch"></span>
-            <span>${toggleText}</span>
-          </div>
+          <span class="class-name">${getClassIcon(t.class)} ${escapeHtml(clsName)}</span>
+          ${toggle}
         </div>
-        <div class="actions">
-          <button class="btn btn-small btn-danger" onclick="deleteTwink(${t.id})">Удалить</button>
-        </div>
-      </div>
-    `;
+        <button class="btn btn-small btn-danger" data-deltwink="${t.id}">Удалить</button>
+      </div>`;
   }
 
   async function setAsMain(twinkId) {
     if (!currentUser) return;
     if (!confirm('Сделать этого персонажа основой? Текущая основа станет твином.')) return;
-    await supabaseClient.from('twinks').update({ is_main: false }).eq('user_id', currentUser.id);
+    const r1 = await supabaseClient.from('twinks').update({ is_main: false }).eq('user_id', currentUser.id);
+    if (r1.error) { showToast('Ошибка: ' + r1.error.message, 'error'); return; }
     const { data: updated, error } = await supabaseClient.from('twinks').update({ is_main: true }).eq('id', twinkId).select('*').single();
-    if (error) { showToast('Ошибка: ' + error.message, 'error'); return; }
-    if (updated) {
-      await supabaseClient.from('profiles').update({ ingame_name: updated.nickname }).eq('id', currentUser.id);
-    }
+    if (error) { showToast('Ошибка: ' + error.message, 'error'); await loadTwinks(); return; }
+    await supabaseClient.from('profiles').update({ ingame_name: updated.nickname }).eq('id', currentUser.id);
     showToast('Основа обновлена!', 'success');
-    loadTwinks();
+    loadAll();
   }
 
   async function addTwink(e) {
     e.preventDefault();
     if (!currentUser) { showToast('Вы не авторизованы', 'error'); return; }
-    const nickname = document.getElementById('twink-nickname').value.trim();
-    const cls = document.getElementById('twink-class').value;
-    const isMain = document.getElementById('twink-is-main').checked;
+    const nickname = $('twink-nickname').value.trim();
+    const cls = $('twink-class').value;
+    let isMain = $('twink-is-main').checked;
     if (!nickname) { showToast('Введите ник персонажа', 'error'); return; }
-    const { data: inserted, error } = await supabaseClient.from('twinks').insert([{ user_id: currentUser.id, nickname, class: cls, is_main: isMain }]).select('id').single();
-    if (error) { showToast('Ошибка: ' + error.message, 'error'); return; }
-    if (isMain && inserted) {
-      await supabaseClient.from('twinks').update({ is_main: false }).eq('user_id', currentUser.id).neq('id', inserted.id);
-      await supabaseClient.from('profiles').update({ ingame_name: nickname }).eq('id', currentUser.id);
+    if (!cls) { showToast('Выберите класс', 'error'); return; }
+
+    // Если основы ещё нет, первый персонаж становится основой автоматически
+    if (!allMyTwinks.some(t => t.is_main === true)) isMain = true;
+
+    const btn = $('add-twink-btn');
+    btn.disabled = true;
+    try {
+      if (isMain) {
+        const r = await supabaseClient.from('twinks').update({ is_main: false }).eq('user_id', currentUser.id);
+        if (r.error) throw r.error;
+      }
+      const { error } = await supabaseClient.from('twinks')
+        .insert([{ user_id: currentUser.id, nickname, class: cls, is_main: isMain }]);
+      if (error) throw error;
+      if (isMain) {
+        await supabaseClient.from('profiles').update({ ingame_name: nickname }).eq('id', currentUser.id);
+      }
+      $('add-twink-form').reset();
+      showToast('Персонаж добавлен!', 'success');
+      loadAll();
+    } catch (err) {
+      showToast('Ошибка: ' + err.message, 'error');
+      loadTwinks();
+    } finally {
+      btn.disabled = false;
     }
-    document.getElementById('add-twink-form').reset();
-    document.getElementById('twink-is-main').checked = false;
-    showToast('Персонаж добавлен!', 'success');
-    loadAll();
   }
 
   async function deleteTwink(id) {
-    if (!confirm('Удалить персонажа?')) return;
-    const { data: twinkToDelete } = await supabaseClient.from('twinks').select('*').eq('id', id).single();
-    await supabaseClient.from('twinks').delete().eq('id', id);
-    if (twinkToDelete && twinkToDelete.is_main) {
-      await supabaseClient.from('profiles').update({ ingame_name: null }).eq('id', currentUser.id);
+    const target = allMyTwinks.find(t => t.id === id);
+    if (!target) return;
+    if (!confirm(`Удалить персонажа «${target.nickname}»?`)) return;
+    const { error } = await supabaseClient.from('twinks').delete().eq('id', id);
+    if (error) { showToast('Ошибка: ' + error.message, 'error'); return; }
+
+    if (target.is_main) {
+      // Основой становится самый старый из оставшихся
+      const next = allMyTwinks.find(t => t.id !== id);
+      if (next) {
+        await supabaseClient.from('twinks').update({ is_main: true }).eq('id', next.id);
+        await supabaseClient.from('profiles').update({ ingame_name: next.nickname }).eq('id', currentUser.id);
+      } else {
+        await supabaseClient.from('profiles').update({ ingame_name: null }).eq('id', currentUser.id);
+      }
     }
     showToast('Персонаж удалён', 'success');
     loadAll();
   }
 
+  // ============================================
+  // МОЙ ПАК
+  // ============================================
   async function loadParty() {
-    const partyInfo = document.getElementById('my-party-info');
-    const membersList = document.getElementById('party-members-list');
+    const partyInfo = $('my-party-info');
+    const membersList = $('party-members-list');
     if (!currentProfile || !currentProfile.party_id) {
       partyInfo.innerHTML = '<p class="empty-msg">Ты пока не состоишь в паке.</p><p style="text-align:center;margin-top:15px;"><a href="index.html#parties" class="btn btn-small">🔍 Найти пак</a></p>';
       membersList.innerHTML = '<p class="empty-msg">Участников нет.</p>';
       return;
     }
-    const { data: party } = await supabaseClient.from('parties').select('*').eq('id', currentProfile.party_id).single();
-    partyInfo.innerHTML = `<h3>Название: <span style="color:#50c878;">${escapeHtml(party ? party.name : 'Не найдено')}</span></h3>`;
-    const { data: members, error } = await supabaseClient.from('profiles').select('*').eq('party_id', currentProfile.party_id);
-    if (error || !members) { membersList.innerHTML = '<p class="empty-msg">Ошибка загрузки участников пака.</p>'; return; }
+    const [partyRes, membersRes] = await Promise.all([
+      supabaseClient.from('parties').select('*').eq('id', currentProfile.party_id).maybeSingle(),
+      supabaseClient.from('profiles').select('*').eq('party_id', currentProfile.party_id)
+    ]);
+    const party = partyRes.data;
+    const members = membersRes.data;
+    if (membersRes.error || !members) { membersList.innerHTML = '<p class="empty-msg">Ошибка загрузки участников пака.</p>'; return; }
 
-    const memberIds = members.map(m => m.id);
-    let mainClasses = {};
-    if (memberIds.length > 0) {
-      const { data: tw } = await supabaseClient.from('twinks').select('user_id, class, is_main').in('user_id', memberIds).eq('is_main', true);
+    const pl = party && party.pl_id ? members.find(m => m.id === party.pl_id) : null;
+    partyInfo.innerHTML = `<h3>Название: <span style="color:#fff;">${escapeHtml(party ? party.name : 'Не найдено')}</span></h3>` +
+      `<p style="color: var(--muted);">${pl ? 'ПЛ: ' + escapeHtml(getDisplayName(pl)) : 'ПЛ не назначен'}</p>`;
+
+    const mainClasses = {};
+    if (members.length > 0) {
+      const { data: tw } = await supabaseClient.from('twinks').select('user_id, class, is_main')
+        .in('user_id', members.map(m => m.id)).eq('is_main', true);
       (tw || []).forEach(t => { mainClasses[t.user_id] = t.class; });
     }
 
-    membersList.innerHTML = '';
-    members.forEach(m => {
-      const displayName = getDisplayName(m);
+    membersList.innerHTML = members.map(m => {
       const roleText = m.role === 'admin' ? '<span class="badge badge-leader">АДМИН</span>' : (m.role === 'pl' ? '<span class="badge badge-role">ПЛ</span>' : '');
       const cls = mainClasses[m.id];
       const clsHtml = cls ? `<span class="member-class-inline">${getClassIcon(cls)} ${escapeHtml(cls)}</span>` : '';
-      membersList.innerHTML += `<div class="list-item"><div><strong>${escapeHtml(displayName)}</strong>${clsHtml} ${roleText}</div></div>`;
-    });
+      return `<div class="list-item"><div><strong>${escapeHtml(getDisplayName(m))}</strong>${clsHtml} ${roleText}</div></div>`;
+    }).join('') || '<p class="empty-msg">Участников нет.</p>';
   }
 
+  // ============================================
+  // СОКЛАНЫ
+  // ============================================
   async function loadClanMembers() {
-    const list = document.getElementById('clan-members-list');
-    const { data: members, error } = await supabaseClient.from('profiles').select('id, ingame_name, username, role, party_id, km_visits').order('ingame_name', { ascending: true, nullsFirst: false });
+    const list = $('clan-members-list');
+    const { data: members, error } = await supabaseClient.from('profiles')
+      .select('id, ingame_name, username, role, party_id, km_visits')
+      .order('ingame_name', { ascending: true, nullsFirst: false });
     if (error || !members) { list.innerHTML = '<p class="empty-msg">Ошибка загрузки сокланов.</p>'; return; }
     allClanMembersCache = members;
-    // Подтянуть классы (is_main)
-    const ids = members.map(m => m.id);
-    if (ids.length > 0) {
-      const { data: tw } = await supabaseClient.from('twinks').select('user_id, class, is_main').in('user_id', ids).eq('is_main', true);
+    if (members.length > 0) {
+      const { data: tw } = await supabaseClient.from('twinks').select('user_id, class, is_main')
+        .in('user_id', members.map(m => m.id)).eq('is_main', true);
       allClanTwinksCache = tw || [];
     }
     renderClanMembers();
   }
 
   function renderClanMembers() {
-    const list = document.getElementById('clan-members-list');
-    const countSpan = document.getElementById('clan-count');
-    const search = (document.getElementById('clan-search')?.value || '').toLowerCase().trim();
-    
+    const list = $('clan-members-list');
+    const search = ($('clan-search').value || '').toLowerCase().trim();
+    const classByUser = {};
+    allClanTwinksCache.forEach(t => { classByUser[t.user_id] = t.class; });
+
     const filtered = allClanMembersCache.filter(m => {
       if (currentClanFilter !== 'all' && m.role !== currentClanFilter) return false;
       if (!search) return true;
-      const name = getDisplayName(m).toLowerCase();
-      const twink = allClanTwinksCache.find(t => t.user_id === m.id);
-      const cls = (twink?.class || '').toLowerCase();
-      return name.includes(search) || cls.includes(search);
+      return getDisplayName(m).toLowerCase().includes(search) || (classByUser[m.id] || '').toLowerCase().includes(search);
     });
 
-    countSpan.textContent = `(${filtered.length})`;
-
+    $('clan-count').textContent = `(${filtered.length})`;
     if (filtered.length === 0) { list.innerHTML = '<p class="empty-msg">Никого не найдено.</p>'; return; }
-    list.innerHTML = '';
-    
-    filtered.forEach(m => {
-      const displayName = getDisplayName(m);
-      let roleBadge = '';
-      if (m.role === 'admin') roleBadge = '<span class="badge badge-leader">АДМИН</span>';
-      else if (m.role === 'pl') roleBadge = '<span class="badge badge-role">ПЛ</span>';
-      const roleDesc = m.role === 'member' ? 'Рядовой' : (m.role === 'pl' ? 'ПЛ' : (m.role === 'admin' ? 'Админ' : ''));
-      const twink = allClanTwinksCache.find(t => t.user_id === m.id);
-      const clsHtml = twink?.class ? `<span class="member-class-inline">${getClassIcon(twink.class)} ${escapeHtml(twink.class)}</span>` : '';
-      list.innerHTML += `<div class="list-item"><div><strong>${escapeHtml(displayName)}</strong>${clsHtml} ${roleBadge}<br><span>${roleDesc}</span></div></div>`;
-    });
+
+    list.innerHTML = filtered.map(m => {
+      let badge = '';
+      if (m.role === 'admin') badge = '<span class="badge badge-leader">АДМИН</span>';
+      else if (m.role === 'pl') badge = '<span class="badge badge-role">ПЛ</span>';
+      const roleDesc = m.role === 'admin' ? 'Админ' : (m.role === 'pl' ? 'ПЛ' : 'Рядовой');
+      const cls = classByUser[m.id];
+      const clsHtml = cls ? `<span class="member-class-inline">${getClassIcon(cls)} ${escapeHtml(cls)}</span>` : '';
+      return `<div class="list-item"><div><strong>${escapeHtml(getDisplayName(m))}</strong>${clsHtml} ${badge}<br><span class="sub">${roleDesc}</span></div></div>`;
+    }).join('');
   }
 
+  // ============================================
+  // НАГРАДЫ
+  // ============================================
   async function loadAchievements() {
-    const list = document.getElementById('achievements-list');
-    const { data, error } = await supabaseClient.from('achievements').select('*').eq('user_id', currentUser.id).order('date_awarded', { ascending: false });
+    const list = $('achievements-list');
+    const { data, error } = await supabaseClient.from('achievements').select('*')
+      .eq('user_id', currentUser.id).order('date_awarded', { ascending: false });
     if (error) { list.innerHTML = '<p class="empty-msg">Ошибка загрузки ачивок.</p>'; return; }
     if (!data || data.length === 0) { list.innerHTML = '<p class="empty-msg">Пока нет ачивок.</p>'; return; }
-    list.innerHTML = '';
-    data.forEach(a => { list.innerHTML += `<div class="achievement-card"><h4>🏆 ${escapeHtml(a.title)}</h4><p>${escapeHtml(a.description || 'Описание отсутствует')}</p><p style="color:var(--muted);font-size:0.8em;margin-top:8px;">${a.date_awarded ? formatMsk(a.date_awarded, {dateStyle:'medium', timeStyle:undefined}) : ''}</p></div>`; });
+    list.innerHTML = data.map(a => `
+      <div class="info-card ach">
+        <h4>🏆 ${escapeHtml(a.title)}</h4>
+        <p>${escapeHtml(a.description || 'Описание отсутствует')}</p>
+        <p class="meta">${a.date_awarded ? formatMsk(a.date_awarded, { dateStyle: 'medium', timeStyle: undefined }) : ''}</p>
+      </div>`).join('');
   }
 
   async function loadSalaries() {
-    const list = document.getElementById('salaries-list');
-    const { data, error } = await supabaseClient.from('salaries').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false });
+    const list = $('salaries-list');
+    const { data, error } = await supabaseClient.from('salaries').select('*')
+      .eq('user_id', currentUser.id).order('created_at', { ascending: false });
     if (error) { list.innerHTML = '<p class="empty-msg">Ошибка загрузки зарплат.</p>'; return; }
     if (!data || data.length === 0) { list.innerHTML = '<p class="empty-msg">Пока нет начислений.</p>'; return; }
-    list.innerHTML = '';
-    data.forEach(s => { list.innerHTML += `<div class="salary-card"><h4>💰 ${s.amount} adena</h4><p>${escapeHtml(s.month)} · Статус: ${escapeHtml(s.status)}</p><p style="color:var(--muted);font-size:0.8em;margin-top:8px;">${s.created_at ? formatMsk(s.created_at, {dateStyle:'medium', timeStyle:undefined}) : ''}</p></div>`; });
+    list.innerHTML = data.map(s => `
+      <div class="info-card sal">
+        <h4>💰 ${Number(s.amount).toLocaleString('ru-RU')} adena</h4>
+        <p>${escapeHtml(s.month)} · Статус: ${escapeHtml(s.status)}</p>
+        <p class="meta">${s.created_at ? formatMsk(s.created_at, { dateStyle: 'medium', timeStyle: undefined }) : ''}</p>
+      </div>`).join('');
   }
 
+  // ============================================
+  // КАЛЕНДАРЬ
+  // ============================================
   async function loadEvents() {
-    const list = document.getElementById('events-list');
+    const list = $('events-list');
     try {
       const { data, error } = await supabaseClient.from('events').select('*').order('event_date', { ascending: true });
       if (error || !data || data.length === 0) { list.innerHTML = '<p class="empty-msg">Ближайших событий пока нет.</p>'; return; }
-      allEventsProfileCache = data;
-      renderEventsProfile();
-    } catch (e) { list.innerHTML = '<p class="empty-msg">Ближайших событий пока нет.</p>'; }
+      allEventsCache = data;
+      renderEvents();
+    } catch (e) {
+      list.innerHTML = '<p class="empty-msg">Ближайших событий пока нет.</p>';
+    }
   }
 
-  function renderEventsProfile() {
-    const list = document.getElementById('events-list');
+  function renderEvents() {
+    const list = $('events-list');
     const now = Date.now();
-    let filtered = allEventsProfileCache.filter(ev => {
+    const filtered = allEventsCache.filter(ev => {
       const ts = new Date(ev.event_date).getTime();
-      if (currentEventFilterProfile === 'upcoming') return ts >= now;
-      if (currentEventFilterProfile === 'past') return ts < now;
+      if (currentEventFilter === 'upcoming') return ts >= now;
+      if (currentEventFilter === 'past') return ts < now;
       return true;
     });
-
-    const upcoming = allEventsProfileCache.filter(ev => new Date(ev.event_date).getTime() >= now).sort((a,b) => new Date(a.event_date) - new Date(b.event_date));
-    const nearestId = upcoming[0]?.id;
+    const upcoming = allEventsCache.filter(ev => new Date(ev.event_date).getTime() >= now);
+    const nearestId = upcoming.length ? upcoming[0].id : null;
 
     if (filtered.length === 0) { list.innerHTML = '<p class="empty-msg">Событий нет.</p>'; return; }
 
     list.innerHTML = filtered.map(ev => {
-      const dateFormatted = formatMsk(ev.event_date, { dateStyle: 'medium', timeStyle: 'short' });
       const isNearest = ev.id === nearestId;
-      return `<div class="achievement-card ${isNearest ? 'nearest-event' : ''}" style="border-left-color: #f39c12; background: rgba(243, 156, 18, 0.05);">
-        <h4 style="color: #f39c12;">⚔️ ${escapeHtml(ev.title)}${isNearest ? '<span class="nearest-badge">Ближайшее</span>' : ''}
-          <span style="font-size: 0.8rem; color: #a0c0a0; float: right;">${dateFormatted} МСК</span></h4>
-        <p>${escapeHtml(ev.description || 'Описание отсутствует')}</p>
-      </div>`;
+      return `
+        <div class="info-card evt ${isNearest ? 'nearest' : ''}">
+          <h4>⚔️ ${escapeHtml(ev.title)}${isNearest ? '<span class="nearest-badge">Ближайшее</span>' : ''}
+            <span class="date">${formatMsk(ev.event_date, { dateStyle: 'medium', timeStyle: 'short' })} МСК</span></h4>
+          <p>${escapeHtml(ev.description || 'Описание отсутствует')}</p>
+        </div>`;
     }).join('');
   }
 
+  // ============================================
+  // НОВОСТИ
+  // ============================================
   async function loadNews() {
-    const list = document.getElementById('news-list');
+    const list = $('news-list');
     try {
       const { data, error } = await supabaseClient.from('announcements').select('*').order('created_at', { ascending: false });
       if (error || !data || data.length === 0) { list.innerHTML = '<p class="empty-msg">Новостей и объявлений пока нет.</p>'; return; }
-      list.innerHTML = '';
-      data.forEach(item => {
-        const dateFormatted = item.created_at ? formatMsk(item.created_at, {dateStyle:'medium', timeStyle:undefined}) : '';
-        list.innerHTML += `<div class="achievement-card" style="border-left-color: #0088cc; background: rgba(0, 136, 204, 0.05);"><h4 style="color: #00a0eb;">📌 ${escapeHtml(item.title)} <span style="font-size: 0.8rem; color: #a0c0a0; float: right;">${dateFormatted}</span></h4><p>${escapeHtml(item.content)}</p></div>`;
-      });
-    } catch (e) { list.innerHTML = '<p class="empty-msg">Новостей и объявлений пока нет.</p>'; }
+      list.innerHTML = data.map(item => `
+        <div class="info-card news">
+          <h4>📌 ${escapeHtml(item.title)}
+            <span class="date">${item.created_at ? formatMsk(item.created_at, { dateStyle: 'medium', timeStyle: undefined }) : ''}</span></h4>
+          <p>${escapeHtml(item.content)}</p>
+        </div>`).join('');
+    } catch (e) {
+      list.innerHTML = '<p class="empty-msg">Новостей и объявлений пока нет.</p>';
+    }
   }
 
   async function signOut() {
