@@ -378,10 +378,9 @@
     currentRole = profile.role;
     document.getElementById('admin-content').style.display = 'block';
     
-    // Запускаем загрузки параллельно
     loadAllData();
     loadEventsAdmin();
-    loadGalleryAdmin(); // <--- ВОТ ОНА, ДОБАВЛЕНА
+    loadGalleryAdmin();
   }
 
   async function loadAllData() { await loadParties(); await loadUsers(); await loadSalariesTable(); }
@@ -685,6 +684,147 @@
     loadSalariesTable();
   }
 
+  // ============================================
+  // СОБЫТИЯ (возвращены на место)
+  // ============================================
+  async function loadEventsAdmin() {
+    const list = document.getElementById('events-admin-list');
+    list.innerHTML = '<p class="empty-msg"><span class="spinner"></span>Загрузка...</p>';
+    const { data, error } = await supabaseClient.from('events').select('*').order('event_date', { ascending: true });
+    if (error || !data || data.length === 0) { list.innerHTML = '<p class="empty-msg">Событий пока нет.</p>'; return; }
+    allEventsCache = data;
+    renderEventsAdmin();
+  }
+
+  function setEventFilter(filter, btn) {
+    currentEventFilter = filter;
+    document.querySelectorAll('.tab-filter[data-evfilter]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderEventsAdmin();
+  }
+
+  function renderEventsAdmin() {
+    const list = document.getElementById('events-admin-list');
+    const now = Date.now();
+    let filtered = allEventsCache.filter(ev => {
+      const ts = new Date(ev.event_date).getTime();
+      if (currentEventFilter === 'upcoming') return ts >= now;
+      if (currentEventFilter === 'past') return ts < now;
+      return true;
+    });
+
+    const upcoming = allEventsCache.filter(ev => new Date(ev.event_date).getTime() >= now).sort((a,b) => new Date(a.event_date) - new Date(b.event_date));
+    const nearestId = upcoming[0]?.id;
+
+    document.getElementById('bulk-actions').style.display = filtered.length > 0 ? 'block' : 'none';
+
+    if (filtered.length === 0) { list.innerHTML = '<p class="empty-msg">Событий нет.</p>'; return; }
+    list.innerHTML = '';
+    filtered.forEach(ev => {
+      const dateFormatted = formatMsk(ev.event_date, { dateStyle: 'short', timeStyle: 'short' });
+      const isPast = new Date(ev.event_date).getTime() < now;
+      const isNearest = ev.id === nearestId;
+      const checked = selectedEventIds.has(ev.id) ? 'checked' : '';
+      list.innerHTML += `<div class="user-list-item ${isPast ? 'past-event' : ''}" style="grid-template-columns: auto 1fr auto;">
+        <div class="event-row">
+          <input type="checkbox" ${checked} onchange="toggleEventSelect(${ev.id}, this.checked)">
+        </div>
+        <div>
+          <strong>⚔️ ${escapeHtml(ev.title)}</strong>${isNearest ? '<span class="nearest-badge">Ближайшее</span>' : ''}<br>
+          <span>${dateFormatted} МСК · ${escapeHtml(ev.description || 'без описания')}</span>
+        </div>
+        <div class="event-actions">
+          <button class="btn btn-small" onclick="openEditEventModal(${ev.id})" style="border-color: #f39c12; color: #f39c12;">✏️ Редактировать</button>
+          <button class="btn btn-small btn-danger" onclick="deleteEvent(${ev.id})">Удалить</button>
+        </div>
+      </div>`;
+    });
+  }
+
+  function toggleEventSelect(id, checked) {
+    if (checked) selectedEventIds.add(id); else selectedEventIds.delete(id);
+  }
+
+  async function deleteSelectedEvents() {
+    if (!requireManage()) return;
+    if (selectedEventIds.size === 0) { showToast('Ничего не выбрано', 'error'); return; }
+    if (!confirm(`Удалить выбранные события (${selectedEventIds.size})?`)) return;
+    const ids = Array.from(selectedEventIds);
+    const { error } = await supabaseClient.from('events').delete().in('id', ids);
+    if (error) { showToast('Ошибка: ' + error.message, 'error'); return; }
+    selectedEventIds.clear();
+    showToast('События удалены', 'success');
+    loadEventsAdmin();
+  }
+
+  async function saveNewEvent(e) {
+    e.preventDefault();
+    if (!requireManage()) return;
+    const title = document.getElementById('event-type').value;
+    const date = document.getElementById('event-date').value;
+    const time = document.getElementById('event-time').value;
+    const desc = document.getElementById('event-desc').value;
+    if (!title || !date || !time) { showToast('Заполните обязательные поля!', 'error'); return; }
+    const eventDate = mskLocalToIso(date, time);
+    const bossId = resolveBossId(title);
+    const payload = { title, event_date: eventDate, description: desc };
+    if (bossId) payload.boss_id = bossId;
+
+    let { error } = await supabaseClient.from('events').insert([payload]);
+    if (error && bossId && error.message && error.message.includes('boss_id')) {
+      ({ error } = await supabaseClient.from('events').insert([{ title, event_date: eventDate, description: desc }]));
+    }
+    if (error) showToast('Ошибка: ' + error.message, 'error');
+    else { showToast('Событие создано!', 'success'); document.getElementById('create-event-form').reset(); loadEventsAdmin(); }
+  }
+
+  function openEditEventModal(eventId) {
+    const ev = allEventsCache.find(e => e.id === eventId);
+    if (!ev) { showToast('Событие не найдено', 'error'); return; }
+    document.getElementById('edit-event-id').value = ev.id;
+    document.getElementById('edit-event-title').value = ev.title || '';
+    const parts = isoToMskParts(ev.event_date);
+    document.getElementById('edit-event-date').value = parts.date;
+    document.getElementById('edit-event-time').value = parts.time;
+    document.getElementById('edit-event-desc').value = ev.description || '';
+    document.getElementById('editEventModal').classList.add('active');
+  }
+
+  function closeEditEventModal() { document.getElementById('editEventModal').classList.remove('active'); }
+
+  async function saveEditedEvent() {
+    if (!requireManage()) return;
+    const id = parseInt(document.getElementById('edit-event-id').value, 10);
+    const title = document.getElementById('edit-event-title').value.trim();
+    const date = document.getElementById('edit-event-date').value;
+    const time = document.getElementById('edit-event-time').value;
+    const desc = document.getElementById('edit-event-desc').value.trim();
+    if (!title || !date || !time) { showToast('Заполните обязательные поля!', 'error'); return; }
+    const eventDate = mskLocalToIso(date, time);
+    const bossId = resolveBossId(title);
+    const payload = { title, event_date: eventDate, description: desc };
+    if (bossId) payload.boss_id = bossId;
+
+    let { error } = await supabaseClient.from('events').update(payload).eq('id', id);
+    if (error && bossId && error.message && error.message.includes('boss_id')) {
+      ({ error } = await supabaseClient.from('events').update({ title, event_date: eventDate, description: desc }).eq('id', id));
+    }
+    if (error) { showToast('Ошибка: ' + error.message, 'error'); return; }
+    showToast('Событие обновлено!', 'success');
+    closeEditEventModal();
+    loadEventsAdmin();
+  }
+
+  async function deleteEvent(id) {
+    if (!requireManage()) return;
+    if (!confirm('Удалить событие?')) return;
+    await supabaseClient.from('events').delete().eq('id', id);
+    loadEventsAdmin();
+  }
+
+  // ============================================
+  // ГАЛЕРЕЯ (возвращена на место)
+  // ============================================
   async function loadGalleryAdmin() {
     const list = document.getElementById('gallery-admin-list');
     if (!list) return;
