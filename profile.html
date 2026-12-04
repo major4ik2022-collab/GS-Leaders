@@ -56,6 +56,9 @@
   .salary-card h4 { color: #00a0eb; margin: 0 0 5px 0; font-size: 1.2rem; font-family: 'Cinzel', serif;}
   .search-input { width: 100%; padding: 12px; background: rgba(0,0,0,0.6); border: 1px solid var(--border); color: var(--accent); border-radius: 5px; font-family: 'Inter', sans-serif; font-size: 1rem; margin-bottom: 15px; }
   .search-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 10px rgba(57, 255, 20, 0.3); }
+  .filter-buttons { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
+  .filter-btn { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 8px 15px; border-radius: 20px; cursor: pointer; font-size: 0.85rem; transition: 0.2s; }
+  .filter-btn.active { background: var(--accent); color: #000; border-color: var(--accent); font-weight: bold; }
 </style>
 </head>
 <body>
@@ -82,6 +85,7 @@
     <button class="tab-btn" onclick="openTab('tab-news', this)">Новости</button>
   </div>
 
+  <!-- Вкладка Персонажи (Без изменений) -->
   <div id="tab-profile" class="tab-content active">
     <div class="stat-card">
       <div>
@@ -101,6 +105,7 @@
         <div>
           <select id="twink-class">
             <option value="">Выберите класс...</option>
+            <!-- ... Опции классов (как у тебя было) ... -->
             <optgroup label="🛡️ Танки / Рыцари"><option value="Paladin">🛡️ Paladin</option><option value="Dark Avenger">🛡️ Dark Avenger</option><option value="Temple Knight">🛡️ Temple Knight</option><option value="Shillien Knight">🛡️ Shillien Knight</option><option value="Phoenix Knight">🛡️ Phoenix Knight</option><option value="Hell Knight">🛡️ Hell Knight</option><option value="Eva's Templar">🛡️ Eva's Templar</option><option value="Shillien Templar">🛡️ Shillien Templar</option></optgroup>
             <optgroup label="⚔️ Воины"><option value="Gladiator">⚔️ Gladiator</option><option value="Warlord">⚔️ Warlord</option><option value="Destroyer">⚔️ Destroyer</option><option value="Tyrant">⚔️ Tyrant</option><option value="Duelist">⚔️ Duelist</option><option value="Dreadnought">⚔️ Dreadnought</option><option value="Titan">⚔️ Titan</option><option value="Grand Khavatari">⚔️ Grand Khavatari</option></optgroup>
             <optgroup label="🗡️ Дагеры"><option value="Treasure Hunter">🗡️ Treasure Hunter</option><option value="Plains Walker">🗡️ Plains Walker</option><option value="Abyss Walker">🗡️ Abyss Walker</option><option value="Adventurer">🗡️ Adventurer</option><option value="Wind Rider">🗡️ Wind Rider</option><option value="Ghost Hunter">🗡️ Ghost Hunter</option></optgroup>
@@ -123,6 +128,7 @@
     </form>
   </div>
 
+  <!-- Вкладка Мой Пак (Без изменений) -->
   <div id="tab-party" class="tab-content">
     <h2>Мой Пак (КП)</h2>
     <div id="my-party-info">Загрузка...</div>
@@ -130,12 +136,22 @@
     <div id="party-members-list">Загрузка...</div>
   </div>
 
+  <!-- ОБНОВЛЕННАЯ ВКЛАДКА СОКЛАНЫ -->
   <div id="tab-clan" class="tab-content">
-    <h2>Все сокланы</h2>
-    <input type="text" id="clan-search" class="search-input" placeholder="Поиск по нику..." oninput="renderClanMembers()">
+    <h2>Все сокланы <span id="clan-count" style="font-size: 1rem; color: var(--muted); font-family: 'Inter', sans-serif;">(0)</span></h2>
+    
+    <div class="filter-buttons">
+      <button class="filter-btn active" onclick="setClanFilter('all', this)">Все</button>
+      <button class="filter-btn" onclick="setClanFilter('admin', this)">Админы</button>
+      <button class="filter-btn" onclick="setClanFilter('pl', this)">ПЛы</button>
+      <button class="filter-btn" onclick="setClanFilter('member', this)">Рядовые</button>
+    </div>
+
+    <input type="text" id="clan-search" class="search-input" placeholder="🔍 Поиск по нику или классу..." oninput="renderClanMembers()">
     <div id="clan-members-list">Загрузка...</div>
   </div>
 
+  <!-- Вкладка Награды (Без изменений) -->
   <div id="tab-rewards" class="tab-content">
     <h2>Мои ачивки</h2>
     <div id="achievements-list">Загрузка...</div>
@@ -143,11 +159,13 @@
     <div id="salaries-list">Загрузка...</div>
   </div>
 
+  <!-- Вкладка Календарь (Без изменений) -->
   <div id="tab-calendar" class="tab-content">
     <h2>📅 Календарь событий и осад</h2>
     <div id="events-list">Загрузка событий...</div>
   </div>
 
+  <!-- Вкладка Новости (Без изменений) -->
   <div id="tab-news" class="tab-content">
     <h2>📢 Доска объявлений</h2>
     <div id="news-list">Загрузка объявлений...</div>
@@ -159,6 +177,7 @@
   let currentProfile = null;
   let allMyTwinks = [];
   let allClanMembersCache = [];
+  let currentClanFilter = 'all';
 
   window.openTab = function(tabId, btn) {
     document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
@@ -166,6 +185,13 @@
     document.getElementById(tabId).classList.add('active');
     btn.classList.add('active');
   };
+
+  function setClanFilter(filter, btn) {
+    currentClanFilter = filter;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderClanMembers();
+  }
 
   async function checkUser() {
     const loading = document.getElementById('loading-screen');
@@ -203,6 +229,7 @@
     await loadNews();
   }
 
+  // ... loadTwinks, renderCharCard, setAsMain, addTwink, deleteTwink, loadParty (оставил как у тебя) ...
   async function loadTwinks() {
     const mainsList = document.getElementById('mains-list');
     const twinksList = document.getElementById('twinks-list');
@@ -321,6 +348,7 @@
     });
   }
 
+  // ОБНОВЛЕННЫЙ СПИСОК СОКЛАНОВ
   async function loadClanMembers() {
     const list = document.getElementById('clan-members-list');
     const { data: members, error } = await supabaseClient.from('profiles').select('id, ingame_name, username, role, party_id, km_visits').order('username', { ascending: true });
@@ -331,13 +359,24 @@
 
   function renderClanMembers() {
     const list = document.getElementById('clan-members-list');
+    const countSpan = document.getElementById('clan-count');
     const search = (document.getElementById('clan-search')?.value || '').toLowerCase().trim();
+    
+    // Фильтрация
     const filtered = allClanMembersCache.filter(m => {
+      // Фильтр по роли
+      if (currentClanFilter !== 'all' && m.role !== currentClanFilter) return false;
+      // Поиск по нику
       if (!search) return true;
-      return getDisplayName(m).toLowerCase().includes(search);
+      const name = getDisplayName(m).toLowerCase();
+      return name.includes(search);
     });
+
+    countSpan.textContent = `(${filtered.length})`;
+
     if (filtered.length === 0) { list.innerHTML = '<p class="empty-msg">Никого не найдено.</p>'; return; }
     list.innerHTML = '';
+    
     filtered.forEach(m => {
       const displayName = getDisplayName(m);
       let roleBadge = '';
@@ -348,6 +387,7 @@
     });
   }
 
+  // ... loadAchievements, loadSalaries, loadEvents, loadNews, signOut (оставил как у тебя) ...
   async function loadAchievements() {
     const list = document.getElementById('achievements-list');
     const { data, error } = await supabaseClient.from('achievements').select('*').eq('user_id', currentUser.id).order('date_awarded', { ascending: false });
