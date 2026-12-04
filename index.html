@@ -41,9 +41,9 @@
   .events-banner:empty { display: none; }
   .event-mini-card { display: flex; align-items: stretch; gap: 12px; background: linear-gradient(135deg, rgba(57, 255, 20, 0.08) 0%, rgba(0, 0, 0, 0.75) 70%); border: 1px solid var(--border-strong); border-radius: 12px; padding: 10px; backdrop-filter: blur(10px); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6), 0 0 20px rgba(57, 255, 20, 0.12); position: relative; overflow: hidden; animation: bannerIn .35s ease-out; flex-shrink: 0; cursor: pointer; }
   .event-mini-card::before { content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
-  .event-mini-img { width: 76px; height: 76px; flex-shrink: 0; border-radius: 8px; overflow: hidden; border: 1px solid var(--border-strong); background: #000; box-shadow: inset 0 0 15px rgba(57, 255, 20, 0.2); }
+  .event-mini-img { width: 76px; height: 76px; flex-shrink: 0; border-radius: 8px; overflow: hidden; border: 1px solid var(--border-strong); background: #000; box-shadow: inset 0 0 15px rgba(57, 255, 20, 0.2); display: flex; align-items: center; justify-content: center; }
   .event-mini-img img { width: 100%; height: 100%; display: block; object-fit: cover; }
-  .event-mini-img .fallback { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 2rem; color: var(--accent); }
+  .event-mini-img .fallback { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 2rem; color: var(--accent); background: rgba(57,255,20,0.1); }
   .event-mini-body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding-right: 18px; }
   .event-mini-title { font-family: 'Cinzel', serif; color: #fff; font-size: 0.92rem; font-weight: 700; letter-spacing: 0.04em; text-shadow: 0 0 8px rgba(57, 255, 20, 0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .event-mini-date { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; }
@@ -360,34 +360,58 @@
   }
 
   // ============================================
-  // БАННЕР СОБЫТИЙ ВВЕРХУ СЛЕВА
+  // БАННЕР СОБЫТИЙ ВВЕРХУ СЛЕВА (С АВТОМАТИЧЕСКИМ ОПРЕДЕЛЕНИЕМ КАРТИНОК)
   // ============================================
   async function loadEventsBanner() {
     const banner = document.getElementById('events-banner');
     if (!banner) return;
 
     try {
-      const { data: events, error } = await supabaseClient.from('events').select('*').order('created_at', { ascending: false });
+      const { data: events, error } = await supabaseClient.from('events').select('*').order('event_date', { ascending: true });
       if (error || !events || events.length === 0) {
         banner.innerHTML = '';
         return;
       }
 
+      function getBossIdByTitle(title) {
+        if (!title) return '';
+        const t = title.toLowerCase();
+        if (t.includes('queen ant')) return 'aq';
+        if (t.includes('valakas')) return 'valakas';
+        if (t.includes('antharas')) return 'antharas';
+        if (t.includes('baium')) return 'baium';
+        if (t.includes('orfen')) return 'orfen';
+        if (t.includes('beleth')) return 'beleth';
+        if (t.includes('core')) return 'core';
+        if (t.includes('линдвиор')) return 'lindvior';
+        if (t.includes('саламандр')) return 'salamandr';
+        if (t.includes('фафурион')) return 'fafurion';
+        return '';
+      }
+
       banner.innerHTML = events.map(ev => {
         const title = ev.title || ev.name || 'Событие';
-        const dateStr = ev.event_date || ev.date || '';
-        const timeStr = ev.event_time || ev.time || '';
-        const imgSrc = ev.image_url || ev.image || (ev.boss_id ? `${ev.boss_id}.jpg` : 'logo.png');
+        const dateStr = ev.event_date ? new Date(ev.event_date).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) : (ev.date || '');
+        const timeStr = ev.event_date ? new Date(ev.event_date).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : (ev.time || '');
+        
+        let bossId = ev.boss_id || getBossIdByTitle(title);
+        let imgSrc = ev.image_url || ev.image || ev.photo || ev.img;
+        if (!imgSrc && bossId) {
+          imgSrc = `${bossId}.jpg`;
+        }
+        if (!imgSrc) {
+          imgSrc = 'logo.png';
+        }
 
         return `
-          <div class="event-mini-card" onclick="openModal('${title.replace(/'/g, "\\'")}', false, '${ev.boss_id || ''}')">
+          <div class="event-mini-card" onclick="openModal('${title.replace(/'/g, "\\'")}', false, '${bossId}')">
             <div class="event-mini-img">
-              <img src="${imgSrc}" alt="${title}" onerror="this.outerHTML='<div class=\\'fallback\\'>🔥</div>'">
+              <img src="${imgSrc}" alt="${title}" onerror="this.onerror=null; this.src='${bossId ? bossId + '.png' : 'logo.png'}'; this.onerror=function(){ this.outerHTML='<div class=\\'fallback\\'>⚔️</div>'; }">
             </div>
             <div class="event-mini-body">
               <div class="event-mini-title" title="${title}">${title}</div>
               <div class="event-mini-date">${dateStr}</div>
-              <div class="event-mini-timer">${timeStr}</div>
+              <div class="event-mini-timer">${timeStr} МСК</div>
             </div>
             <button class="event-mini-close" title="Скрыть" onclick="event.stopPropagation(); this.closest('.event-mini-card').remove();">&times;</button>
           </div>
