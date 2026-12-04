@@ -27,6 +27,18 @@ function debounce(fn, ms = 250) {
   return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); };
 }
 
+// ---------- Скелетоны вместо "Загрузка..." ----------
+function skeleton(count = 3, height = 56) {
+  let html = '';
+  for (let i = 0; i < count; i++) html += `<span class="skeleton" style="height:${height}px;margin-bottom:10px;"></span>`;
+  return html;
+}
+
+// ---------- Деньги ----------
+function formatMoney(n) {
+  return Number(n || 0).toLocaleString('ru-RU');
+}
+
 // ---------- Иконки классов ----------
 function getClassIcon(className) {
   if (!className) return '❓';
@@ -107,6 +119,36 @@ function formatCountdown(ms) {
   return t + `${m}м ${s}с`;
 }
 
+// ---------- Файл календаря (.ics) ----------
+function downloadIcs(title, startIso, durationMin = 60, description = '') {
+  const start = new Date(startIso);
+  if (isNaN(start.getTime())) return;
+  const end = new Date(start.getTime() + durationMin * 60000);
+  const fmt = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const esc = (s) => String(s || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
+  const lines = [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//GangSquad//RU', 'CALSCALE:GREGORIAN',
+    'BEGIN:VEVENT',
+    `UID:${start.getTime()}-${Math.random().toString(36).slice(2, 8)}@gangsquad`,
+    `DTSTAMP:${fmt(new Date())}`,
+    `DTSTART:${fmt(start)}`,
+    `DTEND:${fmt(end)}`,
+    `SUMMARY:${esc(title)}`,
+    `DESCRIPTION:${esc(description)}`,
+    'BEGIN:VALARM', 'TRIGGER:-PT15M', 'ACTION:DISPLAY', `DESCRIPTION:${esc(title)}`, 'END:VALARM',
+    'END:VEVENT', 'END:VCALENDAR'
+  ];
+  const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'event.ics';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 // ---------- Toast ----------
 function showToast(message, type = 'info') {
   const toast = document.createElement('div');
@@ -125,7 +167,7 @@ function showToast(message, type = 'info') {
   setTimeout(() => {
     toast.style.transform = 'translateX(120%)';
     setTimeout(() => toast.remove(), 300);
-  }, 3000);
+  }, 3500);
 }
 
 // ---------- Имя ----------
@@ -144,11 +186,48 @@ function plural(n, one, few, many) {
   return many;
 }
 
+// ---------- Журнал действий (таблица audit_log) ----------
+let _auditActor = null;
+async function logAction(action, details) {
+  try {
+    if (!_auditActor) {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (!session) return;
+      const { data: p } = await supabaseClient.from('profiles').select('ingame_name, username').eq('id', session.user.id).maybeSingle();
+      _auditActor = { id: session.user.id, name: p ? getDisplayName(p) : session.user.email };
+    }
+    const { error } = await supabaseClient.from('audit_log').insert([{
+      actor_id: _auditActor.id, actor_name: _auditActor.name, action, details: details || null
+    }]);
+    if (error) console.warn('Журнал действий:', error.message);
+  } catch (e) {
+    console.warn('Журнал действий:', e);
+  }
+}
+
+// ---------- Mumble ----------
+const MUMBLE = { host: 's2.mumble-voip.com', port: '25886' };
+// Пароль и ник подставляются, только если пользователь вошёл
+function mumbleUrl(username, password) {
+  const auth = username ? (encodeURIComponent(username) + (password ? ':' + encodeURIComponent(password) : '') + '@') : '';
+  return `mumble://${auth}${MUMBLE.host}:${MUMBLE.port}/?version=1.2.0`;
+}
+
+// ---------- Шаблоны ачивок по умолчанию (если таблицы нет) ----------
+const ACHIEVEMENT_DEFAULTS = [
+  { title: 'Герой осады', description: 'Отличился на осаде замка' },
+  { title: 'Убийца эпика', description: 'Участие в убийстве эпического босса' },
+  { title: 'Ветеран клана', description: 'Долгая и верная игра в клане' },
+  { title: 'Лучший ПЛ месяца', description: 'Организация и лидерство в паке' },
+  { title: 'Железная посещаемость', description: 'Ни одного пропуска КМ за месяц' }
+];
+
 // ============================================
 // БОССЫ: ЕДИНЫЙ СПИСОК ДЛЯ САЙТА И АДМИНКИ
 // day: 0 = Вс ... 6 = Сб, время в МСК
 // ============================================
 const DAY_NAMES = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+const SOON_MIN = 30; // за сколько минут до респауна подсвечивать босса
 
 const EPIC_BOSSES = [
   { id: 'aq',        name: 'Queen Ant', icon: '👑', lvl: 85, day: 1, time: '20:30', aliveMin: 30 },
@@ -186,9 +265,16 @@ function computeBossState(boss) {
 
   if (now >= prev && now <= aliveEnd) {
     const left = Math.floor((aliveEnd - now) / 1000);
-    return { isAlive: true, statusText: '🔴 ЖИВ', timerText: `${Math.floor(left / 60)}м ${left % 60}с`, respawnTime: prev };
+    return { isAlive: true, isSoon: false, statusText: '🔴 ЖИВ', timerText: `${Math.floor(left / 60)}м ${left % 60}с`, respawnTime: prev };
   }
-  return { isAlive: false, statusText: '☠️ УБИТ', timerText: formatCountdown(next - now), respawnTime: next };
+  const isSoon = (next - now) <= SOON_MIN * 60000;
+  return {
+    isAlive: false,
+    isSoon,
+    statusText: isSoon ? '⏳ СКОРО' : '☠️ УБИТ',
+    timerText: formatCountdown(next - now),
+    respawnTime: next
+  };
 }
 
 // ============================================
