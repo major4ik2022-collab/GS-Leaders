@@ -16,16 +16,6 @@
   h1 { font-size: 2rem; margin: 0; }
   h2 { margin-top: 30px; margin-bottom: 20px; font-size: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
   .admin-section { background: rgba(0,0,0,0.4); padding: 25px; border-radius: 8px; margin-bottom: 25px; border: 1px solid var(--border); }
-  .user-list-item { background: rgba(0,0,0,0.6); padding: 20px; margin-bottom: 15px; border-radius: 8px; display: grid; grid-template-columns: 1fr auto; gap: 15px; border-left: 4px solid var(--accent); border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); transition: 0.3s; }
-  .user-list-item:hover { border-color: var(--border-strong); box-shadow: 0 0 15px rgba(57, 255, 20, 0.05); }
-  .user-list-item strong { color: #fff; font-size: 1.1em; font-family: 'Cinzel', serif; }
-  .user-list-item span { color: var(--muted); font-size: 0.85em; }
-  .user-main { display: flex; flex-direction: column; gap: 5px; justify-content: center; }
-  .user-actions-top { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-start; justify-content: flex-end; }
-  .user-controls { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 15px; align-items: end; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 5px; margin-top: 5px; }
-  .user-controls > div { display: flex; flex-direction: column; width: 100%; margin: 0; }
-  .user-controls input, .user-controls select { margin: 0; }
-  .user-controls .btn { margin: 0; height: 42px; display: flex; align-items: center; justify-content: center; }
   #auth-error { color: #e74c3c; text-align: center; margin-top: 50px; font-size: 1.5rem; display: none; font-family: 'Cinzel', serif; text-shadow: 0 0 15px rgba(231, 76, 60, 0.5); }
   #admin-content { display: none; }
   .tab-filter.active { background: var(--accent); color: #000; box-shadow: var(--glow); }
@@ -39,10 +29,15 @@
 
   .event-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 
+  /* Стили для таблицы пользователей */
+  .admin-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  .admin-table th, .admin-table td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+  .admin-table th { color: var(--accent); font-family: 'Cinzel', serif; font-size: 0.8rem; text-transform: uppercase; }
+  .admin-table tr:hover td { background: rgba(57, 255, 20, 0.05); }
+  .role-select { background: rgba(0,0,0,0.6); border: 1px solid var(--border); color: var(--accent); padding: 5px; border-radius: 4px; font-size: 0.85rem; cursor: pointer; margin: 0; width: auto; }
+  .role-select:focus { border-color: var(--accent); outline: none; }
+
   @media (max-width: 800px) {
-    .user-controls { grid-template-columns: 1fr; }
-    .user-list-item { grid-template-columns: 1fr; }
-    .user-actions-top { justify-content: flex-start; margin-top: 10px; }
     .event-actions { justify-content: flex-start; margin-top: 10px; }
   }
 </style>
@@ -191,6 +186,7 @@
 
     <div class="admin-section">
       <h2>👥 Управление составом и правами</h2>
+      
       <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 15px;">
         <button class="btn btn-small tab-filter active" data-filter="all" onclick="filterUsers('all', this)">Все игроки</button>
         <button class="btn btn-small tab-filter" data-filter="member" onclick="filterUsers('member', this)">Рядовые</button>
@@ -198,8 +194,28 @@
         <button class="btn btn-small tab-filter" data-filter="admin" onclick="filterUsers('admin', this)">Админы</button>
         <button class="btn btn-small tab-filter" data-filter="noparty" onclick="filterUsers('noparty', this)">Без пака</button>
       </div>
-      <input type="text" id="user-search" placeholder="Поиск по нику..." oninput="filterUsers(currentFilter)" style="margin-bottom: 15px;">
-      <div id="users-admin-list">Загрузка...</div>
+      
+      <div style="display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap;">
+        <input type="text" id="user-search" placeholder="🔍 Поиск по нику..." oninput="filterUsers(currentFilter)" style="flex: 1; min-width: 200px; margin: 0;">
+        <span id="user-count" style="color: var(--muted); font-size: 0.9rem; display: flex; align-items: center;">Загрузка...</span>
+      </div>
+
+      <div class="table-container" style="overflow-x: auto;">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Игрок</th>
+              <th>Пак</th>
+              <th>Роль</th>
+              <th>КМ</th>
+              <th>Действия</th>
+            </tr>
+          </thead>
+          <tbody id="users-admin-list">
+            <tr><td colspan="5" style="text-align: center;">Загрузка...</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 </div>
@@ -425,60 +441,99 @@
   async function loadUsers() {
     const { data: profiles } = await supabaseClient.from('profiles').select('*').order('username', { ascending: true });
     allProfiles = profiles || [];
-    const { data: twinks } = await supabaseClient.from('twinks').select('*');
+    
     const achSelect = document.getElementById('ach-user-id'), salSelect = document.getElementById('sal-user-id');
     achSelect.innerHTML = '<option value="">Выберите игрока...</option>';
     salSelect.innerHTML = '<option value="">Выберите игрока...</option>';
+    
     allUsersCache = [];
     allProfiles.forEach(p => {
       const displayName = getDisplayName(p);
       achSelect.innerHTML += `<option value="${p.id}">${displayName}</option>`;
       salSelect.innerHTML += `<option value="${p.id}">${displayName}</option>`;
-      const userTwinks = (twinks || []).filter(t => t.user_id === p.id);
-      const twinksHtml = userTwinks.length > 0 ? userTwinks.map(t => `${getClassIcon(t.class)} ${t.nickname} (${t.class || 'без класса'})`).join(', ') : 'Нет персонажей';
-      let partyOptions = '<option value="">Без пака</option>';
-      allParties.forEach(pt => { partyOptions += `<option value="${pt.id}" ${p.party_id === pt.id ? 'selected' : ''}>${pt.name}</option>`; });
-      const roleButtons = currentRole === 'admin' ? `<div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end;">
-          <button class="btn btn-small" onclick="changeRole('${p.id}', 'member')">Рядовой</button>
-          <button class="btn btn-small" onclick="changeRole('${p.id}', 'pl')" style="border-color: #0088cc; color: #0088cc;">ПЛ</button>
-          <button class="btn btn-small" onclick="changeRole('${p.id}', 'admin')" style="border-color: var(--accent); color: var(--accent);">Админ</button>
-        </div>` : `<span style="color: var(--muted); font-size: 0.85rem;">(Только Админ меняет права)</span>`;
-      allUsersCache.push(`
-        <div class="user-list-item" data-role="${p.role || 'member'}" data-party="${p.party_id || ''}" data-name="${displayName.toLowerCase()}">
-          <div class="user-main"><div><strong style="font-size: 1.2rem;">${displayName}</strong> <span>Роль: <b>${p.role}</b> | Персонажи: ${twinksHtml}</span></div></div>
-          <div class="user-actions-top">
-            <span style="background: rgba(57,255,20,0.1); border: 1px solid var(--accent); padding: 5px 10px; border-radius: 5px; font-weight: bold; color: var(--accent); display: flex; align-items: center; height: 32px;">📊 КМ: ${p.km_visits || 0}</span>
-            <button class="btn btn-small" onclick="addKmVisit('${p.id}', ${p.km_visits || 0}, -1)" style="border-color: #e74c3c; color: #e74c3c;">-1 КМ</button>
-            <button class="btn btn-small" onclick="addKmVisit('${p.id}', ${p.km_visits || 0}, 1)" style="border-color: #f39c12; color: #f39c12;">+1 КМ</button>
-            ${roleButtons}
-          </div>
-          <div class="user-controls">
-            <div><label>Изменить ник:</label><input type="text" id="nick-${p.id}" value="${p.ingame_name || ''}"></div>
-            <div><label>Пак (КП):</label><select id="party-${p.id}">${partyOptions}</select></div>
-            <button class="btn btn-small" onclick="saveUserMeta('${p.id}')">Сохранить</button>
-            <button class="btn btn-small btn-danger" onclick="deleteProfile('${p.id}')">Удалить</button>
-          </div>
-        </div>`);
+      
+      allUsersCache.push({
+        id: p.id,
+        displayName: displayName,
+        party_id: p.party_id,
+        role: p.role || 'member',
+        km_visits: p.km_visits || 0,
+        ingame_name: p.ingame_name
+      });
     });
-    filterUsers(currentFilter);
+    
+    renderUsersTable();
+  }
+
+  function renderUsersTable() {
+    const tbody = document.getElementById('users-admin-list');
+    const countSpan = document.getElementById('user-count');
+    if (!tbody) return;
+    
+    const search = (document.getElementById('user-search')?.value || '').toLowerCase().trim();
+    
+    const filtered = allUsersCache.filter(u => {
+      if (currentFilter === 'member' && u.role !== 'member') return false;
+      if (currentFilter === 'pl' && u.role !== 'pl') return false;
+      if (currentFilter === 'admin' && u.role !== 'admin') return false;
+      if (currentFilter === 'noparty' && u.party_id) return false;
+      if (search && !u.displayName.toLowerCase().includes(search)) return false;
+      return true;
+    });
+
+    if (countSpan) countSpan.textContent = `Найдено: ${filtered.length} из ${allUsersCache.length}`;
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" class="empty-msg">Никого не найдено.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(u => {
+      let partyOptions = '<option value="">Без пака</option>';
+      allParties.forEach(pt => {
+        partyOptions += `<option value="${pt.id}" ${u.party_id === pt.id ? 'selected' : ''}>${pt.name}</option>`;
+      });
+
+      let roleButtons = '';
+      if (currentRole === 'admin') {
+        roleButtons = `
+          <div style="display: flex; gap: 5px;">
+            <button class="btn btn-small ${u.role === 'member' ? 'active' : ''}" onclick="changeRole('${u.id}', 'member')">Р</button>
+            <button class="btn btn-small ${u.role === 'pl' ? 'active' : ''}" onclick="changeRole('${u.id}', 'pl')" style="border-color: #0088cc; color: #0088cc;">ПЛ</button>
+            <button class="btn btn-small ${u.role === 'admin' ? 'active' : ''}" onclick="changeRole('${u.id}', 'admin')" style="border-color: var(--accent); color: var(--accent);">А</button>
+          </div>
+        `;
+      } else {
+        roleButtons = `<span style="color: var(--muted); font-size: 0.8rem;">${u.role}</span>`;
+      }
+
+      return `
+        <tr>
+          <td><strong>${u.displayName}</strong></td>
+          <td>
+            <select onchange="saveUserMeta('${u.id}', this.value)" style="margin: 0; padding: 5px; background: rgba(0,0,0,0.6); border: 1px solid var(--border); color: var(--accent); width: 100%;">
+              ${partyOptions}
+            </select>
+          </td>
+          <td>${roleButtons}</td>
+          <td>
+            <div style="display: flex; align-items: center; gap: 5px;">
+              <span style="font-weight: bold; color: var(--accent);">${u.km_visits}</span>
+              <button class="btn btn-small" onclick="addKmVisit('${u.id}', ${u.km_visits}, 1)" style="padding: 2px 6px; font-size: 0.7rem; border-color: #f39c12; color: #f39c12;">+1</button>
+            </div>
+          </td>
+          <td>
+            <button class="btn btn-small btn-danger" onclick="deleteProfile('${u.id}')">Удалить</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
   }
 
   function filterUsers(filter, btn) {
     currentFilter = filter || currentFilter;
     if (btn) { document.querySelectorAll('.tab-filter').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
-    const search = (document.getElementById('user-search').value || '').toLowerCase().trim();
-    const list = document.getElementById('users-admin-list');
-    const filtered = allUsersCache.filter(html => {
-      const temp = document.createElement('div'); temp.innerHTML = html;
-      const item = temp.firstElementChild;
-      if (filter === 'member' && item.getAttribute('data-role') !== 'member') return false;
-      if (filter === 'pl' && item.getAttribute('data-role') !== 'pl') return false;
-      if (filter === 'admin' && item.getAttribute('data-role') !== 'admin') return false;
-      if (filter === 'noparty' && item.getAttribute('data-party') !== '') return false;
-      if (search && !item.getAttribute('data-name').includes(search)) return false;
-      return true;
-    });
-    list.innerHTML = filtered.length > 0 ? filtered.join('') : '<p class="empty-msg">Никого не найдено.</p>';
+    renderUsersTable();
   }
 
   async function addKmVisit(userId, currentVisits, change) {
@@ -510,10 +565,10 @@
     else { showToast('Роль обновлена!', 'success'); loadUsers(); }
   }
 
-  async function saveUserMeta(userId) {
+  async function saveUserMeta(userId, newPartyId) {
     if (!requireManage()) return;
-    const newNick = document.getElementById(`nick-${userId}`).value.trim(), newPartyId = document.getElementById(`party-${userId}`).value;
-    await supabaseClient.from('profiles').update({ ingame_name: newNick || null, party_id: newPartyId ? parseInt(newPartyId, 10) : null }).eq('id', userId);
+    const partyId = newPartyId ? parseInt(newPartyId, 10) : null;
+    await supabaseClient.from('profiles').update({ party_id: partyId }).eq('id', userId);
     loadAllData();
   }
 
