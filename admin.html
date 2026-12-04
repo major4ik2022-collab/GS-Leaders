@@ -28,14 +28,21 @@
   .modal-title { font-family: 'Cinzel', serif; color: #fff; font-size: 1.2rem; margin-bottom: 1.5rem; text-align: center; text-transform: uppercase; }
 
   .event-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .event-row { display: flex; align-items: center; gap: 10px; }
+  .event-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
 
-  /* Стили для таблицы пользователей */
   .admin-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
   .admin-table th, .admin-table td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
   .admin-table th { color: var(--accent); font-family: 'Cinzel', serif; font-size: 0.8rem; text-transform: uppercase; }
   .admin-table tr:hover td { background: rgba(57, 255, 20, 0.05); }
   .role-select { background: rgba(0,0,0,0.6); border: 1px solid var(--border); color: var(--accent); padding: 5px; border-radius: 4px; font-size: 0.85rem; cursor: pointer; margin: 0; width: auto; }
   .role-select:focus { border-color: var(--accent); outline: none; }
+
+  .filter-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 15px; }
+  .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 6px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .nearest-badge { display: inline-block; padding: 2px 8px; background: var(--accent); color: #000; border-radius: 999px; font-size: 0.7rem; font-weight: 700; margin-left: 8px; text-transform: uppercase; }
+  .past-event { opacity: 0.5; }
 
   @media (max-width: 800px) {
     .event-actions { justify-content: flex-start; margin-top: 10px; }
@@ -128,7 +135,7 @@
                 <option value="Осада Адена" data-time="20:00" data-window="0">🏰 Осада Адена</option>
                 <option value="Осада Иннадрила" data-time="20:00" data-window="0">🏰 Осада Иннадрила</option>
                 <option value="Осада Годдарда" data-time="20:00" data-window="0">🏰 Осада Годдарда</option>
-                <option value="Осада Руны" data-time="20:00" data-window="0">🏰 Осада Руны</option>
+                <option value="Осада Руна" data-time="20:00" data-window="0">🏰 Осада Руна</option>
                 <option value="Осада Шутгарта" data-time="20:00" data-window="0">🏰 Осада Шутгарта</option>
                 <option value="Территориальная война (ТВ)" data-time="17:45" data-window="0" data-sunday="true">⚔️ Территориальная война (ТВ)</option>
               </optgroup>
@@ -154,6 +161,14 @@
       </form>
 
       <h3>Существующие события</h3>
+      <div class="filter-tabs">
+        <button class="btn btn-small tab-filter active" data-evfilter="upcoming" onclick="setEventFilter('upcoming', this)">Будущие</button>
+        <button class="btn btn-small tab-filter" data-evfilter="past" onclick="setEventFilter('past', this)">Прошедшие</button>
+        <button class="btn btn-small tab-filter" data-evfilter="all" onclick="setEventFilter('all', this)">Все</button>
+      </div>
+      <div id="bulk-actions" style="display: none; margin-bottom: 10px;">
+        <button class="btn btn-small btn-danger" onclick="deleteSelectedEvents()">🗑️ Удалить выбранные</button>
+      </div>
       <div id="events-admin-list">Загрузка событий...</div>
     </div>
 
@@ -241,59 +256,33 @@
   </div>
 </div>
 
+<div class="modal-overlay" id="renamePartyModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeRenamePartyModal()">&times;</button>
+    <div class="modal-title">✏️ Переименовать пак</div>
+    <input type="hidden" id="rename-party-id">
+    <div style="margin-bottom: 15px;">
+      <label>Новое название</label>
+      <input type="text" id="rename-party-name" required>
+    </div>
+    <button class="btn" style="width: 100%;" onclick="saveRenameParty()">💾 Сохранить</button>
+  </div>
+</div>
+
 <script>
-  let currentUser = null, currentRole = 'member', allProfiles = [], allParties = [];
+  let currentUser = null, currentRole = 'member';
+  let allProfiles = [], allParties = [];
+  let allUsersCache = [];
+  let currentFilter = 'all';
+  let allEventsCache = [];
+  let currentEventFilter = 'upcoming';
+  let selectedEventIds = new Set();
+  let usersLoading = false;
 
-  function getNowMsk() {
-    const formatter = new Intl.DateTimeFormat('ru-RU', { timeZone: 'Europe/Moscow', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
-    const parts = formatter.formatToParts(new Date());
-    const get = (t) => parts.find(p => p.type === t).value;
-    return { year: parseInt(get('year'), 10), month: parseInt(get('month'), 10), day: parseInt(get('day'), 10), hour: parseInt(get('hour'), 10), minute: parseInt(get('minute'), 10), second: parseInt(get('second'), 10) };
-  }
-
-  function mskLocalToIso(dateStr, timeStr) {
-    const [y, mo, d] = dateStr.split('-').map(Number);
-    const [h, mi] = timeStr.split(':').map(Number);
-    const asUtc = Date.UTC(y, mo - 1, d, h, mi, 0, 0);
-    return new Date(asUtc - 3 * 60 * 60 * 1000).toISOString();
-  }
-
-  function isoToMskParts(isoStr) {
-    const formatter = new Intl.DateTimeFormat('ru-RU', {
-      timeZone: 'Europe/Moscow',
-      year: 'numeric', month: '2-digit', day: '2-digit',
-      hour: '2-digit', minute: '2-digit', hour12: false
-    });
-    const parts = formatter.formatToParts(new Date(isoStr));
-    const get = (t) => parts.find(p => p.type === t).value;
-    return {
-      date: `${get('year')}-${get('month')}-${get('day')}`,
-      time: `${get('hour')}:${get('minute')}`
-    };
-  }
-
-  function formatIsoMsk(isoStr) {
-    return new Date(isoStr).toLocaleString('ru-RU', {
-      timeZone: 'Europe/Moscow',
-      dateStyle: 'short',
-      timeStyle: 'short'
-    });
-  }
-
-  function resolveBossId(title) {
-    if (!title) return '';
-    const t = title.toLowerCase();
-    if (t.includes('queen ant')) return 'aq';
-    if (t.includes('valakas')) return 'valakas';
-    if (t.includes('antharas')) return 'antharas';
-    if (t.includes('baium')) return 'baium';
-    if (t.includes('orfen') || t.includes('орфен')) return 'orfen';
-    if (t.includes('beleth')) return 'beleth';
-    if (t.includes('core')) return 'core';
-    if (t.includes('линдвиор')) return 'lindvior';
-    if (t.includes('саламандр')) return 'salamandr';
-    if (t.includes('фафурион')) return 'fafurion';
-    return '';
+  function canManage() { return currentRole === 'admin' || currentRole === 'pl'; }
+  function requireManage() {
+    if (!canManage()) { showToast('Недостаточно прав. Управлять могут только Админ и ПЛ.', 'error'); return false; }
+    return true;
   }
 
   try {
@@ -323,13 +312,13 @@
       if (windowMin > 0) eventDateObj.setMinutes(eventDateObj.getMinutes() - windowMin);
       startHour = eventDateObj.getHours();
       startMinute = eventDateObj.getMinutes();
-      const now = getNowMsk();
-      let candidate = new Date(now.year, now.month - 1, now.day, startHour, startMinute, 0);
+      const now = new Date(new Date().toLocaleString("en-US", {timeZone: "Europe/Moscow"}));
+      let candidate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), startHour, startMinute, 0);
       if (defaultDays) {
         const allowed = defaultDays.split(',').map(Number);
         let found = false;
         for (let i = 0; i < 7; i++) {
-          const testDate = new Date(now.year, now.month - 1, now.day + i, startHour, startMinute, 0);
+          const testDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, startHour, startMinute, 0);
           if (allowed.includes(testDate.getDay())) {
             if (i === 0 && testDate.getTime() <= Date.now()) continue;
             candidate = testDate; found = true; break;
@@ -350,12 +339,6 @@
       else if (windowMin > 0) descInput.value = `Сбор в ${baseTimeStr} МСК. Респаун: ${defaultTime} (окно ±${windowMin} мин) МСК.`;
       else descInput.value = `Начало в ${baseTimeStr} МСК.`;
     } catch (e) { console.error('Ошибка в applyDefaultTime:', e); }
-  }
-
-  function canManage() { return currentRole === 'admin' || currentRole === 'pl'; }
-  function requireManage() {
-    if (!canManage()) { showToast('Недостаточно прав. Управлять могут только Админ и ПЛ.', 'error'); return false; }
-    return true;
   }
 
   async function checkAdmin() {
@@ -383,18 +366,43 @@
     if (allParties.length === 0) { list.innerHTML = '<p class="empty-msg">Паков пока нет.</p>'; return; }
     allParties.forEach(p => {
       const deleteBtn = canManage() ? `<button class="btn btn-small btn-danger" onclick="deleteParty(${p.id})">Удалить</button>` : '';
-      list.innerHTML += `<div class="user-list-item" style="display:flex; grid-template-columns: 1fr auto;"><strong>🛡️ ${p.name}</strong>${deleteBtn}</div>`;
-      selectEl.innerHTML += `<option value="${p.id}">${p.name}</option>`;
+      const renameBtn = canManage() ? `<button class="btn btn-small" onclick="openRenamePartyModal(${p.id})" style="border-color:#f39c12;color:#f39c12;">✏️</button>` : '';
+      list.innerHTML += `<div class="user-list-item" style="display:flex; grid-template-columns: 1fr auto; align-items:center; gap:10px;">
+        <strong>🛡️ ${escapeHtml(p.name)}</strong>
+        <div style="display:flex;gap:6px;">${renameBtn}${deleteBtn}</div>
+      </div>`;
+      selectEl.innerHTML += `<option value="${p.id}">${escapeHtml(p.name)}</option>`;
     });
   }
 
   async function createParty(e) {
     e.preventDefault();
     if (!requireManage()) return;
-    const name = document.getElementById('party-name').value;
+    const name = document.getElementById('party-name').value.trim();
+    if (!name) { showToast('Введите название пака', 'error'); return; }
     const { error } = await supabaseClient.from('parties').insert([{ name }]);
     if (error) showToast('Ошибка: ' + error.message, 'error');
     else { document.getElementById('create-party-form').reset(); loadAllData(); showToast('Пак создан!', 'success'); }
+  }
+
+  function openRenamePartyModal(id) {
+    const party = allParties.find(p => p.id === id);
+    if (!party) return;
+    document.getElementById('rename-party-id').value = id;
+    document.getElementById('rename-party-name').value = party.name;
+    document.getElementById('renamePartyModal').classList.add('active');
+  }
+  function closeRenamePartyModal() { document.getElementById('renamePartyModal').classList.remove('active'); }
+  async function saveRenameParty() {
+    if (!requireManage()) return;
+    const id = parseInt(document.getElementById('rename-party-id').value, 10);
+    const name = document.getElementById('rename-party-name').value.trim();
+    if (!name) { showToast('Введите название', 'error'); return; }
+    const { error } = await supabaseClient.from('parties').update({ name }).eq('id', id);
+    if (error) { showToast('Ошибка: ' + error.message, 'error'); return; }
+    showToast('Пак переименован', 'success');
+    closeRenamePartyModal();
+    loadAllData();
   }
 
   async function deleteParty(id) {
@@ -437,8 +445,12 @@
     const className = document.getElementById('member-class').value;
     if (!nick || !partyId || !className) { showToast('Заполните все поля!', 'error'); return; }
     const pId = parseInt(partyId, 10);
-    const { data: existingUser } = await supabaseClient.from('profiles').select('id').ilike('ingame_name', nick).maybeSingle();
+    const { data: existingUser } = await supabaseClient.from('profiles').select('id, party_id').ilike('ingame_name', nick).maybeSingle();
     if (existingUser) {
+      if (existingUser.party_id && existingUser.party_id !== pId) {
+        const oldParty = allParties.find(p => p.id === existingUser.party_id);
+        if (!confirm(`Игрок «${nick}» уже в паке «${oldParty ? oldParty.name : existingUser.party_id}». Перевести его в новый пак?`)) return;
+      }
       const { error } = await supabaseClient.from('profiles').update({ party_id: pId, ingame_name: nick }).eq('id', existingUser.id);
       await supabaseClient.from('twinks').update({ class: className }).eq('user_id', existingUser.id).eq('is_main', true);
       if (error) showToast('Ошибка обновления: ' + error.message, 'error');
@@ -451,11 +463,12 @@
     }
   }
 
-  let allUsersCache = [];
-  let currentFilter = 'all';
-
   async function loadUsers() {
-    const { data: profiles } = await supabaseClient.from('profiles').select('*').order('username', { ascending: true });
+    if (usersLoading) return;
+    usersLoading = true;
+    const tbody = document.getElementById('users-admin-list');
+    if (tbody) tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;"><span class="spinner"></span>Загрузка...</td></tr>';
+    const { data: profiles } = await supabaseClient.from('profiles').select('*').order('ingame_name', { ascending: true, nullsFirst: false });
     allProfiles = profiles || [];
     
     const achSelect = document.getElementById('ach-user-id'), salSelect = document.getElementById('sal-user-id');
@@ -465,9 +478,8 @@
     allUsersCache = [];
     allProfiles.forEach(p => {
       const displayName = getDisplayName(p);
-      achSelect.innerHTML += `<option value="${p.id}">${displayName}</option>`;
-      salSelect.innerHTML += `<option value="${p.id}">${displayName}</option>`;
-      
+      achSelect.innerHTML += `<option value="${p.id}">${escapeHtml(displayName)}</option>`;
+      salSelect.innerHTML += `<option value="${p.id}">${escapeHtml(displayName)}</option>`;
       allUsersCache.push({
         id: p.id,
         displayName: displayName,
@@ -479,6 +491,7 @@
     });
     
     renderUsersTable();
+    usersLoading = false;
   }
 
   function renderUsersTable() {
@@ -507,7 +520,7 @@
     tbody.innerHTML = filtered.map(u => {
       let partyOptions = '<option value="">Без пака</option>';
       allParties.forEach(pt => {
-        partyOptions += `<option value="${pt.id}" ${u.party_id === pt.id ? 'selected' : ''}>${pt.name}</option>`;
+        partyOptions += `<option value="${pt.id}" ${u.party_id === pt.id ? 'selected' : ''}>${escapeHtml(pt.name)}</option>`;
       });
 
       let roleButtons = '';
@@ -525,7 +538,7 @@
 
       return `
         <tr>
-          <td><strong>${u.displayName}</strong></td>
+          <td><strong>${escapeHtml(u.displayName)}</strong></td>
           <td>
             <select onchange="saveUserMeta('${u.id}', this.value)" style="margin: 0; padding: 5px; background: rgba(0,0,0,0.6); border: 1px solid var(--border); color: var(--accent); width: 100%;">
               ${partyOptions}
@@ -549,7 +562,7 @@
 
   function filterUsers(filter, btn) {
     currentFilter = filter || currentFilter;
-    if (btn) { document.querySelectorAll('.tab-filter').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+    if (btn) { document.querySelectorAll('.tab-filter[data-filter]').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
     renderUsersTable();
   }
 
@@ -569,8 +582,8 @@
     if (newRole !== 'admin') {
       const target = allProfiles.find(p => p.id === userId);
       if (target && target.role === 'admin') {
-        const adminCount = allProfiles.filter(p => p.role === 'admin').length;
-        if (adminCount <= 1) {
+        const { count } = await supabaseClient.from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'admin');
+        if ((count || 0) <= 1) {
           showToast('Нельзя понизить последнего админа в клане.', 'error');
           return;
         }
@@ -585,18 +598,27 @@
   async function saveUserMeta(userId, newPartyId) {
     if (!requireManage()) return;
     const partyId = newPartyId ? parseInt(newPartyId, 10) : null;
+    const target = allUsersCache.find(u => u.id === userId);
+    if (target && target.party_id !== partyId) {
+      const newParty = partyId ? allParties.find(p => p.id === partyId) : null;
+      if (!confirm(`Перевести «${target.displayName}» ${newParty ? 'в пак «' + newParty.name + '»' : 'в «Без пака»'}?`)) {
+        renderUsersTable();
+        return;
+      }
+    }
     await supabaseClient.from('profiles').update({ party_id: partyId }).eq('id', userId);
     loadAllData();
   }
 
   async function deleteProfile(id) {
     if (!requireManage()) return;
-    if (!confirm('Удалить игрока? Будут удалены его персонажи, ачивки и начисления.')) return;
+    if (!confirm('Удалить профиль игрока? Будут удалены его персонажи, ачивки и начисления. Аккаунт в auth останется (удаление auth — только через Supabase Admin API).')) return;
     await supabaseClient.from('twinks').delete().eq('user_id', id);
     await supabaseClient.from('achievements').delete().eq('user_id', id);
     await supabaseClient.from('salaries').delete().eq('user_id', id);
     const { error } = await supabaseClient.from('profiles').delete().eq('id', id);
     if (error) { showToast('Ошибка удаления: ' + error.message, 'error'); return; }
+    showToast('Профиль удалён (аккаунт остался в auth)', 'success');
     loadAllData();
   }
 
@@ -623,7 +645,7 @@
     tbody.innerHTML = '';
     salaries.forEach(s => {
       const userName = (allProfiles.find(p => p.id === s.user_id)?.ingame_name) || 'Неизвестный';
-      tbody.innerHTML += `<tr><td>${userName}</td><td>${s.amount}</td><td>${s.month}</td><td>${s.status}</td><td><button class="btn btn-small btn-danger" onclick="deleteSalary(${s.id})">Удалить</button></td></tr>`;
+      tbody.innerHTML += `<tr><td>${escapeHtml(userName)}</td><td>${s.amount}</td><td>${escapeHtml(s.month)}</td><td>${escapeHtml(s.status)}</td><td><button class="btn btn-small btn-danger" onclick="deleteSalary(${s.id})">Удалить</button></td></tr>`;
     });
   }
 
@@ -634,20 +656,53 @@
     loadSalariesTable();
   }
 
-  let allEventsCache = [];
-
+  // ---------- СОБЫТИЯ ----------
   async function loadEventsAdmin() {
     const list = document.getElementById('events-admin-list');
+    list.innerHTML = '<p class="empty-msg"><span class="spinner"></span>Загрузка...</p>';
     const { data, error } = await supabaseClient.from('events').select('*').order('event_date', { ascending: true });
     if (error || !data || data.length === 0) { list.innerHTML = '<p class="empty-msg">Событий пока нет.</p>'; return; }
     allEventsCache = data;
+    renderEventsAdmin();
+  }
+
+  function setEventFilter(filter, btn) {
+    currentEventFilter = filter;
+    document.querySelectorAll('.tab-filter[data-evfilter]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderEventsAdmin();
+  }
+
+  function renderEventsAdmin() {
+    const list = document.getElementById('events-admin-list');
+    const now = Date.now();
+    let filtered = allEventsCache.filter(ev => {
+      const ts = new Date(ev.event_date).getTime();
+      if (currentEventFilter === 'upcoming') return ts >= now;
+      if (currentEventFilter === 'past') return ts < now;
+      return true;
+    });
+
+    // ближайшее будущее
+    const upcoming = allEventsCache.filter(ev => new Date(ev.event_date).getTime() >= now).sort((a,b) => new Date(a.event_date) - new Date(b.event_date));
+    const nearestId = upcoming[0]?.id;
+
+    document.getElementById('bulk-actions').style.display = filtered.length > 0 ? 'block' : 'none';
+
+    if (filtered.length === 0) { list.innerHTML = '<p class="empty-msg">Событий нет.</p>'; return; }
     list.innerHTML = '';
-    data.forEach(ev => {
-      const dateFormatted = formatIsoMsk(ev.event_date);
-      list.innerHTML += `<div class="user-list-item" style="grid-template-columns: 1fr auto;">
+    filtered.forEach(ev => {
+      const dateFormatted = formatMsk(ev.event_date, { dateStyle: 'short', timeStyle: 'short' });
+      const isPast = new Date(ev.event_date).getTime() < now;
+      const isNearest = ev.id === nearestId;
+      const checked = selectedEventIds.has(ev.id) ? 'checked' : '';
+      list.innerHTML += `<div class="user-list-item ${isPast ? 'past-event' : ''}" style="grid-template-columns: auto 1fr auto;">
+        <div class="event-row">
+          <input type="checkbox" ${checked} onchange="toggleEventSelect(${ev.id}, this.checked)">
+        </div>
         <div>
-          <strong>⚔️ ${ev.title}</strong><br>
-          <span>${dateFormatted} МСК · ${ev.description || 'без описания'}</span>
+          <strong>⚔️ ${escapeHtml(ev.title)}</strong>${isNearest ? '<span class="nearest-badge">Ближайшее</span>' : ''}<br>
+          <span>${dateFormatted} МСК · ${escapeHtml(ev.description || 'без описания')}</span>
         </div>
         <div class="event-actions">
           <button class="btn btn-small" onclick="openEditEventModal(${ev.id})" style="border-color: #f39c12; color: #f39c12;">✏️ Редактировать</button>
@@ -655,6 +710,22 @@
         </div>
       </div>`;
     });
+  }
+
+  function toggleEventSelect(id, checked) {
+    if (checked) selectedEventIds.add(id); else selectedEventIds.delete(id);
+  }
+
+  async function deleteSelectedEvents() {
+    if (!requireManage()) return;
+    if (selectedEventIds.size === 0) { showToast('Ничего не выбрано', 'error'); return; }
+    if (!confirm(`Удалить выбранные события (${selectedEventIds.size})?`)) return;
+    const ids = Array.from(selectedEventIds);
+    const { error } = await supabaseClient.from('events').delete().in('id', ids);
+    if (error) { showToast('Ошибка: ' + error.message, 'error'); return; }
+    selectedEventIds.clear();
+    showToast('События удалены', 'success');
+    loadEventsAdmin();
   }
 
   async function saveNewEvent(e) {
@@ -690,9 +761,7 @@
     document.getElementById('editEventModal').classList.add('active');
   }
 
-  function closeEditEventModal() {
-    document.getElementById('editEventModal').classList.remove('active');
-  }
+  function closeEditEventModal() { document.getElementById('editEventModal').classList.remove('active'); }
 
   async function saveEditedEvent() {
     if (!requireManage()) return;
@@ -733,6 +802,3 @@
 </script>
 </body>
 </html>
-```[cite: 3]
-
-Если в таблице `events` колонки `boss_id` нет, код автоматически сохранит событие без неё (и не выдаст ошибку), а главная страница всё равно подберёт картинку по названию босса.
