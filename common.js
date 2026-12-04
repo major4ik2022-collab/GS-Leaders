@@ -160,8 +160,9 @@ function resolveBossId(title) {
   if (t.includes('иннадрил') || t.includes('innadril')) return 'innadril';
   if (t.includes('годдард') || t.includes('goddard')) return 'goddard';
   if (t.includes('руна') || t.includes('runa') || t.includes('rune')) return 'rune';
-  // Штутгарт: ID картинки = schuttgart (как имя файла)
-  if (t.includes('шутгарт') || t.includes('schuttgart') || t.includes('shuttgart')) return 'schuttgart';
+  
+  // ИСПРАВЛЕНО: Штутгарт. Возвращаем 'schuttgart' (две буквы c), как называется файл на GitHub
+  if (t.includes('шутгарт') || t.includes('schuttgart')) return 'schuttgart';
 
   // ТВ / Олимпиада / КМ / Инсты — картинок нет
   return '';
