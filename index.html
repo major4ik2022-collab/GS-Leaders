@@ -354,6 +354,21 @@
   function toggleNav() { document.getElementById('main-nav').classList.toggle('open'); }
 
   // ============================================
+  // ФУНКЦИЯ ДЛЯ ОПРЕДЕЛЕНИЯ ИКОНКИ КЛАССА (ИСПРАВЛЕНИЕ ОШИБКИ)
+  // ============================================
+  function getClassIcon(className) {
+    if (!className) return '⚔️';
+    const c = className.toLowerCase();
+    if (c.includes('bishop') || c.includes('cardinal') || c.includes('hierophant') || c.includes('eva\'s saint') || c.includes('shillien saint')) return '✨';
+    if (c.includes('berserker') || c.includes('doombringer') || c.includes('soulhound')) return '🗡️';
+    if (c.includes('hawk') || c.includes('sagittarius') || c.includes('ghost sentinel') || c.includes('trickster')) return '🏹';
+    if (c.includes('tank') || c.includes('paladin') || c.includes('dark avenger') || c.includes('temple knight') || c.includes('shillien knight')) return '🛡️';
+    if (c.includes('mage') || c.includes('necromancer') || c.includes('soultaker') || c.includes('spellhowler') || c.includes('storm screamer') || c.includes('archmage')) return '🔮';
+    if (c.includes('rogue') || c.includes('adventurer') || c.includes('wind rider') || c.includes('ghost hunter')) return '🗡️';
+    return '⚔️';
+  }
+
+  // ============================================
   // БОССЫ
   // ============================================
   const epicBossesData = [
@@ -463,7 +478,7 @@
   }
 
   // ============================================
-  // ПАКИ (ОБНОВЛЕНО)
+  // ПАКИ
   // ============================================
   let allParties = [], allProfiles = [], allTwinks = [], showFreeAgents = false;
 
