@@ -320,25 +320,18 @@
 
 <script>
   // ============================================
-  // ЗАЩИТА ОТ ОШИБОК SUPABASE (Ключи не нужны для работы таблицы)
+  // ИНИЦИАЛИЗАЦИЯ SUPABASE
   // ============================================
-  let supabaseClient = null;
-  const SUPABASE_URL = 'https://placeholder.supabase.co'; // Не трогай, это заглушка
-  const SUPABASE_ANON_KEY = 'placeholder'; // Не трогай, это заглушка
+  const SUPABASE_URL = 'https://kvsnluhesrwyloxmlrkt.supabase.co'; 
+  const SUPABASE_ANON_KEY = 'sb_publishable_AG6xNnRdIJVZXvvbH8_-3A_u58srwWe'; 
 
-  try {
-    if (typeof supabase !== 'undefined') {
-      supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    }
-  } catch (e) {
-    console.warn("Supabase не подключен. Паки и события не загрузятся, но остальное работает.");
-  }
+  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   document.getElementById('year').textContent = new Date().getFullYear();
   function toggleNav() { document.getElementById('main-nav').classList.toggle('open'); }
 
   // ============================================
-  // БОССЫ (РАБОТАЕТ СРАЗУ)
+  // БОССЫ
   // ============================================
   const epicBossesData = [
     { id: 'aq', name: '👑 Queen Ant', lvl: 85, day: 1, time: '20:30', aliveMin: 30 },
@@ -450,7 +443,6 @@
   // ПЛАШКИ СОБЫТИЙ
   // ============================================
   async function loadEventsBanner() {
-    if (!supabaseClient) return;
     const banner = document.getElementById('events-banner');
     if (!banner) return;
     try {
@@ -518,10 +510,6 @@
   }
 
   async function loadPartiesForAll() {
-    if (!supabaseClient) {
-      document.getElementById('parties-list').innerHTML = '<p style="text-align:center; color:var(--muted);">База данных не подключена (ключи Supabase не вставлены).</p>';
-      return;
-    }
     const container = document.getElementById('parties-list');
     if (!container) return;
     try {
@@ -599,7 +587,6 @@
   function closeModal() { document.getElementById('joinModal').classList.remove('active'); }
 
   async function doLogin() {
-    if (!supabaseClient) { alert('База данных не подключена.'); return; }
     const email = document.getElementById('login-email').value;
     const pass = document.getElementById('login-pass').value;
     const { error } = await supabaseClient.auth.signInWithPassword({ email, password: pass });
@@ -607,7 +594,6 @@
     window.location.reload();
   }
   async function doRegister() {
-    if (!supabaseClient) { alert('База данных не подключена.'); return; }
     const email = document.getElementById('reg-email').value;
     const pass = document.getElementById('reg-pass').value;
     const { error } = await supabaseClient.auth.signUp({ email, password: pass });
@@ -615,11 +601,7 @@
     alert('Успех! Проверьте почту.');
     switchAuth('login');
   }
-  async function doLogout() { 
-    if (!supabaseClient) return;
-    await supabaseClient.auth.signOut(); 
-    window.location.reload(); 
-  }
+  async function doLogout() { await supabaseClient.auth.signOut(); window.location.reload(); }
   
   function openAuth(type) { document.getElementById('authModal').classList.add('active'); switchAuth(type); }
   function closeAuth() { document.getElementById('authModal').classList.remove('active'); }
@@ -641,7 +623,6 @@
   }
 
   async function checkAuthUI() {
-    if (!supabaseClient) return;
     const { data: { session } } = await supabaseClient.auth.getSession();
     document.getElementById('guest-buttons').style.display = session ? 'none' : 'block';
     document.getElementById('user-buttons').style.display = session ? 'flex' : 'none';
