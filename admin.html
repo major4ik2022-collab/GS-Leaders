@@ -199,7 +199,7 @@
           </div>
           <div style="flex: 2; min-width: 260px;">
             <label for="sal-amount">Сумма (адены)</label><input type="number" id="sal-amount" min="1" placeholder="50000000" required>
-            <label for="sal-month">Период</label><input type="text" id="sal-month" placeholder="Ноябрь 2026" required>
+            <label for="sal-month">Период</label><input type="text" id="sal-month" placeholder="04.12.2026 15:30" required>
             <label for="sal-status">Статус</label><select id="sal-status"><option value="Ожидает">Ожидает</option><option value="Выплачено">Выплачено</option></select>
           </div>
         </div>
@@ -334,7 +334,27 @@
   const nameOf = (id) => { const p = allProfiles.find(x => x.id === id); return p ? getDisplayName(p) : 'неизвестный'; };
 
   // ============================================
-  // ТИПЫ СОБЫТИЙ (боссы берутся из common.js)
+  // АВТОПОДСТАНОВКА ДАТЫ И ВРЕМЕНИ (МСК)
+  // ============================================
+  function setDefaultSalaryPeriod() {
+    const input = document.getElementById('sal-month');
+    if (!input || input.value) return; // Если админ уже что-то ввел вручную, не трогаем
+
+    // Берем текущее время по Москве (UTC+3)
+    const nowMsk = new Date(Date.now() + 3 * 60 * 60 * 1000);
+    
+    const d = String(nowMsk.getUTCDate()).padStart(2, '0');
+    const m = String(nowMsk.getUTCMonth() + 1).padStart(2, '0');
+    const y = nowMsk.getUTCFullYear();
+    const hh = String(nowMsk.getUTCHours()).padStart(2, '0');
+    const mm = String(nowMsk.getUTCMinutes()).padStart(2, '0');
+
+    // Формат: ДД.ММ.ГГГГ ЧЧ:ММ
+    input.value = `${d}.${m}.${y} ${hh}:${mm}`;
+  }
+
+  // ============================================
+  // ТИПЫ СОБЫТИЙ
   // ============================================
   const CASTLES = ['Глудио', 'Диона', 'Гирана', 'Орена', 'Адена', 'Иннадрила', 'Годдарда', 'Руна', 'Шутгарта'];
   const EVENT_GROUPS = [
@@ -517,7 +537,7 @@
       buildEventTypeSelect();
       buildAchTemplates();
       setDefaultDateTime();
-      setDefaultSalaryPeriod(); // <--- Автоподстановка текущего месяца для зарплаты
+      setDefaultSalaryPeriod(); // <--- Ставим текущую дату при загрузке
       loadAllData();
       loadEventsAdmin();
       loadGalleryAdmin();
@@ -529,23 +549,6 @@
       console.error(e);
       $('auth-error').style.display = 'block';
     }
-  }
-
-  // ============================================
-  // ЗАРПЛАТЫ: Автоподстановка текущего месяца
-  // ============================================
-  function setDefaultSalaryPeriod() {
-    const monthInput = $('sal-month');
-    if (!monthInput || monthInput.value) return; // не перезаписываем, если уже что-то введено
-    
-    // Получаем текущую дату по МСК
-    const nowMsk = new Date(Date.now() + MSK_OFFSET_MS);
-    const months = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
-    
-    const currentMonth = months[nowMsk.getUTCMonth()];
-    const currentYear = nowMsk.getUTCFullYear();
-    
-    monthInput.value = `${currentMonth} ${currentYear}`;
   }
 
   async function loadAllData() {
@@ -999,7 +1002,7 @@
       showToast('Зарплата начислена!', 'success');
       logAction('Начислена зарплата', `${nameOf(userId)}: ${formatMoney(amount)}, ${month}, ${status}`);
       $('award-salary-form').reset();
-      setDefaultSalaryPeriod(); // Снова ставим текущий месяц после сброса формы
+      setDefaultSalaryPeriod(); // <--- Возвращаем текущую дату после сброса формы
       salPicker.clear();
       await loadSalariesTable();
     } catch (err) {
