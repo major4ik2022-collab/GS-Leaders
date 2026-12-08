@@ -17,14 +17,20 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
-// Для вставки значения внутрь JS-строки в onclick="fn('...')"
+// Для вставки значения внутрь JS-строки в onclick="fn('...')" и в data-* атрибуты
 function escapeAttr(str) {
   return escapeHtml(String(str ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
 }
 
+// ---------- Debounce с cancel ----------
 function debounce(fn, ms = 250) {
   let t;
-  return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); };
+  const wrapped = (...args) => {
+    clearTimeout(t);
+    t = setTimeout(() => fn(...args), ms);
+  };
+  wrapped.cancel = () => { clearTimeout(t); t = null; };
+  return wrapped;
 }
 
 // ---------- Скелетоны вместо "Загрузка..." ----------
@@ -91,6 +97,15 @@ function formatTimeMsk(input) {
   return d.toLocaleTimeString('ru-RU', { timeZone: 'Europe/Moscow', hour: '2-digit', minute: '2-digit' });
 }
 
+// Короткий формат для карточек: "12.05 · 20:30 МСК"
+function formatEventShort(input) {
+  if (!input) return '';
+  const d = input instanceof Date ? input : new Date(input);
+  if (isNaN(d.getTime())) return '';
+  const dateStr = formatDateMsk(d).split('-').reverse().slice(0, 2).join('.');
+  return `${dateStr} · ${formatTimeMsk(d)} МСК`;
+}
+
 function mskLocalToIso(dateStr, timeStr) {
   const [y, mo, d] = dateStr.split('-').map(Number);
   const [h, mi] = timeStr.split(':').map(Number);
@@ -117,6 +132,34 @@ function formatCountdown(ms) {
   if (d > 0) t += `${d}д `;
   if (d > 0 || h > 0) t += `${h}ч `;
   return t + `${m}м ${s}с`;
+}
+
+// ---------- События: таймер и выборка ----------
+// Возвращает { text, alive } для карточки события.
+// alive = true, если событие уже идёт (в пределах 30 минут после старта).
+function eventTimerText(ts) {
+  const diff = Number(ts) - Date.now();
+  return diff <= 0
+    ? { text: 'ИДЁТ СЕЙЧАС', alive: true }
+    : { text: 'через ' + formatCountdown(diff), alive: false };
+}
+
+// Фильтр событий: будущие + те, что идут сейчас (стартовали не позже 30 мин назад).
+// opts.limit — ограничить количество.
+// opts.includePast — включить прошедшие (для админки).
+function getUpcomingEvents(events, opts = {}) {
+  if (!Array.isArray(events)) return [];
+  const now = Date.now();
+  const includePast = !!opts.includePast;
+  const graceMs = 30 * 60000;
+  let list = events.filter(ev => {
+    const ts = new Date(ev.event_date).getTime();
+    if (isNaN(ts)) return false;
+    return includePast ? true : ts >= now - graceMs;
+  });
+  list.sort((a, b) => new Date(a.event_date) - new Date(b.event_date));
+  if (opts.limit && opts.limit > 0) list = list.slice(0, opts.limit);
+  return list;
 }
 
 // ---------- Файл календаря (.ics) ----------
@@ -153,14 +196,20 @@ function downloadIcs(title, startIso, durationMin = 60, description = '') {
 function showToast(message, type = 'info') {
   const toast = document.createElement('div');
   toast.textContent = message;
+  const palette = {
+    error:   { bg: '#e74c3c', color: '#fff' },
+    success: { bg: '#39ff14', color: '#000' },
+    warn:    { bg: '#f39c12', color: '#000' },
+    info:    { bg: '#0088cc', color: '#fff' }
+  };
+  const c = palette[type] || palette.info;
   toast.style.cssText = `
     position: fixed; top: 20px; right: 20px; z-index: 9999;
     padding: 14px 22px; border-radius: 8px; font-family: Inter, sans-serif;
     font-weight: 600; box-shadow: 0 5px 20px rgba(0,0,0,0.5);
     transition: all 0.3s; transform: translateX(120%);
     max-width: 360px; word-wrap: break-word;
-    background: ${type === 'error' ? '#e74c3c' : type === 'success' ? '#39ff14' : '#0088cc'};
-    color: ${type === 'success' ? '#000' : '#fff'};
+    background: ${c.bg}; color: ${c.color};
   `;
   document.body.appendChild(toast);
   setTimeout(() => toast.style.transform = 'translateX(0)', 10);
@@ -184,6 +233,22 @@ function plural(n, one, few, many) {
   if (mod10 === 1 && mod100 !== 11) return one;
   if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return few;
   return many;
+}
+
+// ---------- Кэш подсчёта дублей по нику ----------
+// Использование: const counts = nameCountsMap(allProfiles); counts[lowerName] -> число
+let _nameCountsCache = { key: '', map: {} };
+function nameCountsMap(profiles) {
+  if (!Array.isArray(profiles)) return {};
+  const key = profiles.length + '|' + (profiles[0]?.id || '') + '|' + (profiles[profiles.length - 1]?.id || '');
+  if (_nameCountsCache.key === key) return _nameCountsCache.map;
+  const map = {};
+  for (const p of profiles) {
+    const k = getDisplayName(p).toLowerCase();
+    map[k] = (map[k] || 0) + 1;
+  }
+  _nameCountsCache = { key, map };
+  return map;
 }
 
 // ---------- Журнал действий (таблица audit_log) ----------
@@ -301,9 +366,9 @@ function resolveBossId(title) {
   if (t.includes('орен') || t.includes('oren')) return 'oren';
   if (t.includes('аден') || t.includes('aden')) return 'aden';
   if (t.includes('иннадрил') || t.includes('innadril')) return 'innadril';
-  if (t.includes('годдард') || t.includes('goddard')) return 'goddard';
+  if (t.includes('годдард') || t.includes('goddard') || t.includes('godard')) return 'goddard';
   if (t.includes('руна') || t.includes('runa') || t.includes('rune')) return 'rune';
-  if (t.includes('шутгарт') || t.includes('schuttgart')) return 'schuttgart';
+  if (t.includes('шутгарт') || t.includes('schuttgart') || t.includes('shuttgart')) return 'schuttgart';
 
   return '';
 }
