@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Philosopher:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=8">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="common.js?v=7"></script>
+<script src="common.js?v=8"></script>
 <style>
   body { padding: 20px; }
   .container { max-width: 1100px; margin: 0 auto; background: var(--surface); padding: 28px; border-radius: 12px; border: 1px solid var(--border-strong); }
@@ -59,11 +59,56 @@
 
   .log-details { color: var(--muted); font-size: 0.85em; word-break: break-word; }
 
+  /* ---------- Мобильные карточки для таблиц ---------- */
   @media (max-width: 800px) {
     body { padding: 10px; }
     .container { padding: 16px; }
     .event-item { grid-template-columns: auto 1fr; }
     .event-actions { grid-column: 1 / -1; justify-content: flex-start; }
+  }
+
+  @media (max-width: 700px) {
+    /* Универсальный превращатель таблиц в карточки */
+    .table-container table thead { display: none; }
+    .table-container table,
+    .table-container tbody,
+    .table-container tr,
+    .table-container td { display: block; width: 100%; }
+    .table-container tr {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .table-container td {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 0;
+      border-bottom: 1px dashed rgba(255,255,255,0.06);
+      text-align: right;
+    }
+    .table-container td:last-child { border-bottom: none; padding-bottom: 0; }
+    .table-container td::before {
+      content: attr(data-label);
+      color: var(--muted);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      flex-shrink: 0;
+      text-align: left;
+      font-weight: 600;
+    }
+    .table-container td[colspan] {
+      display: block;
+      text-align: center;
+      color: var(--muted);
+    }
+    .table-container td[colspan]::before { content: ''; }
+    .table-container .inline-select { width: 100%; }
+    .table-container .role-box { justify-content: flex-end; }
+    .table-container .km-box { justify-content: flex-end; }
   }
 </style>
 </head>
@@ -342,7 +387,7 @@
 
     // Берем текущее время по Москве (UTC+3)
     const nowMsk = new Date(Date.now() + 3 * 60 * 60 * 1000);
-    
+
     const d = String(nowMsk.getUTCDate()).padStart(2, '0');
     const m = String(nowMsk.getUTCMonth() + 1).padStart(2, '0');
     const y = nowMsk.getUTCFullYear();
@@ -427,12 +472,6 @@
   // ============================================
   // ВЫБОР ИГРОКОВ С ПОИСКОМ (мульти или один)
   // ============================================
-  function nameCounts() {
-    const c = {};
-    allProfiles.forEach(p => { const k = getDisplayName(p).toLowerCase(); c[k] = (c[k] || 0) + 1; });
-    return c;
-  }
-
   function idTag(p, counts) {
     return counts[getDisplayName(p).toLowerCase()] > 1
       ? `<span class="id-tag">#${shortId(p.id)}</span><span class="dup-tag">⚠ дубль</span>`
@@ -474,13 +513,13 @@
     }
 
     function render() {
-      const counts = nameCounts();
+      const counts = nameCountsMap(allProfiles);
       const items = visible();
       if (items.length === 0) { list.innerHTML = '<p class="empty-msg">Никого не найдено.</p>'; updateCount(); return; }
       list.innerHTML = items.map(p => {
         const dup = counts[getDisplayName(p).toLowerCase()] > 1;
         return `<label class="picker-item">
-          <input type="${multi ? 'checkbox' : 'radio'}" name="pk-${rootId}" value="${escapeHtml(p.id)}" ${selected.has(p.id) ? 'checked' : ''}>
+          <input type="${multi ? 'checkbox' : 'radio'}" name="pk-${rootId}" value="${escapeAttr(p.id)}" ${selected.has(p.id) ? 'checked' : ''}>
           <span>${escapeHtml(getDisplayName(p))}${dup ? `<span class="dup-tag">⚠ дубль #${shortId(p.id)}</span>` : ''}</span>
           <span class="sub">${escapeHtml(partyName(p))}</span>
         </label>`;
@@ -748,7 +787,7 @@
   function renderUsersTable() {
     const tbody = $('users-admin-list');
     const search = ($('user-search').value || '').toLowerCase().trim();
-    const counts = nameCounts();
+    const counts = nameCountsMap(allProfiles);
 
     const filtered = allProfiles.filter(u => {
       const role = u.role || 'member';
@@ -778,15 +817,15 @@
         : `<span style="color: var(--muted); font-size: 0.85rem;">${role === 'admin' ? 'Админ' : role === 'pl' ? 'ПЛ' : 'Рядовой'}</span>`;
 
       return `<tr>
-        <td><strong style="color:#fff;">${escapeHtml(name)}</strong>${idTag(u, counts)}</td>
-        <td><select class="inline-select" data-partysel="${u.id}">${partyOptions}</select></td>
-        <td>${roleCell}</td>
-        <td><div class="km-box">
+        <td data-label="Игрок"><strong style="color:#fff;">${escapeHtml(name)}</strong>${idTag(u, counts)}</td>
+        <td data-label="Пак"><select class="inline-select" data-partysel="${u.id}">${partyOptions}</select></td>
+        <td data-label="Роль">${roleCell}</td>
+        <td data-label="КМ"><div class="km-box">
           <button class="btn btn-small btn-danger" data-km="-1" data-uid="${u.id}" title="Уменьшить на 1">-1</button>
           <b>${u.km_visits || 0}</b>
           <button class="btn btn-small" data-km="1" data-uid="${u.id}" title="Увеличить на 1">+1</button>
         </div></td>
-        <td><button class="btn btn-small btn-danger" data-delprofile="${u.id}">Удалить</button></td>
+        <td data-label="Действия"><button class="btn btn-small btn-danger" data-delprofile="${u.id}">Удалить</button></td>
       </tr>`;
     }).join('');
   }
@@ -954,17 +993,17 @@
     if (res.error) { tbody.innerHTML = `<tr><td colspan="4" class="empty-msg">Ошибка: ${escapeHtml(res.error.message)}</td></tr>`; return; }
     const data = res.data || [];
     if (data.length === 0) { tbody.innerHTML = '<tr><td colspan="4" class="empty-msg">Ачивок пока нет.</td></tr>'; return; }
-    const counts = nameCounts();
+    const counts = nameCountsMap(allProfiles);
     tbody.innerHTML = data.map(a => {
       const p = allProfiles.find(x => x.id === a.user_id);
       const who = p
         ? `${escapeHtml(getDisplayName(p))}${idTag(p, counts)}`
         : `<span style="color:var(--warn);">неизвестный профиль</span><span class="id-tag">#${shortId(a.user_id)}</span>`;
       return `<tr>
-        <td>${who}</td>
-        <td>🏆 ${escapeHtml(a.title)}</td>
-        <td>${a.date_awarded ? formatMsk(a.date_awarded, { dateStyle: 'short', timeStyle: undefined }) : '—'}</td>
-        <td><button class="btn btn-small btn-danger" data-delach="${a.id}" data-who="${escapeHtml(p ? getDisplayName(p) : a.user_id)}" data-title="${escapeHtml(a.title)}">Удалить</button></td>
+        <td data-label="Игрок">${who}</td>
+        <td data-label="Ачивка">🏆 ${escapeHtml(a.title)}</td>
+        <td data-label="Дата">${a.date_awarded ? formatMsk(a.date_awarded, { dateStyle: 'short', timeStyle: undefined }) : '—'}</td>
+        <td data-label="Действия"><button class="btn btn-small btn-danger" data-delach="${a.id}" data-who="${escapeAttr(p ? getDisplayName(p) : a.user_id)}" data-title="${escapeAttr(a.title)}">Удалить</button></td>
       </tr>`;
     }).join('');
   }
@@ -1017,19 +1056,19 @@
     const { data: salaries, error } = await supabaseClient.from('salaries').select('*').order('created_at', { ascending: false });
     if (error) { tbody.innerHTML = `<tr><td colspan="5" class="empty-msg">Ошибка: ${escapeHtml(error.message)}</td></tr>`; return; }
     if (!salaries || salaries.length === 0) { tbody.innerHTML = '<tr><td colspan="5" class="empty-msg">Нет начислений.</td></tr>'; return; }
-    const counts = nameCounts();
+    const counts = nameCountsMap(allProfiles);
     tbody.innerHTML = salaries.map(s => {
       const p = allProfiles.find(x => x.id === s.user_id);
       const paid = s.status === 'Выплачено';
       const who = p ? `${escapeHtml(getDisplayName(p))}${idTag(p, counts)}` : 'Неизвестный';
       return `<tr>
-        <td>${who}</td>
-        <td>${formatMoney(s.amount)}</td>
-        <td>${escapeHtml(s.month)}</td>
-        <td style="color: ${paid ? 'var(--accent)' : 'var(--warn)'}; font-weight: 600;">${escapeHtml(s.status)}</td>
-        <td><div style="display:flex; gap:6px; flex-wrap:wrap;">
-          ${paid ? '' : `<button class="btn btn-small" data-paysal="${s.id}" data-who="${escapeHtml(p ? getDisplayName(p) : '')}" data-info="${escapeHtml(formatMoney(s.amount) + ', ' + s.month)}">✅ Выплачено</button>`}
-          <button class="btn btn-small btn-danger" data-delsal="${s.id}" data-who="${escapeHtml(p ? getDisplayName(p) : '')}" data-info="${escapeHtml(formatMoney(s.amount) + ', ' + s.month)}">Удалить</button>
+        <td data-label="Игрок">${who}</td>
+        <td data-label="Сумма">${formatMoney(s.amount)}</td>
+        <td data-label="Период">${escapeHtml(s.month)}</td>
+        <td data-label="Статус" style="color: ${paid ? 'var(--accent)' : 'var(--warn)'}; font-weight: 600;">${escapeHtml(s.status)}</td>
+        <td data-label="Действия"><div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
+          ${paid ? '' : `<button class="btn btn-small" data-paysal="${s.id}" data-who="${escapeAttr(p ? getDisplayName(p) : '')}" data-info="${escapeAttr(formatMoney(s.amount) + ', ' + s.month)}">✅ Выплачено</button>`}
+          <button class="btn btn-small btn-danger" data-delsal="${s.id}" data-who="${escapeAttr(p ? getDisplayName(p) : '')}" data-info="${escapeAttr(formatMoney(s.amount) + ', ' + s.month)}">Удалить</button>
         </div></td>
       </tr>`;
     }).join('');
@@ -1330,10 +1369,10 @@
     }
     if (!data || data.length === 0) { tbody.innerHTML = '<tr><td colspan="4" class="empty-msg">Записей пока нет.</td></tr>'; return; }
     tbody.innerHTML = data.map(r => `<tr>
-      <td style="white-space: nowrap;">${formatMsk(r.created_at)}</td>
-      <td>${escapeHtml(r.actor_name || '—')}</td>
-      <td>${escapeHtml(r.action)}</td>
-      <td class="log-details">${escapeHtml(r.details || '')}</td>
+      <td data-label="Время">${formatMsk(r.created_at)}</td>
+      <td data-label="Кто">${escapeHtml(r.actor_name || '—')}</td>
+      <td data-label="Действие">${escapeHtml(r.action)}</td>
+      <td data-label="Подробности" class="log-details">${escapeHtml(r.details || '')}</td>
     </tr>`).join('');
   }
 
@@ -1349,7 +1388,7 @@
       <div class="gallery-admin-item">
         <img src="${escapeHtml(img.image_url)}" alt="${escapeHtml(img.title)}" loading="lazy">
         <div class="cap" title="${escapeHtml(img.title)}">${escapeHtml(img.title)}</div>
-        <button class="btn btn-small btn-danger" data-delgal="${img.id}" data-url="${escapeHtml(img.image_url)}" data-title="${escapeHtml(img.title)}">Удалить</button>
+        <button class="btn btn-small btn-danger" data-delgal="${img.id}" data-url="${escapeAttr(img.image_url)}" data-title="${escapeAttr(img.title)}">Удалить</button>
       </div>`).join('');
   }
 
