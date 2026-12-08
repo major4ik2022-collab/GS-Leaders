@@ -127,6 +127,20 @@
 
   <div id="admin-content">
 
+    <!-- РАССЫЛКА В TELEGRAM -->
+    <div class="admin-section">
+      <h2>📢 Рассылка в Telegram</h2>
+      <form id="broadcast-form" onsubmit="sendBroadcast(event)">
+        <label for="broadcast-text">Текст сообщения (отправится всем, кто нажал /start у бота)</label>
+        <textarea id="broadcast-text" rows="3" placeholder="Например: Через 15 минут Баюм, все в Mumble!" required style="resize: vertical;"></textarea>
+        <div style="display: flex; gap: 10px; align-items: center;">
+          <button type="submit" class="btn btn-primary" id="broadcast-btn">📨 Отправить</button>
+          <span id="broadcast-status" class="hint" style="margin: 0;"></span>
+        </div>
+      </form>
+      <p class="hint">💡 Бот: <a href="https://t.me/GangSquadAlertBot" target="_blank">@GangSquadAlertBot</a>. Игроки должны нажать /start, чтобы получать уведомления.</p>
+    </div>
+
     <!-- ПАКИ -->
     <div class="admin-section">
       <h2>⚔️ Управление паками (КП)</h2>
@@ -194,7 +208,6 @@
         <button class="filter-btn" data-evfilter="all">Все</button>
       </div>
       
-      <!-- ВСЕГДА ВИДИМАЯ ПАНЕЛЬ ДЕЙСТВИЙ -->
       <div id="bulk-actions" style="display: flex; align-items: center; gap: 14px; margin-bottom: 10px; flex-wrap: wrap;">
         <label class="select-all" style="margin: 0; text-transform: none;"><input type="checkbox" id="select-all-events"> Выбрать все</label>
         <button class="btn btn-small" onclick="copySelectedEvents()">📋 Копировать выбранные на неделю</button>
@@ -369,7 +382,6 @@
   let usersLoading = false;
   let achPicker = null, salPicker = null, attPicker = null;
   let attEventId = null, attExisting = new Set();
-  let allGalleryLoaded = false;
 
   function canManage() { return currentRole === 'admin' || currentRole === 'pl'; }
   function requireManage() {
@@ -380,6 +392,50 @@
   const escapeLike = (s) => s.replace(/[\\%_]/g, (c) => '\\' + c);
   const shortId = (id) => String(id).slice(0, 6);
   const nameOf = (id) => { const p = allProfiles.find(x => x.id === id); return p ? getDisplayName(p) : 'неизвестный'; };
+
+  // ============================================
+  // РАССЫЛКА В TELEGRAM
+  // ============================================
+  async function sendBroadcast(e) {
+    e.preventDefault();
+    if (currentRole !== 'admin') { showToast('Только админ может делать рассылку!', 'error'); return; }
+    const text = $('broadcast-text').value.trim();
+    if (!text) { showToast('Введите текст сообщения', 'error'); return; }
+    if (!confirm(`Отправить это сообщение всем подписчикам бота?\n\n"${text}"`)) return;
+
+    const btn = $('broadcast-btn');
+    const statusEl = $('broadcast-status');
+    btn.disabled = true;
+    statusEl.textContent = 'Отправка...';
+
+    try {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (!session) throw new Error('Нет сессии');
+
+      // Вызываем нашу Edge-функцию
+      const res = await fetch('https://kvsnluhesrwyloxmlrkt.supabase.co/functions/v1/telegram-bot', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${session.access_token}` // передаем токен авторизации для безопасности
+        },
+        body: JSON.stringify({ broadcast: text })
+      });
+
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.error || 'Ошибка сервера');
+
+      statusEl.textContent = `✅ Отправлено: ${result.sent_count} чел.`;
+      showToast(`Рассылка завершена! Отправлено: ${result.sent_count}`, 'success');
+      $('broadcast-text').value = '';
+      logAction('Сделана рассылка в Telegram', text.slice(0, 100));
+    } catch (err) {
+      statusEl.textContent = '❌ Ошибка';
+      showToast('Ошибка рассылки: ' + err.message, 'error');
+    } finally {
+      btn.disabled = false;
+    }
+  }
 
   function setDefaultSalaryPeriod() {
     const input = document.getElementById('sal-month');
