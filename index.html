@@ -7,7 +7,7 @@
 <meta name="description" content="GANGSQUAD — активный клан Scryde x50. Прайм, осады, эпики, Mumble. Набор открыт.">
 <link rel="icon" type="image/png" href="logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Philosopher:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="common.js?v=8"></script>
 <style>
@@ -34,17 +34,15 @@
   #hero::before { content: ''; position: absolute; inset: 0; background: url('hero-bg.jpg') no-repeat center center; background-size: cover; opacity: 0.6; z-index: 0; -webkit-mask-image: linear-gradient(to right, #000 10%, transparent 80%); mask-image: linear-gradient(to right, #000 10%, transparent 80%); }
   #hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,13,11,0.1) 0%, rgba(10,13,11,0.9) 60%, var(--bg) 100%); z-index: 0; }
 
-  /* Контейнер для логотипа (по центру) */
   .hero-main-container { position: relative; z-index: 2; width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; display: flex; justify-content: flex-end; }
   
-  /* Логотип */
   .hero-heroside { text-align: right; max-width: 600px; margin-top: 1rem; }
   .hero-heroside h1 { font-size: clamp(2.2rem, 6vw, 3.8rem); }
   .tagline { color: var(--accent); letter-spacing: 0.25em; text-transform: uppercase; font-size: 0.85rem; margin: 0.4rem 0 0; }
   .sub { max-width: 500px; margin: 1.2rem 0 2rem auto; color: #a7bcb0; font-size: 1.05rem; }
   .server-badge { display: inline-block; padding: 0.3rem 1rem; border: 1px solid var(--border-strong); border-radius: 999px; font-size: 0.78rem; color: var(--accent); margin-bottom: 1.4rem; background: rgba(0, 0, 0, 0.5); }
 
-  /* БЛОК СОБЫТИЙ — ВЫРВАН ИЗ КОНТЕЙНЕРА И ПРИБИТ К СТЕНКЕ */
+  /* БЛОК СОБЫТИЙ (слева) */
   .hero-events { 
     position: absolute !important;
     top: 2rem !important;
@@ -60,7 +58,6 @@
   .hero-events-list::-webkit-scrollbar { width: 6px; }
   .hero-events-list::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
 
-  /* Карточка события */
   .event-mini-card { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--border-strong); border-left: 3px solid var(--accent); border-radius: 10px; padding: 10px 28px 10px 10px; position: relative; cursor: pointer; animation: bannerIn .3s ease-out; transition: background .2s; width: 100%; }
   .event-mini-card:hover { background: var(--surface-2); }
   .event-img { width: 56px; height: 56px; flex-shrink: 0; border-radius: 8px; overflow: hidden; }
@@ -146,6 +143,23 @@
   #back-to-top { position: fixed; bottom: 22px; right: 22px; z-index: 60; width: 46px; height: 46px; border-radius: 50%; background: var(--surface); border: 1px solid var(--border-strong); color: var(--accent); font-size: 1.3rem; cursor: pointer; display: none; align-items: center; justify-content: center; transition: .2s; }
   #back-to-top:hover { background: var(--accent); color: #000; }
   #back-to-top.visible { display: flex; }
+
+  /* КВИЗ */
+  .quiz-container { display: none; margin-top: 2rem; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px; padding: 1.5rem; box-shadow: 0 10px 30px rgba(0,0,0,0.5); animation: bannerIn 0.4s ease-out; }
+  .quiz-container.active { display: block; }
+  .quiz-step { display: none; }
+  .quiz-step.active { display: block; }
+  .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; }
+  .quiz-option { background: var(--surface-2); border: 1px solid var(--border); padding: 15px; border-radius: 8px; text-align: center; cursor: pointer; transition: .2s; font-weight: 600; color: var(--text); }
+  .quiz-option:hover { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
+  .quiz-input-group { margin-top: 15px; }
+  .quiz-input-group label { font-size: 0.8rem; color: var(--muted); }
+  .quiz-input-group input { margin: 5px 0 15px; padding: 12px; background: rgba(0,0,0,0.3); border: 1px solid var(--border); color: #fff; border-radius: 6px; width: 100%; }
+  .quiz-nav { display: flex; justify-content: space-between; margin-top: 20px; }
+  .quiz-result { text-align: center; }
+  .quiz-result h3 { color: var(--accent); font-size: 1.5rem; margin-bottom: 10px; }
+  .quiz-result .btn-send { width: 100%; max-width: 300px; margin: 20px auto 0; display: flex; }
+
   @media (max-width: 900px) {
     .hero-main-container { justify-content: center; }
     .hero-heroside { text-align: center; max-width: 100%; }
@@ -162,6 +176,7 @@
     nav a:last-child { border-bottom: none; }
     nav a.active { border-bottom-color: var(--border); }
     section { padding: 2.8rem 0; }
+    .quiz-options { grid-template-columns: 1fr; }
   }
   @media (max-width: 600px) {
     .boss-columns thead { display: none; }
@@ -226,7 +241,6 @@
 
 <main>
   <section id="hero">
-    <!-- События, вырванные из контейнера и прижатые к левой стенке -->
     <div class="hero-events" id="hero-events-wrap">
       <div class="hero-events-title">📅 Ближайшие события</div>
       <div class="hero-events-list" id="hero-events-list">
@@ -328,16 +342,61 @@
 
   <section id="join" class="container">
     <h2>Кого мы ищем и как вступить</h2>
+    <p class="lead">Пройди короткий тест и мы подберем для тебя лучший пак.</p>
     <div class="grid">
-      <div class="card join-card" role="button" tabindex="0" data-join="Соло-игрок" data-group="0">
-        <span class="icon">🗡️</span><h3>Соло-игрок</h3><p>Ищешь свой КП и хочешь играть в сильной команде, а не в одиночку.</p><span class="action-text">📩 Оформить заявку</span>
+      <div class="card join-card" role="button" tabindex="0" data-quiz="solo">
+        <span class="icon">🗡️</span><h3>Я один (Соло)</h3><p>Ищу свой КП и хочу играть в сильной команде.</p><span class="action-text">Пройти тест →</span>
       </div>
-      <div class="card join-card" role="button" tabindex="0" data-join="Мини-группа" data-group="1">
-        <span class="icon">🛡️</span><h3>Мини-группа (2–5)</h3><p>Вас несколько человек, и вы хотите влиться в клан вместе.</p><span class="action-text">📩 Оформить заявку</span>
+      <div class="card join-card" role="button" tabindex="0" data-quiz="group">
+        <span class="icon">🛡️</span><h3>Нас несколько (Пак)</h3><p>Мы сыгранная группа и хотим влиться в клан.</p><span class="action-text">Пройти тест →</span>
       </div>
-      <div class="card join-card" role="button" tabindex="0" data-join="Фулл-пак" data-group="1">
-        <span class="icon">⚔️</span><h3>Фулл-пак (6/9)</h3><p>Сыгранный состав 6+ человек с амбициями и готовностью к КМам.</p><span class="action-text">📩 Оформить заявку</span>
+    </div>
+
+    <!-- КВИЗ -->
+    <div class="quiz-container" id="quiz-container">
+      <div class="quiz-step active" id="quiz-step-1">
+        <h3>Шаг 1: Твоя роль</h3>
+        <div class="quiz-options">
+          <div class="quiz-option" onclick="quizNext(2, 'Роль: Соло-игрок')">Я ищу КП как соло-игрок</div>
+          <div class="quiz-option" onclick="quizNext(2, 'Роль: Мини-группа (2-5)')">Нас 2-5 человек</div>
+          <div class="quiz-option" onclick="quizNext(2, 'Роль: Фулл-пак (6+)')">Нас 6+ человек (Фулл-пак)</div>
+        </div>
+        <div class="quiz-nav"><span></span><button class="btn btn-small" onclick="closeQuiz()">Отмена</button></div>
       </div>
+
+      <div class="quiz-step" id="quiz-step-2">
+        <h3>Шаг 2: Класс</h3>
+        <div class="quiz-options">
+          <div class="quiz-option" onclick="quizNext(3, 'Класс: Воин/Танк')">⚔️ Воин / Танк</div>
+          <div class="quiz-option" onclick="quizNext(3, 'Класс: Лучник/Дагер')">🏹 Лучник / Дагер</div>
+          <div class="quiz-option" onclick="quizNext(3, 'Класс: Маг')">🪄 Маг</div>
+          <div class="quiz-option" onclick="quizNext(3, 'Класс: Хил/Бард')">✨ Хил / Бард</div>
+        </div>
+        <div class="quiz-nav"><button class="btn btn-small" onclick="quizBack(1)">← Назад</button><button class="btn btn-small" onclick="closeQuiz()">Отмена</button></div>
+      </div>
+
+      <div class="quiz-step" id="quiz-step-3">
+        <h3>Шаг 3: Твой прайм-тайм</h3>
+        <div class="quiz-options">
+          <div class="quiz-option" onclick="quizNext(4, 'Онлайн: Днём')">☀️ Играю днём</div>
+          <div class="quiz-option" onclick="quizNext(4, 'Онлайн: Вечером (20:00-23:00)')">🌙 Вечером (20:00-23:00)</div>
+          <div class="quiz-option" onclick="quizNext(4, 'Онлайн: Ночью')">🦉 Ночью</div>
+        </div>
+        <div class="quiz-nav"><button class="btn btn-small" onclick="quizBack(2)">← Назад</button><button class="btn btn-small" onclick="closeQuiz()">Отмена</button></div>
+      </div>
+
+      <div class="quiz-step" id="quiz-step-4">
+        <div class="quiz-result">
+          <h3>Отлично! Остался последний шаг.</h3>
+          <p style="color: var(--muted); margin-bottom: 15px;">Введи свой ник в игре, чтобы мы знали, кому писать.</p>
+          <div class="quiz-input-group">
+            <input type="text" id="quiz-nick" placeholder="Твой ник в игре...">
+          </div>
+          <button class="btn btn-primary" style="width: 100%;" onclick="finishQuiz()">📩 Отправить заявку</button>
+          <div class="quiz-nav" style="margin-top: 15px;"><button class="btn btn-small" onclick="quizBack(3)">← Назад</button></div>
+        </div>
+      </div>
+
     </div>
   </section>
 
@@ -507,6 +566,65 @@
   ['login-email', 'login-pass'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); }));
   ['reg-email', 'reg-pass'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') doRegister(); }));
 
+  // ============================================
+  // КВИЗ (Интерактивная форма)
+  // ============================================
+  let quizData = { role: '', class: '', time: '' };
+
+  document.querySelectorAll('[data-quiz]').forEach(card => {
+    card.addEventListener('click', () => {
+      const type = card.dataset.quiz;
+      quizData.role = type === 'solo' ? 'Соло-игрок' : 'Группа/Пак';
+      $('quiz-container').classList.add('active');
+      $('quiz-step-1').classList.add('active');
+      $('quiz-step-2').classList.remove('active');
+      $('quiz-step-3').classList.remove('active');
+      $('quiz-step-4').classList.remove('active');
+      document.getElementById('join').scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  function quizNext(step, data) {
+    if (step === 2) quizData.role = data;
+    if (step === 3) quizData.class = data;
+    if (step === 4) quizData.time = data;
+    
+    document.querySelectorAll('.quiz-step').forEach(el => el.classList.remove('active'));
+    $('quiz-step-' + step).classList.add('active');
+  }
+
+  function quizBack(step) {
+    document.querySelectorAll('.quiz-step').forEach(el => el.classList.remove('active'));
+    $('quiz-step-' + step).classList.add('active');
+  }
+
+  function closeQuiz() {
+    $('quiz-container').classList.remove('active');
+  }
+
+  function finishQuiz() {
+    const nick = $('quiz-nick').value.trim();
+    if (!nick) { showToast('Введите ник в игре', 'error'); return; }
+    
+    // Формируем текст для Telegram
+    const text = `Заявка в GangSquad (Квиз)\n\n` +
+                 `Ник: ${nick}\n` +
+                 `${quizData.role}\n` +
+                 `${quizData.class}\n` +
+                 `${quizData.time}`;
+    
+    // Открываем Telegram
+    window.open(`https://t.me/${TG_PL}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    
+    // Очищаем
+    $('quiz-nick').value = '';
+    closeQuiz();
+    showToast('Заявка сформирована! Отправьте её в Telegram.', 'success');
+  }
+
+  // ============================================
+  // МОДАЛКА (старая, на всякий случай)
+  // ============================================
   function openModal(type, isGroup, bossId) {
     $('modal-type-text').textContent = type;
     $('group-size-container').classList.toggle('hidden', !isGroup);
@@ -514,12 +632,6 @@
     $('joinModal').classList.add('active');
   }
   function closeModal() { $('joinModal').classList.remove('active'); }
-
-  document.querySelectorAll('.join-card').forEach(card => {
-    const open = () => openModal(card.dataset.join, card.dataset.group === '1');
-    card.addEventListener('click', open);
-    card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
-  });
 
   function sendToTG(e, who) {
     e.preventDefault();
@@ -535,6 +647,9 @@
     window.open(`https://t.me/${user}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
   }
 
+  // ============================================
+  // СОБЫТИЯ
+  // ============================================
   let eventsCache = [];
   let eventsKey = '';
   const dismissedEvents = new Set();
@@ -633,6 +748,9 @@
     $('stat-parties').textContent = allParties.length;
   }
 
+  // ============================================
+  // БОССЫ
+  // ============================================
   function bossStatusClass(state) { return state.isAlive ? 'alive' : (state.isSoon ? 'soon' : 'dead'); }
   function bossRowClass(state) { return state.isAlive ? 'is-alive' : (state.isSoon ? 'is-soon' : ''); }
 
@@ -684,6 +802,9 @@
     }, 1000);
   }
 
+  // ============================================
+  // ПАКИ
+  // ============================================
   let allParties = [], allProfiles = [], mainClassByUser = {};
   let partiesLoaded = false, showFreeAgents = false;
 
@@ -785,6 +906,9 @@
 
   $('party-search').addEventListener('input', debounce(renderParties, 200));
 
+  // ============================================
+  // ГАЛЕРЕЯ
+  // ============================================
   async function loadPublicGallery() {
     const container = $('public-gallery');
     const { data, error } = await supabaseClient.from('gallery').select('*').order('created_at', { ascending: false });
@@ -806,6 +930,9 @@
     }).join('');
   }
 
+  // ============================================
+  // ЗАПУСК
+  // ============================================
   document.addEventListener('DOMContentLoaded', () => {
     $('parties-list').innerHTML = skeleton(3, 190);
     $('public-gallery').innerHTML = skeleton(4, 230);
