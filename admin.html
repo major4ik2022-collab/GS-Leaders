@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Админ-панель — GangSquad</title>
 <link href="https://fonts.googleapis.com/css2?family=Philosopher:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=12">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="common.js?v=8"></script>
 <style>
@@ -59,7 +59,6 @@
 
   .log-details { color: var(--muted); font-size: 0.85em; word-break: break-word; }
 
-  /* ---------- Мобильные карточки для таблиц ---------- */
   @media (max-width: 800px) {
     body { padding: 10px; }
     .container { padding: 16px; }
@@ -68,7 +67,6 @@
   }
 
   @media (max-width: 700px) {
-    /* Универсальный превращатель таблиц в карточки */
     .table-container table thead { display: none; }
     .table-container table,
     .table-container tbody,
@@ -378,29 +376,18 @@
   const shortId = (id) => String(id).slice(0, 6);
   const nameOf = (id) => { const p = allProfiles.find(x => x.id === id); return p ? getDisplayName(p) : 'неизвестный'; };
 
-  // ============================================
-  // АВТОПОДСТАНОВКА ДАТЫ И ВРЕМЕНИ (МСК)
-  // ============================================
   function setDefaultSalaryPeriod() {
     const input = document.getElementById('sal-month');
-    if (!input || input.value) return; // Если админ уже что-то ввел вручную, не трогаем
-
-    // Берем текущее время по Москве (UTC+3)
+    if (!input || input.value) return;
     const nowMsk = new Date(Date.now() + 3 * 60 * 60 * 1000);
-
     const d = String(nowMsk.getUTCDate()).padStart(2, '0');
     const m = String(nowMsk.getUTCMonth() + 1).padStart(2, '0');
     const y = nowMsk.getUTCFullYear();
     const hh = String(nowMsk.getUTCHours()).padStart(2, '0');
     const mm = String(nowMsk.getUTCMinutes()).padStart(2, '0');
-
-    // Формат: ДД.ММ.ГГГГ ЧЧ:ММ
     input.value = `${d}.${m}.${y} ${hh}:${mm}`;
   }
 
-  // ============================================
-  // ТИПЫ СОБЫТИЙ
-  // ============================================
   const CASTLES = ['Глудио', 'Диона', 'Гирана', 'Орена', 'Адена', 'Иннадрила', 'Годдарда', 'Руна', 'Шутгарта'];
   const EVENT_GROUPS = [
     { label: '🐉 Эпические боссы', items: EPIC_BOSSES.map(b => ({ value: b.name, label: `${b.icon} ${b.name}`, time: b.time, window: 15, days: [b.day] })) },
@@ -469,9 +456,6 @@
     else $('event-desc').value = `Начало в ${slot.time} МСК.`;
   }
 
-  // ============================================
-  // ВЫБОР ИГРОКОВ С ПОИСКОМ (мульти или один)
-  // ============================================
   function idTag(p, counts) {
     return counts[getDisplayName(p).toLowerCase()] > 1
       ? `<span class="id-tag">#${shortId(p.id)}</span><span class="dup-tag">⚠ дубль</span>`
@@ -555,9 +539,6 @@
     if (attPicker) attPicker.render();
   }
 
-  // ============================================
-  // ВХОД
-  // ============================================
   async function checkAdmin() {
     try {
       const { data: { session } } = await supabaseClient.auth.getSession();
@@ -576,7 +557,7 @@
       buildEventTypeSelect();
       buildAchTemplates();
       setDefaultDateTime();
-      setDefaultSalaryPeriod(); // <--- Ставим текущую дату при загрузке
+      setDefaultSalaryPeriod();
       loadAllData();
       loadEventsAdmin();
       loadGalleryAdmin();
@@ -595,9 +576,6 @@
     await Promise.all([loadSalariesTable(), loadAchievementsAdmin()]);
   }
 
-  // ============================================
-  // ПАКИ + ИГРОКИ (общая загрузка)
-  // ============================================
   async function fetchPartiesAndProfiles() {
     if (usersLoading) return;
     usersLoading = true;
@@ -725,9 +703,6 @@
     fetchPartiesAndProfiles();
   }
 
-  // ============================================
-  // ДОБАВИТЬ В ПАК ПО НИКУ
-  // ============================================
   async function addMemberByNick(e) {
     e.preventDefault();
     if (!requireManage()) return;
@@ -781,9 +756,6 @@
     }
   }
 
-  // ============================================
-  // ТАБЛИЦА ИГРОКОВ
-  // ============================================
   function renderUsersTable() {
     const tbody = $('users-admin-list');
     const search = ($('user-search').value || '').toLowerCase().trim();
@@ -939,9 +911,6 @@
     loadAllData();
   }
 
-  // ============================================
-  // АЧИВКИ
-  // ============================================
   function buildAchTemplates() {
     $('ach-template').innerHTML = '<option value="">Свой вариант (ввести вручную)</option>' +
       ACHIEVEMENT_DEFAULTS.map((t, i) => `<option value="${i}">🏆 ${escapeHtml(t.title)}</option>`).join('');
@@ -1020,9 +989,6 @@
     loadAchievementsAdmin();
   });
 
-  // ============================================
-  // ЗАРПЛАТЫ
-  // ============================================
   async function awardSalary(e) {
     e.preventDefault();
     if (!requireManage()) return;
@@ -1041,7 +1007,7 @@
       showToast('Зарплата начислена!', 'success');
       logAction('Начислена зарплата', `${nameOf(userId)}: ${formatMoney(amount)}, ${month}, ${status}`);
       $('award-salary-form').reset();
-      setDefaultSalaryPeriod(); // <--- Возвращаем текущую дату после сброса формы
+      setDefaultSalaryPeriod();
       salPicker.clear();
       await loadSalariesTable();
     } catch (err) {
@@ -1094,9 +1060,6 @@
     loadSalariesTable();
   });
 
-  // ============================================
-  // СОБЫТИЯ
-  // ============================================
   async function loadEventsAdmin() {
     const list = $('events-admin-list');
     const { data, error } = await supabaseClient.from('events').select('*').order('event_date', { ascending: true });
@@ -1299,9 +1262,6 @@
     loadEventsAdmin();
   }
 
-  // ============================================
-  // ОТМЕТКА ПРИСУТСТВУЮЩИХ НА СОБЫТИИ
-  // ============================================
   async function openAttendanceModal(eventId) {
     if (!requireManage()) return;
     const ev = allEventsCache.find(x => x.id === eventId);
@@ -1357,9 +1317,6 @@
     }
   }
 
-  // ============================================
-  // ЖУРНАЛ ДЕЙСТВИЙ
-  // ============================================
   async function loadAuditLog() {
     const tbody = $('audit-table-body');
     const { data, error } = await supabaseClient.from('audit_log').select('*').order('created_at', { ascending: false }).limit(50);
@@ -1376,9 +1333,6 @@
     </tr>`).join('');
   }
 
-  // ============================================
-  // ГАЛЕРЕЯ
-  // ============================================
   async function loadGalleryAdmin() {
     const list = $('gallery-admin-list');
     const { data, error } = await supabaseClient.from('gallery').select('*').order('created_at', { ascending: false });
@@ -1447,9 +1401,6 @@
     loadGalleryAdmin();
   }
 
-  // ============================================
-  // ОБЩЕЕ
-  // ============================================
   ['editEventModal', 'renamePartyModal', 'attendanceModal'].forEach(id => {
     const el = $(id);
     el.addEventListener('mousedown', e => { if (e.target === el) el.classList.remove('active'); });
