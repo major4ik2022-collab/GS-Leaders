@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Админ-панель — GangSquad</title>
 <link href="https://fonts.googleapis.com/css2?family=Philosopher:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="common.js?v=8"></script>
 <style>
@@ -59,11 +59,36 @@
 
   .log-details { color: var(--muted); font-size: 0.85em; word-break: break-word; }
 
+  /* Стили для рассылки по пакам */
+  .party-broadcast-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+    align-items: flex-start;
+  }
+  .party-broadcast-row select {
+    margin: 0;
+    max-width: 250px;
+  }
+  .party-broadcast-row textarea {
+    margin: 0;
+    flex: 1;
+    resize: vertical;
+    min-height: 40px;
+  }
+  .party-broadcast-row button {
+    margin: 0;
+    white-space: nowrap;
+  }
+
   @media (max-width: 800px) {
     body { padding: 10px; }
     .container { padding: 16px; }
     .event-item { grid-template-columns: auto 1fr; }
     .event-actions { grid-column: 1 / -1; justify-content: flex-start; }
+    .party-broadcast-row { flex-direction: column; }
+    .party-broadcast-row select { max-width: 100%; }
+    .party-broadcast-row textarea { width: 100%; }
   }
 
   @media (max-width: 700px) {
@@ -127,18 +152,36 @@
 
   <div id="admin-content">
 
-    <!-- РАССЫЛКА В TELEGRAM -->
+    <!-- РАССЫЛКА В TELEGRAM (ВСЕМ ИЛИ ПАКУ) -->
     <div class="admin-section">
       <h2>📢 Рассылка в Telegram</h2>
+      
+      <!-- Всем -->
       <form id="broadcast-form" onsubmit="sendBroadcast(event)">
-        <label for="broadcast-text">Текст сообщения (отправится всем, кто нажал /start у бота)</label>
-        <textarea id="broadcast-text" rows="3" placeholder="Например: Через 15 минут Баюм, все в Mumble!" required style="resize: vertical;"></textarea>
+        <label for="broadcast-text">Всем подписчикам бота</label>
+        <textarea id="broadcast-text" rows="2" placeholder="Например: Через 15 минут Баюм, все в Mumble!" required style="resize: vertical; margin-bottom: 10px;"></textarea>
         <div style="display: flex; gap: 10px; align-items: center;">
-          <button type="submit" class="btn btn-primary" id="broadcast-btn">📨 Отправить</button>
+          <button type="submit" class="btn btn-primary" id="broadcast-btn">📨 Отправить всем</button>
           <span id="broadcast-status" class="hint" style="margin: 0;"></span>
         </div>
       </form>
-      <p class="hint">💡 Бот: <a href="https://t.me/GangSquadAlertBot" target="_blank">@GangSquadAlertBot</a>. Игроки должны нажать /start, чтобы получать уведомления.</p>
+
+      <hr style="border-color: var(--border); margin: 20px 0;">
+
+      <!-- Конкретному паку -->
+      <form id="party-broadcast-form" onsubmit="sendPartyBroadcastAdmin(event)">
+        <label for="broadcast-party-select">Написать конкретному паку</label>
+        <div class="party-broadcast-row">
+          <select id="broadcast-party-select" required>
+            <option value="">Выберите пак...</option>
+          </select>
+          <textarea id="party-broadcast-text" rows="2" placeholder="Текст сообщения..." required></textarea>
+          <button type="submit" class="btn btn-primary" id="party-broadcast-btn">Отправить паку</button>
+        </div>
+        <span id="party-broadcast-status" class="hint" style="margin: 0;"></span>
+      </form>
+
+      <p class="hint" style="margin-top: 15px;">💡 Бот: <a href="https://t.me/GangSquadAlertBot" target="_blank">@GangSquadAlertBot</a>. Игроки должны нажать /start, чтобы получать уведомления.</p>
     </div>
 
     <!-- ПАКИ -->
@@ -394,14 +437,14 @@
   const nameOf = (id) => { const p = allProfiles.find(x => x.id === id); return p ? getDisplayName(p) : 'неизвестный'; };
 
   // ============================================
-  // РАССЫЛКА В TELEGRAM
+  // РАССЫЛКИ В TELEGRAM
   // ============================================
   async function sendBroadcast(e) {
     e.preventDefault();
     if (currentRole !== 'admin') { showToast('Только админ может делать рассылку!', 'error'); return; }
     const text = $('broadcast-text').value.trim();
     if (!text) { showToast('Введите текст сообщения', 'error'); return; }
-    if (!confirm(`Отправить это сообщение всем подписчикам бота?\n\n"${text}"`)) return;
+    if (!confirm(`Отправить это сообщение ВСЕМ подписчикам бота?\n\n"${text}"`)) return;
 
     const btn = $('broadcast-btn');
     const statusEl = $('broadcast-status');
@@ -412,12 +455,11 @@
       const { data: { session } } = await supabaseClient.auth.getSession();
       if (!session) throw new Error('Нет сессии');
 
-      // Вызываем нашу Edge-функцию
       const res = await fetch('https://kvsnluhesrwyloxmlrkt.supabase.co/functions/v1/telegram-bot', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${session.access_token}` // передаем токен авторизации для безопасности
+          'Authorization': `Bearer ${session.access_token}`
         },
         body: JSON.stringify({ broadcast: text })
       });
@@ -428,7 +470,54 @@
       statusEl.textContent = `✅ Отправлено: ${result.sent_count} чел.`;
       showToast(`Рассылка завершена! Отправлено: ${result.sent_count}`, 'success');
       $('broadcast-text').value = '';
-      logAction('Сделана рассылка в Telegram', text.slice(0, 100));
+      logAction('Сделана рассылка в Telegram (всем)', text.slice(0, 100));
+    } catch (err) {
+      statusEl.textContent = '❌ Ошибка';
+      showToast('Ошибка рассылки: ' + err.message, 'error');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function sendPartyBroadcastAdmin(e) {
+    e.preventDefault();
+    if (currentRole !== 'admin') { showToast('Только админ может делать рассылку!', 'error'); return; }
+    
+    const partyId = $('broadcast-party-select').value;
+    const text = $('party-broadcast-text').value.trim();
+    if (!partyId) { showToast('Выберите пак', 'error'); return; }
+    if (!text) { showToast('Введите текст сообщения', 'error'); return; }
+
+    const btn = $('party-broadcast-btn');
+    const statusEl = $('party-broadcast-status');
+    btn.disabled = true;
+    statusEl.textContent = 'Отправка...';
+
+    try {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (!session) throw new Error('Нет сессии');
+
+      const res = await fetch('https://kvsnluhesrwyloxmlrkt.supabase.co/functions/v1/telegram-bot', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${session.access_token}`
+        },
+        body: JSON.stringify({ 
+          broadcast_party: { 
+            party_id: parseInt(partyId), 
+            text: text 
+          } 
+        })
+      });
+
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.error || 'Ошибка сервера');
+
+      statusEl.textContent = `✅ Отправлено: ${result.sent_count} чел.`;
+      showToast(`Сообщение отправлено ${result.sent_count} участникам пака!`, 'success');
+      $('party-broadcast-text').value = '';
+      logAction('Сделана рассылка в Telegram (пак)', text.slice(0, 100));
     } catch (err) {
       statusEl.textContent = '❌ Ошибка';
       showToast('Ошибка рассылки: ' + err.message, 'error');
@@ -635,6 +724,14 @@
   async function loadAllData() {
     await fetchPartiesAndProfiles();
     await Promise.all([loadSalariesTable(), loadAchievementsAdmin()]);
+    // Заполняем выпадающий список паков для рассылки
+    fillBroadcastPartySelect();
+  }
+
+  function fillBroadcastPartySelect() {
+    const sel = $('broadcast-party-select');
+    sel.innerHTML = '<option value="">Выберите пак...</option>' +
+      allParties.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
   }
 
   async function fetchPartiesAndProfiles() {
@@ -656,6 +753,7 @@
       renderParties();
       renderPickers();
       renderUsersTable();
+      fillBroadcastPartySelect(); // обновить список паков
     } catch (e) {
       console.error(e);
       showToast('Ошибка загрузки данных: ' + e.message, 'error');
