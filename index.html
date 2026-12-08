@@ -29,20 +29,12 @@
   .header-actions { display: flex; gap: 10px; align-items: center; }
   .burger { display: none; background: transparent; border: 1px solid var(--border-strong); color: var(--accent); font-size: 1.3rem; line-height: 1; padding: 6px 12px; border-radius: 6px; cursor: pointer; }
 
-  /* ---------- Hero с событиями слева ---------- */
-  #hero { position: relative; padding: 3.5rem 0 3rem; min-height: 78vh; display: flex; align-items: center; overflow: hidden; }
+  /* ---------- Hero (события слева, лого справа) ---------- */
+  #hero { position: relative; padding: 3.5rem 0 3rem; display: flex; align-items: flex-start; overflow: hidden; }
   #hero::before { content: ''; position: absolute; inset: 0; background: url('hero-bg.jpg') no-repeat left center; background-size: cover; opacity: 0.6; z-index: 0; -webkit-mask-image: linear-gradient(to right, #000 30%, transparent 90%); mask-image: linear-gradient(to right, #000 30%, transparent 90%); }
   #hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,13,11,0.1) 0%, rgba(10,13,11,0.9) 60%, var(--bg) 100%); z-index: 0; }
   #hero .container { position: relative; z-index: 2; }
 
-  .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 2rem; align-items: center; }
-  .hero-events { min-width: 0; }
-  .hero-events-title { font-size: 1.05rem; margin-bottom: 0.8rem; color: var(--accent); display: flex; align-items: center; gap: 8px; }
-  .hero-events-list { display: flex; flex-direction: column; gap: 10px; max-height: 70vh; overflow-y: auto; padding-right: 4px; }
-  .hero-events-list::-webkit-scrollbar { width: 6px; }
-  .hero-events-list::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
-
-  .hero-heroside { text-align: right; display: flex; flex-direction: column; align-items: flex-end; padding-right: 2%; }
   .hero-heroside h1 { font-size: clamp(2.2rem, 6vw, 3.8rem); }
   .tagline { color: var(--accent); letter-spacing: 0.25em; text-transform: uppercase; font-size: 0.85rem; margin: 0.4rem 0 0; }
   .sub { max-width: 500px; margin: 1.2rem 0 2rem; color: #a7bcb0; font-size: 1.05rem; }
@@ -55,21 +47,6 @@
 
   /* ---------- Сетки ---------- */
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.2rem; }
-
-  /* ---------- Карточки событий (используются и в hero, и в секции) ---------- */
-  .event-mini-card { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--border-strong); border-left: 3px solid var(--accent); border-radius: 10px; padding: 10px 28px 10px 10px; position: relative; cursor: pointer; animation: bannerIn .3s ease-out; transition: background .2s; }
-  .event-mini-card:hover { background: var(--surface-2); }
-  .event-img { width: 56px; height: 56px; flex-shrink: 0; border-radius: 8px; overflow: hidden; }
-  .event-img .boss-img, .event-img .boss-img-fallback { width: 56px; height: 56px; }
-  .event-body { min-width: 0; display: flex; flex-direction: column; gap: 2px; flex: 1; }
-  .event-title { color: #fff; font-weight: 600; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .event-date { color: var(--muted); font-size: 0.72rem; }
-  .event-timer { font-family: 'Courier New', monospace; color: #ff8a5a; font-weight: 700; font-size: 0.82rem; }
-  .event-timer.alive { color: var(--accent); }
-  .event-close { position: absolute; top: 4px; right: 6px; color: var(--muted); background: transparent; border: none; cursor: pointer; font-size: 1.1rem; line-height: 1; padding: 2px 6px; }
-  .event-close:hover { color: var(--danger); }
-
-  @keyframes bannerIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
 
   /* ---------- Боссы ---------- */
   .boss-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start; }
@@ -153,14 +130,11 @@
   #back-to-top:hover { background: var(--accent); color: #000; }
   #back-to-top.visible { display: flex; }
 
-  /* ---------- Адаптивность ---------- */
+  /* ---------- Адаптивность (только то, что не в style.css) ---------- */
   @media (max-width: 900px) {
-    #hero { padding: 2.5rem 0 2rem; min-height: auto; }
+    #hero { padding: 2.5rem 0 2rem; }
     #hero::before { -webkit-mask-image: linear-gradient(to bottom, #000 20%, transparent 80%); mask-image: linear-gradient(to bottom, #000 20%, transparent 80%); opacity: 0.3; }
     #hero::after { background: linear-gradient(180deg, rgba(10,13,11,0.5) 0%, rgba(10,13,11,0.9) 60%, var(--bg) 100%); }
-    .hero-grid { grid-template-columns: 1fr; gap: 1.5rem; }
-    .hero-heroside { text-align: center; align-items: center; padding-right: 0; }
-    .hero-events-list { max-height: none; overflow: visible; }
     .boss-columns { grid-template-columns: 1fr; gap: 2rem; }
   }
   @media (max-width: 820px) {
@@ -238,7 +212,7 @@
   <section id="hero">
     <div class="container">
       <div class="hero-grid">
-        <!-- Слева: ближайшие события -->
+        <!-- Слева: ближайшие события (в левом верхнем углу на ПК) -->
         <div class="hero-events" id="hero-events-wrap">
           <div class="hero-events-title">📅 Ближайшие события</div>
           <div class="hero-events-list" id="hero-events-list">
@@ -426,7 +400,6 @@
     $('back-to-top').classList.toggle('visible', window.scrollY > 600);
   }, { passive: true });
 
-  // Подсветка пункта меню для секции, которая сейчас на экране
   function initNavSpy() {
     if (!('IntersectionObserver' in window)) return;
     const links = Array.from(document.querySelectorAll('#main-nav a'));
@@ -455,7 +428,7 @@
   });
 
   // ============================================
-  // MUMBLE (пароль из таблицы site_settings, только для вошедших)
+  // MUMBLE
   // ============================================
   function renderMumble(state) {
     $('mumble-host').textContent = MUMBLE.host;
@@ -863,7 +836,6 @@
   // ЗАПУСК
   // ============================================
   document.addEventListener('DOMContentLoaded', () => {
-    // скелетоны, пока грузятся данные
     $('parties-list').innerHTML = skeleton(3, 190);
     $('public-gallery').innerHTML = skeleton(4, 230);
 
