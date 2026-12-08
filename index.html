@@ -7,7 +7,7 @@
 <meta name="description" content="GANGSQUAD — активный клан Scryde x50. Прайм, осады, эпики, Mumble. Набор открыт.">
 <link rel="icon" type="image/png" href="logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Philosopher:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="common.js?v=8"></script>
 <style>
@@ -31,7 +31,7 @@
 
   /* ---------- Hero ---------- */
   #hero { position: relative; padding: 2rem 0 3rem 0; display: block; overflow: hidden; min-height: 80vh; }
-  #hero::before { content: ''; position: absolute; inset: 0; background: url('hero-bg.jpg') no-repeat center center; background-size: cover; opacity: 0.6; z-index: 0; -webkit-mask-image: linear-gradient(to right, #000 10%, transparent 80%); mask-image: linear-gradient(to right, #000 10%, transparent 80%); }
+  #hero::before { content: ''; position: absolute; inset: 0; background: url('hero-bg.jpg') no-repeat center center; background-size: cover; opacity: 0.6; z-index: 0; -webkit-mask-image: linear-gradient(to right, #000 10%, transparent 80%); mask-image: linear-gradient(to right, #000 10%, transparent 80%); will-change: transform; }
   #hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,13,11,0.1) 0%, rgba(10,13,11,0.9) 60%, var(--bg) 100%); z-index: 0; }
 
   .hero-main-container { position: relative; z-index: 2; width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; display: flex; justify-content: flex-end; }
@@ -41,6 +41,11 @@
   .tagline { color: var(--accent); letter-spacing: 0.25em; text-transform: uppercase; font-size: 0.85rem; margin: 0.4rem 0 0; }
   .sub { max-width: 500px; margin: 1.2rem 0 2rem auto; color: #a7bcb0; font-size: 1.05rem; }
   .server-badge { display: inline-block; padding: 0.3rem 1rem; border: 1px solid var(--border-strong); border-radius: 999px; font-size: 0.78rem; color: var(--accent); margin-bottom: 1.4rem; background: rgba(0, 0, 0, 0.5); }
+
+  /* Кнопка с анимацией */
+  .btn-glow { position: relative; overflow: hidden; transition: all 0.3s ease; }
+  .btn-glow::after { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(57,255,20,0.4) 0%, transparent 60%); opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+  .btn-glow:hover::after { opacity: 1; }
 
   /* БЛОК СОБЫТИЙ (слева) */
   .hero-events { position: absolute !important; top: 2rem !important; left: 2rem !important; z-index: 10 !important; max-width: 340px; width: 100%; display: flex; flex-direction: column; }
@@ -60,6 +65,14 @@
   .event-timer.alive { color: var(--accent); }
   .event-close { position: absolute; top: 4px; right: 6px; color: var(--muted); background: transparent; border: none; cursor: pointer; font-size: 1.1rem; line-height: 1; padding: 2px 6px; }
   .event-close:hover { color: var(--danger); }
+
+  /* ---------- Уведомление за 2 часа ---------- */
+  #alert-banner { position: fixed; top: 70px; right: 20px; z-index: 1000; background: var(--surface); border: 1px solid var(--accent); border-left: 4px solid var(--accent); border-radius: 8px; padding: 12px 18px; box-shadow: 0 5px 20px rgba(0,0,0,0.5); animation: slideIn 0.3s ease-out; max-width: 300px; display: none; }
+  #alert-banner.show { display: block; }
+  #alert-banner strong { color: var(--accent); display: block; margin-bottom: 4px; }
+  #alert-banner p { color: var(--text); font-size: 0.9rem; margin: 0; }
+  #alert-banner .close-alert { position: absolute; top: 4px; right: 8px; color: var(--muted); cursor: pointer; font-size: 1.2rem; background: none; border: none; }
+  @keyframes slideIn { from { transform: translateX(120%); } to { transform: translateX(0); } }
 
   /* ---------- Остальные стили ---------- */
   #stats { padding: 2rem 0 0; }
@@ -99,15 +112,39 @@
   .agent-card strong { color: #fff; }
   .agent-card span { color: var(--muted); font-size: 0.85em; }
   .grid-msg { grid-column: 1 / -1; text-align: center; color: var(--muted); }
-  #public-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
-  .gallery-item { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; color: inherit; transition: border-color .2s; }
-  .gallery-item:hover { border-color: var(--border-strong); color: inherit; }
-  .gallery-item img { width: 100%; height: 180px; object-fit: cover; display: block; transition: transform .3s; }
-  .gallery-item:hover img { transform: scale(1.03); }
+  
+  /* Топ-3 по КМ */
+  .top-km-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 20px; }
+  .top-km-card { background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 10px; padding: 15px; text-align: center; position: relative; }
+  .top-km-card .rank { font-size: 2rem; font-weight: 700; color: var(--accent); opacity: 0.5; position: absolute; top: 5px; left: 10px; }
+  .top-km-card .avatar { width: 50px; height: 50px; background: var(--accent-dim); border-radius: 50%; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: var(--accent); }
+  .top-km-card h4 { color: #fff; margin: 0 0 5px; font-size: 1rem; }
+  .top-km-card .km-count { color: var(--accent); font-weight: 700; font-size: 1.2rem; }
+
+  /* Галерея */
+  #public-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+  .gallery-item { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; color: inherit; transition: border-color .2s, transform .2s; cursor: pointer; }
+  .gallery-item:hover { border-color: var(--border-strong); transform: translateY(-3px); }
+  .gallery-item img { width: 100%; height: 150px; object-fit: cover; display: block; transition: transform .3s; }
+  .gallery-item:hover img { transform: scale(1.05); }
   .gallery-thumb { overflow: hidden; }
-  .gallery-caption { padding: 12px; text-align: center; }
-  .gallery-caption strong { color: #fff; font-size: 0.9rem; }
-  .gallery-caption small { display: block; color: var(--accent); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px; }
+  .gallery-caption { padding: 10px; text-align: center; }
+  .gallery-caption strong { color: #fff; font-size: 0.85rem; }
+  
+  /* Лайтбокс */
+  #lightbox { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 9999; align-items: center; justify-content: center; flex-direction: column; padding: 20px; }
+  #lightbox.active { display: flex; }
+  #lightbox img { max-width: 90vw; max-height: 80vh; object-fit: contain; border-radius: 8px; }
+  #lightbox .lb-close { position: absolute; top: 20px; right: 30px; color: #fff; font-size: 2rem; cursor: pointer; background: none; border: none; }
+  #lightbox .lb-caption { color: #fff; margin-top: 15px; font-size: 1.1rem; }
+
+  /* Лента активности */
+  .activity-feed { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 15px; margin-bottom: 20px; max-height: 200px; overflow-y: auto; }
+  .activity-item { display: flex; gap: 10px; font-size: 0.85rem; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .activity-item:last-child { border-bottom: none; }
+  .activity-item .time { color: var(--muted); white-space: nowrap; }
+  .activity-item .text { color: var(--text); }
+
   .mumble-block { background: var(--surface); border: 1px solid var(--border-strong); border-left: 4px solid var(--accent); border-radius: 10px; padding: 1.6rem; }
   .mumble-line { margin-bottom: 0.5rem; font-size: 0.95rem; }
   .mumble-line strong { color: var(--accent); font-weight: 600; }
@@ -158,6 +195,7 @@
     .boss-columns { grid-template-columns: 1fr; gap: 2rem; }
     #hero { min-height: auto; padding-bottom: 2rem; padding-top: 18rem; }
     .hero-events { position: relative !important; top: 0 !important; left: 0 !important; max-width: 100%; margin-bottom: 2rem; }
+    .top-km-grid { grid-template-columns: 1fr; }
   }
   @media (max-width: 820px) {
     .burger { display: inline-block; }
@@ -204,6 +242,20 @@
   </div>
 </header>
 
+<!-- Всплывающее уведомление за 2 часа -->
+<div id="alert-banner">
+  <button class="close-alert" onclick="document.getElementById('alert-banner').classList.remove('show')">&times;</button>
+  <strong>⚔️ Скоро событие!</strong>
+  <p id="alert-text"></p>
+</div>
+
+<!-- Лайтбокс -->
+<div id="lightbox">
+  <button class="lb-close" onclick="closeLightbox()">&times;</button>
+  <img src="" alt="" id="lb-img">
+  <div class="lb-caption" id="lb-caption"></div>
+</div>
+
 <button id="back-to-top" onclick="window.scrollTo({top:0, behavior:'smooth'})" title="Наверх" aria-label="Наверх">↑</button>
 
 <div class="modal-overlay" id="authModal">
@@ -247,7 +299,7 @@
         <h1>GANGSQUAD</h1>
         <p class="tagline">Сила в единстве</p>
         <p class="sub">Организованный клан с чётким праймом, живым общением в Mumble и обязательным участием в осадах и эпиках. Помогаем новичкам и ценим командную игру.</p>
-        <a href="#epics" class="btn btn-primary" style="padding: 0.9rem 2.2rem; font-size: 1.05rem;">⏱️ Таймеры эпиков</a>
+        <a href="#epics" class="btn btn-primary btn-glow" style="padding: 0.9rem 2.2rem; font-size: 1.05rem;">⏱️ Таймеры эпиков</a>
       </div>
     </div>
   </section>
@@ -257,6 +309,20 @@
       <div class="stat-tile"><div class="num" id="stat-players">—</div><div class="lbl">Игроков в клане</div></div>
       <div class="stat-tile"><div class="num" id="stat-parties">—</div><div class="lbl">Паков (КП)</div></div>
       <div class="stat-tile" style="grid-column: span 2; min-width: 240px;"><div class="num small" id="stat-next-num">—</div><div class="lbl" id="stat-next-lbl">Ближайшее событие</div></div>
+    </div>
+  </section>
+
+  <section id="activity" class="container">
+    <h2>⚡ Лента активности</h2>
+    <div class="activity-feed" id="activity-feed">
+      <p class="empty-msg">Загрузка...</p>
+    </div>
+  </section>
+
+  <section id="top-km" class="container">
+    <h2>🏆 Лучшие бойцы (Топ-3 по КМ)</h2>
+    <div class="top-km-grid" id="top-km-grid">
+      <p class="empty-msg">Загрузка...</p>
     </div>
   </section>
 
@@ -318,6 +384,7 @@
     <h2>📸 Наша галерея</h2>
     <p class="lead">Яркие моменты из жизни клана: осады, замесы и убийства эпиков.</p>
     <div id="public-gallery"></div>
+    <button class="btn btn-small" id="show-all-gallery-btn" style="margin-top: 15px; display: none;" onclick="loadAllGallery()">Показать все фото</button>
   </section>
 
   <section id="mumble" class="container">
@@ -444,6 +511,10 @@
 
   window.addEventListener('scroll', () => {
     $('back-to-top').classList.toggle('visible', window.scrollY > 600);
+    // Параллакс для hero
+    const heroBg = document.querySelector('#hero::before');
+    const scrollY = window.scrollY;
+    document.querySelector('#hero').style.setProperty('--scroll', scrollY + 'px');
   }, { passive: true });
 
   function initNavSpy() {
@@ -609,7 +680,7 @@
   }
 
   // ============================================
-  // МОДАЛКА (старая)
+  // МОДАЛКА
   // ============================================
   function openModal(type, isGroup, bossId) {
     $('modal-type-text').textContent = type;
@@ -634,11 +705,10 @@
   }
 
   // ============================================
-  // АВТОГЕНЕРАЦИЯ СОБЫТИЙ (ЗА 2 ЧАСА)
+  // АВТОГЕНЕРАЦИЯ СОБЫТИЙ
   // ============================================
   async function autoGenerateEvents() {
     try {
-      // Получаем все события из базы
       const { data: dbEvents, error } = await supabaseClient.from('events').select('*');
       if (error) throw error;
 
@@ -646,16 +716,14 @@
       const TWO_HOURS = 2 * 60 * 60 * 1000;
       const eventsToInsert = [];
 
-      // Проверяем эпических боссов
       EPIC_BOSSES.forEach(boss => {
         const nextRespawn = getNextRespawn(boss.day, boss.time);
         const timeLeft = nextRespawn - now;
 
-        // Если до босса меньше 2 часов и его нет в базе
         if (timeLeft > 0 && timeLeft <= TWO_HOURS) {
           const exists = dbEvents.some(ev => 
             ev.title === boss.name && 
-            Math.abs(new Date(ev.event_date).getTime() - nextRespawn) < 60000 // проверяем совпадение времени
+            Math.abs(new Date(ev.event_date).getTime() - nextRespawn) < 60000
           );
           if (!exists) {
             eventsToInsert.push({
@@ -668,7 +736,6 @@
         }
       });
 
-      // Проверяем ежедневных боссов
       DAILY_BOSSES.forEach(boss => {
         const nextRespawn = getNextRespawn(boss.day, boss.time);
         const timeLeft = nextRespawn - now;
@@ -689,31 +756,28 @@
         }
       });
 
-      // Если есть что добавлять — добавляем в базу
       if (eventsToInsert.length > 0) {
         const { error: insError } = await supabaseClient.from('events').insert(eventsToInsert);
         if (insError) throw insError;
         console.log('Автоматически созданы события:', eventsToInsert.map(e => e.title).join(', '));
       }
-
     } catch (err) {
       console.error('Ошибка автогенерации событий:', err);
     }
   }
 
   // ============================================
-  // СОБЫТИЯ (Отображение)
+  // СОБЫТИЯ
   // ============================================
   let eventsCache = [];
   let eventsKey = '';
   const dismissedEvents = new Set();
   const HERO_EVENTS_LIMIT = 8;
+  let alertShown = false;
 
   async function loadEventsBanner() {
-    // Сначала запускаем автогенерацию
     await autoGenerateEvents();
 
-    // Теперь загружаем события
     try {
       const { data, error } = await supabaseClient.from('events').select('*').order('event_date', { ascending: true });
       if (error) throw error;
@@ -724,6 +788,7 @@
     }
     eventsKey = '';
     renderEvents();
+    checkAlertBanner();
   }
 
   function visibleHeroEvents() {
@@ -768,6 +833,24 @@
       el.textContent = t.text;
       el.classList.toggle('alive', t.alive);
     });
+  }
+
+  // Уведомление за 2 часа
+  function checkAlertBanner() {
+    if (alertShown) return;
+    const now = Date.now();
+    const TWO_HOURS = 2 * 60 * 60 * 1000;
+    const upcoming = eventsCache.find(ev => {
+      const ts = new Date(ev.event_date).getTime();
+      return ts - now > 0 && ts - now <= TWO_HOURS;
+    });
+    if (upcoming) {
+      const t = eventTimerText(new Date(upcoming.event_date).getTime());
+      $('alert-text').textContent = `${upcoming.title} — ${t.text}`;
+      $('alert-banner').classList.add('show');
+      alertShown = true;
+      setTimeout(() => { $('alert-banner').classList.remove('show'); }, 15000);
+    }
   }
 
   $('hero-events-list').addEventListener('click', e => {
@@ -879,7 +962,7 @@
     try {
       const [p, pr, tw] = await Promise.all([
         supabaseClient.from('parties').select('*').order('name'),
-        supabaseClient.from('profiles').select('id, ingame_name, username, party_id, role'),
+        supabaseClient.from('profiles').select('id, ingame_name, username, party_id, role, km_visits'),
         supabaseClient.from('twinks').select('user_id, class, is_main')
       ]);
       if (p.error) throw p.error;
@@ -893,10 +976,33 @@
       partiesLoaded = true;
       updatePartyStats();
       renderParties();
+      renderTopKM();
     } catch (e) {
       console.error(e);
       container.innerHTML = `<p class="grid-msg" style="color: var(--danger);">Ошибка загрузки паков: ${escapeHtml(e.message)}</p>`;
     }
+  }
+
+  // Топ-3 по КМ
+  function renderTopKM() {
+    const container = $('top-km-grid');
+    const sorted = allProfiles
+      .filter(p => p.km_visits > 0 && p.ingame_name)
+      .sort((a, b) => (b.km_visits || 0) - (a.km_visits || 0))
+      .slice(0, 3);
+    
+    if (sorted.length === 0) {
+      container.innerHTML = '<p class="empty-msg">Пока нет данных по КМ.</p>';
+      return;
+    }
+    container.innerHTML = sorted.map((p, i) => `
+      <div class="top-km-card">
+        <div class="rank">#${i + 1}</div>
+        <div class="avatar">${getClassIcon(mainClassByUser[p.id]) || '❓'}</div>
+        <h4>${escapeHtml(getDisplayName(p))}</h4>
+        <div class="km-count">${p.km_visits} КМ</div>
+      </div>
+    `).join('');
   }
 
   function renderParties() {
@@ -967,25 +1073,88 @@
   // ============================================
   // ГАЛЕРЕЯ
   // ============================================
+  let galleryLoaded = false;
+
   async function loadPublicGallery() {
     const container = $('public-gallery');
-    const { data, error } = await supabaseClient.from('gallery').select('*').order('created_at', { ascending: false });
+    const { data, error } = await supabaseClient.from('gallery').select('*').order('created_at', { ascending: false }).limit(4);
     if (error || !data || data.length === 0) {
       container.innerHTML = '<p class="grid-msg">В галерее пока нет фото.</p>';
+      $('show-all-gallery-btn').style.display = 'none';
       return;
     }
-    container.innerHTML = data.map(img => {
+    renderGalleryItems(data);
+    $('show-all-gallery-btn').style.display = 'inline-block';
+    galleryLoaded = true;
+  }
+
+  async function loadAllGallery() {
+    const container = $('public-gallery');
+    const { data, error } = await supabaseClient.from('gallery').select('*').order('created_at', { ascending: false });
+    if (error || !data) return;
+    renderGalleryItems(data);
+    $('show-all-gallery-btn').style.display = 'none';
+  }
+
+  function renderGalleryItems(items) {
+    const container = $('public-gallery');
+    container.innerHTML = items.map(img => {
       const hasVideo = img.video_url && /^https?:\/\//i.test(img.video_url);
-      const inner = `
-        <div class="gallery-thumb"><img src="${escapeHtml(img.image_url)}" alt="${escapeHtml(img.title)}" loading="lazy"></div>
-        <div class="gallery-caption">
-          <strong>${escapeHtml(img.title)}</strong>
-          ${hasVideo ? '<small>▶ Смотреть видео</small>' : ''}
+      return `
+        <div class="gallery-item" data-img="${escapeAttr(img.image_url)}" data-title="${escapeAttr(img.title)}">
+          <div class="gallery-thumb"><img src="${escapeHtml(img.image_url)}" alt="${escapeHtml(img.title)}" loading="lazy"></div>
+          <div class="gallery-caption"><strong>${escapeHtml(img.title)}</strong></div>
         </div>`;
-      return hasVideo
-        ? `<a class="gallery-item" href="${escapeHtml(img.video_url)}" target="_blank" rel="noopener noreferrer">${inner}</a>`
-        : `<div class="gallery-item">${inner}</div>`;
     }).join('');
+  }
+
+  $('public-gallery').addEventListener('click', e => {
+    const item = e.target.closest('.gallery-item');
+    if (!item) return;
+    openLightbox(item.dataset.img, item.dataset.title);
+  });
+
+  function openLightbox(url, title) {
+    $('lb-img').src = url;
+    $('lb-caption').textContent = title;
+    $('lightbox').classList.add('active');
+  }
+  function closeLightbox() {
+    $('lightbox').classList.remove('active');
+  }
+  $('lightbox').addEventListener('click', e => {
+    if (e.target === $('lightbox') || e.target.classList.contains('lb-close')) closeLightbox();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeLightbox();
+  });
+
+  // ============================================
+  // ЛЕНТА АКТИВНОСТИ
+  // ============================================
+  async function loadActivityFeed() {
+    const feed = $('activity-feed');
+    try {
+      // Берем последние события из audit_log (если есть)
+      const { data, error } = await supabaseClient.from('audit_log')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(5);
+      
+      if (error || !data || data.length === 0) {
+        feed.innerHTML = '<p class="empty-msg">Сейчас все спокойно, готовимся к КМу.</p>';
+        return;
+      }
+      
+      feed.innerHTML = data.map(item => `
+        <div class="activity-item">
+          <span class="time">${formatMsk(item.created_at, { timeStyle: 'short' })}</span>
+          <span class="text">${escapeHtml(item.actor_name || 'Система')}: ${escapeHtml(item.action)}</span>
+        </div>
+      `).join('');
+    } catch (e) {
+      feed.innerHTML = '<p class="empty-msg">Сейчас все спокойно, готовимся к КМу.</p>';
+    }
   }
 
   // ============================================
@@ -1002,6 +1171,7 @@
     loadParties();
     loadEventsBanner();
     loadPublicGallery();
+    loadActivityFeed();
     setInterval(loadEventsBanner, 5 * 60 * 1000);
   });
 </script>
