@@ -6,9 +6,9 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Личный кабинет — GangSquad</title>
 <link href="https://fonts.googleapis.com/css2?family=Philosopher:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=8">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="common.js?v=6"></script>
+<script src="common.js?v=8"></script>
 <style>
   body { padding: 20px; }
   .container { max-width: 1000px; margin: 0 auto; }
@@ -496,7 +496,7 @@
     if (!data || data.length === 0) { list.innerHTML = '<p class="empty-msg">Пока нет начислений.</p>'; return; }
     list.innerHTML = data.map(s => `
       <div class="info-card sal">
-        <h4>💰 ${Number(s.amount).toLocaleString('ru-RU')} adena</h4>
+        <h4>💰 ${formatMoney(s.amount)} adena</h4>
         <p>${escapeHtml(s.month)} · Статус: ${escapeHtml(s.status)}</p>
         <p class="meta">${s.created_at ? formatMsk(s.created_at, { dateStyle: 'medium', timeStyle: undefined }) : ''}</p>
       </div>`).join('');
@@ -520,13 +520,17 @@
   function renderEvents() {
     const list = $('events-list');
     const now = Date.now();
-    const filtered = allEventsCache.filter(ev => {
-      const ts = new Date(ev.event_date).getTime();
-      if (currentEventFilter === 'upcoming') return ts >= now;
-      if (currentEventFilter === 'past') return ts < now;
-      return true;
-    });
-    const upcoming = allEventsCache.filter(ev => new Date(ev.event_date).getTime() >= now);
+    let filtered;
+    if (currentEventFilter === 'upcoming') {
+      filtered = getUpcomingEvents(allEventsCache, {});
+    } else if (currentEventFilter === 'past') {
+      filtered = allEventsCache
+        .filter(ev => new Date(ev.event_date).getTime() < now)
+        .sort((a, b) => new Date(b.event_date) - new Date(a.event_date));
+    } else {
+      filtered = allEventsCache.slice().sort((a, b) => new Date(a.event_date) - new Date(b.event_date));
+    }
+    const upcoming = getUpcomingEvents(allEventsCache, { limit: 1 });
     const nearestId = upcoming.length ? upcoming[0].id : null;
 
     if (filtered.length === 0) { list.innerHTML = '<p class="empty-msg">Событий нет.</p>'; return; }
