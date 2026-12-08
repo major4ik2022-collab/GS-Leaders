@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Личный кабинет — GangSquad</title>
 <link href="https://fonts.googleapis.com/css2?family=Philosopher:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=12">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="common.js?v=8"></script>
 <style>
@@ -72,6 +72,27 @@
 
   .search-input { margin: 0 0 15px; }
 
+  /* Стили для ПЛа */
+  .pl-broadcast-box {
+    background: var(--surface-2);
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .pl-broadcast-box textarea {
+    width: 100%;
+    padding: 12px;
+    background: rgba(0,0,0,0.4);
+    border: 1px solid var(--border);
+    color: #fff;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    font-family: 'Inter', sans-serif;
+    resize: vertical;
+  }
+  .pl-broadcast-box .btn { width: 100%; }
+
   @media (max-width: 600px) {
     body { padding: 12px; }
     .tab-content { padding: 18px; }
@@ -103,7 +124,6 @@
     <button class="tab-btn" data-tab="tab-news" role="tab">Новости</button>
   </div>
 
-  <!-- Персонажи -->
   <div id="tab-profile" class="tab-content active">
     <div class="stat-card">
       <div>
@@ -149,15 +169,24 @@
     </form>
   </div>
 
-  <!-- Мой пак -->
   <div id="tab-party" class="tab-content">
     <h2>Мой пак (КП)</h2>
     <div id="my-party-info">Загрузка...</div>
+    
+    <!-- Блок рассылки для ПЛа -->
+    <div id="pl-broadcast-section" class="pl-broadcast-box hidden">
+      <h3>📢 Собрать пак</h3>
+      <p class="hint" style="margin-bottom: 10px;">Отправьте сообщение всем участникам вашего пака, кто подписался на бота.</p>
+      <form onsubmit="sendPartyBroadcast(event)">
+        <textarea id="party-broadcast-text" rows="3" placeholder="Например: Сбор на Баюма через 15 минут в Mumble!" required></textarea>
+        <button type="submit" class="btn btn-primary" id="party-broadcast-btn">Отправить паку</button>
+      </form>
+    </div>
+
     <h3 style="margin-top: 28px;">Список участников</h3>
     <div id="party-members-list">Загрузка...</div>
   </div>
 
-  <!-- Сокланы -->
   <div id="tab-clan" class="tab-content">
     <h2>Все сокланы <span id="clan-count" style="font-size: 1rem; color: var(--muted); font-family: 'Inter', sans-serif; font-weight: 400;">(0)</span></h2>
     <div class="filter-buttons">
@@ -170,7 +199,6 @@
     <div id="clan-members-list">Загрузка...</div>
   </div>
 
-  <!-- Награды -->
   <div id="tab-rewards" class="tab-content">
     <h2>Мои ачивки</h2>
     <div id="achievements-list">Загрузка...</div>
@@ -178,7 +206,6 @@
     <div id="salaries-list">Загрузка...</div>
   </div>
 
-  <!-- Календарь -->
   <div id="tab-calendar" class="tab-content">
     <h2>📅 Календарь событий и осад</h2>
     <div class="filter-buttons">
@@ -189,7 +216,6 @@
     <div id="events-list">Загрузка событий...</div>
   </div>
 
-  <!-- Новости -->
   <div id="tab-news" class="tab-content">
     <h2>📢 Доска объявлений</h2>
     <div id="news-list">Загрузка объявлений...</div>
@@ -205,6 +231,8 @@
   let currentClanFilter = 'all';
   let allEventsCache = [];
   let currentEventFilter = 'upcoming';
+  let isPL = false;
+  let myPartyId = null;
 
   const $ = (id) => document.getElementById(id);
 
@@ -238,7 +266,6 @@
 
   $('clan-search').addEventListener('input', debounce(renderClanMembers, 200));
 
-  // Клики по карточкам персонажей (делегирование)
   document.addEventListener('click', e => {
     const setBtn = e.target.closest('[data-setmain]');
     if (setBtn) { setAsMain(Number(setBtn.dataset.setmain)); return; }
@@ -341,7 +368,6 @@
     if (!nickname) { showToast('Введите ник персонажа', 'error'); return; }
     if (!cls) { showToast('Выберите класс', 'error'); return; }
 
-    // Если основы ещё нет, первый персонаж становится основой автоматически
     if (!allMyTwinks.some(t => t.is_main === true)) isMain = true;
 
     const btn = $('add-twink-btn');
@@ -376,7 +402,6 @@
     if (error) { showToast('Ошибка: ' + error.message, 'error'); return; }
 
     if (target.is_main) {
-      // Основой становится самый старый из оставшихся
       const next = allMyTwinks.find(t => t.id !== id);
       if (next) {
         await supabaseClient.from('twinks').update({ is_main: true }).eq('id', next.id);
@@ -395,11 +420,14 @@
   async function loadParty() {
     const partyInfo = $('my-party-info');
     const membersList = $('party-members-list');
+    
     if (!currentProfile || !currentProfile.party_id) {
       partyInfo.innerHTML = '<p class="empty-msg">Ты пока не состоишь в паке.</p><p style="text-align:center;margin-top:15px;"><a href="index.html#parties" class="btn btn-small">🔍 Найти пак</a></p>';
       membersList.innerHTML = '<p class="empty-msg">Участников нет.</p>';
+      $('pl-broadcast-section').classList.add('hidden');
       return;
     }
+
     const [partyRes, membersRes] = await Promise.all([
       supabaseClient.from('parties').select('*').eq('id', currentProfile.party_id).maybeSingle(),
       supabaseClient.from('profiles').select('*').eq('party_id', currentProfile.party_id)
@@ -407,6 +435,10 @@
     const party = partyRes.data;
     const members = membersRes.data;
     if (membersRes.error || !members) { membersList.innerHTML = '<p class="empty-msg">Ошибка загрузки участников пака.</p>'; return; }
+
+    myPartyId = party.id;
+    isPL = (party.pl_id === currentUser.id);
+    $('pl-broadcast-section').classList.toggle('hidden', !isPL);
 
     const pl = party && party.pl_id ? members.find(m => m.id === party.pl_id) : null;
     partyInfo.innerHTML = `<h3>Название: <span style="color:#fff;">${escapeHtml(party ? party.name : 'Не найдено')}</span></h3>` +
@@ -425,6 +457,48 @@
       const clsHtml = cls ? `<span class="member-class-inline">${getClassIcon(cls)} ${escapeHtml(cls)}</span>` : '';
       return `<div class="list-item"><div><strong>${escapeHtml(getDisplayName(m))}</strong>${clsHtml} ${roleText}</div></div>`;
     }).join('') || '<p class="empty-msg">Участников нет.</p>';
+  }
+
+  // ОТПРАВКА РАССЫЛКИ ПАКУ
+  async function sendPartyBroadcast(e) {
+    e.preventDefault();
+    if (!isPL) { showToast('Только ПЛ может делать рассылку', 'error'); return; }
+    const text = $('party-broadcast-text').value.trim();
+    if (!text) { showToast('Введите текст сообщения', 'error'); return; }
+    
+    const btn = $('party-broadcast-btn');
+    btn.disabled = true;
+    btn.textContent = 'Отправка...';
+
+    try {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (!session) throw new Error('Нет сессии');
+
+      const res = await fetch('https://kvsnluhesrwyloxmlrkt.supabase.co/functions/v1/telegram-bot', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${session.access_token}`
+        },
+        body: JSON.stringify({ 
+          broadcast_party: { 
+            party_id: myPartyId, 
+            text: text 
+          } 
+        })
+      });
+
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.error || 'Ошибка сервера');
+
+      showToast(`Сообщение отправлено ${result.sent_count} участникам пака!`, 'success');
+      $('party-broadcast-text').value = '';
+    } catch (err) {
+      showToast('Ошибка рассылки: ' + err.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Отправить паку';
+    }
   }
 
   // ============================================
