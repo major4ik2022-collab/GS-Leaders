@@ -7,7 +7,7 @@
 <meta name="description" content="GANGSQUAD — активный клан Scryde x50. Прайм, осады, эпики, Mumble. Набор открыт.">
 <link rel="icon" type="image/png" href="logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Philosopher:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="common.js?v=8"></script>
 <style>
@@ -43,16 +43,7 @@
   .server-badge { display: inline-block; padding: 0.3rem 1rem; border: 1px solid var(--border-strong); border-radius: 999px; font-size: 0.78rem; color: var(--accent); margin-bottom: 1.4rem; background: rgba(0, 0, 0, 0.5); }
 
   /* БЛОК СОБЫТИЙ (слева) */
-  .hero-events { 
-    position: absolute !important;
-    top: 2rem !important;
-    left: 2rem !important;
-    z-index: 10 !important;
-    max-width: 340px;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-  }
+  .hero-events { position: absolute !important; top: 2rem !important; left: 2rem !important; z-index: 10 !important; max-width: 340px; width: 100%; display: flex; flex-direction: column; }
   .hero-events-title { font-size: 1.05rem; margin-bottom: 0.8rem; color: var(--accent); display: flex; align-items: center; gap: 8px; }
   .hero-events-list { display: flex; flex-direction: column; gap: 10px; width: 100%; max-height: 70vh; overflow-y: auto; }
   .hero-events-list::-webkit-scrollbar { width: 6px; }
@@ -352,7 +343,6 @@
       </div>
     </div>
 
-    <!-- КВИЗ -->
     <div class="quiz-container" id="quiz-container">
       <div class="quiz-step active" id="quiz-step-1">
         <h3>Шаг 1: Твоя роль</h3>
@@ -396,7 +386,6 @@
           <div class="quiz-nav" style="margin-top: 15px;"><button class="btn btn-small" onclick="quizBack(3)">← Назад</button></div>
         </div>
       </div>
-
     </div>
   </section>
 
@@ -567,7 +556,7 @@
   ['reg-email', 'reg-pass'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') doRegister(); }));
 
   // ============================================
-  // КВИЗ (Интерактивная форма)
+  // КВИЗ
   // ============================================
   let quizData = { role: '', class: '', time: '' };
 
@@ -606,24 +595,21 @@
     const nick = $('quiz-nick').value.trim();
     if (!nick) { showToast('Введите ник в игре', 'error'); return; }
     
-    // Формируем текст для Telegram
     const text = `Заявка в GangSquad (Квиз)\n\n` +
                  `Ник: ${nick}\n` +
                  `${quizData.role}\n` +
                  `${quizData.class}\n` +
                  `${quizData.time}`;
     
-    // Открываем Telegram
     window.open(`https://t.me/${TG_PL}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
     
-    // Очищаем
     $('quiz-nick').value = '';
     closeQuiz();
     showToast('Заявка сформирована! Отправьте её в Telegram.', 'success');
   }
 
   // ============================================
-  // МОДАЛКА (старая, на всякий случай)
+  // МОДАЛКА (старая)
   // ============================================
   function openModal(type, isGroup, bossId) {
     $('modal-type-text').textContent = type;
@@ -648,7 +634,75 @@
   }
 
   // ============================================
-  // СОБЫТИЯ
+  // АВТОГЕНЕРАЦИЯ СОБЫТИЙ (ЗА 2 ЧАСА)
+  // ============================================
+  async function autoGenerateEvents() {
+    try {
+      // Получаем все события из базы
+      const { data: dbEvents, error } = await supabaseClient.from('events').select('*');
+      if (error) throw error;
+
+      const now = Date.now();
+      const TWO_HOURS = 2 * 60 * 60 * 1000;
+      const eventsToInsert = [];
+
+      // Проверяем эпических боссов
+      EPIC_BOSSES.forEach(boss => {
+        const nextRespawn = getNextRespawn(boss.day, boss.time);
+        const timeLeft = nextRespawn - now;
+
+        // Если до босса меньше 2 часов и его нет в базе
+        if (timeLeft > 0 && timeLeft <= TWO_HOURS) {
+          const exists = dbEvents.some(ev => 
+            ev.title === boss.name && 
+            Math.abs(new Date(ev.event_date).getTime() - nextRespawn) < 60000 // проверяем совпадение времени
+          );
+          if (!exists) {
+            eventsToInsert.push({
+              title: boss.name,
+              event_date: new Date(nextRespawn).toISOString(),
+              description: `Сбор в Mumble за 15 минут. Респаун: ${boss.time} МСК.`,
+              boss_id: boss.id
+            });
+          }
+        }
+      });
+
+      // Проверяем ежедневных боссов
+      DAILY_BOSSES.forEach(boss => {
+        const nextRespawn = getNextRespawn(boss.day, boss.time);
+        const timeLeft = nextRespawn - now;
+
+        if (timeLeft > 0 && timeLeft <= TWO_HOURS) {
+          const exists = dbEvents.some(ev => 
+            ev.title === boss.name && 
+            Math.abs(new Date(ev.event_date).getTime() - nextRespawn) < 60000
+          );
+          if (!exists) {
+            eventsToInsert.push({
+              title: boss.name,
+              event_date: new Date(nextRespawn).toISOString(),
+              description: `Сбор в Mumble. Респаун: ${boss.time} МСК.`,
+              boss_id: boss.id
+            });
+          }
+        }
+      });
+
+      // Если есть что добавлять — добавляем в базу
+      if (eventsToInsert.length > 0) {
+        const { error: insError } = await supabaseClient.from('events').insert(eventsToInsert);
+        if (insError) throw insError;
+        console.log('Автоматически созданы события:', eventsToInsert.map(e => e.title).join(', '));
+      }
+
+    } catch (err) {
+      console.error('Ошибка автогенерации событий:', err);
+    }
+  }
+
+  // ============================================
+  // СОБЫТИЯ (Отображение)
   // ============================================
   let eventsCache = [];
   let eventsKey = '';
@@ -656,6 +710,10 @@
   const HERO_EVENTS_LIMIT = 8;
 
   async function loadEventsBanner() {
+    // Сначала запускаем автогенерацию
+    await autoGenerateEvents();
+
+    // Теперь загружаем события
     try {
       const { data, error } = await supabaseClient.from('events').select('*').order('event_date', { ascending: true });
       if (error) throw error;
