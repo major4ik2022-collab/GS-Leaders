@@ -7,11 +7,14 @@
 <meta name="description" content="GANGSQUAD — активный клан Scryde x50. Прайм, осады, эпики, Mumble. Набор открыт.">
 <link rel="icon" type="image/png" href="logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Philosopher:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="common.js?v=8"></script>
 <style>
-  section { padding: 4rem 0; scroll-margin-top: 70px; }
+  /* --- Эффект Матрицы --- */
+  #matrix-bg { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; opacity: 0.15; pointer-events: none; }
+
+  section { padding: 4rem 0; scroll-margin-top: 70px; position: relative; z-index: 1; }
   h2 { font-size: clamp(1.4rem, 3.5vw, 2rem); margin-bottom: 1.2rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border); }
   h3 { font-size: 1.15rem; margin-bottom: 0.5rem; }
   .container { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
@@ -42,7 +45,6 @@
   .sub { max-width: 500px; margin: 1.2rem 0 2rem auto; color: #a7bcb0; font-size: 1.05rem; }
   .server-badge { display: inline-block; padding: 0.3rem 1rem; border: 1px solid var(--border-strong); border-radius: 999px; font-size: 0.78rem; color: var(--accent); margin-bottom: 1.4rem; background: rgba(0, 0, 0, 0.5); }
 
-  /* Кнопка с анимацией */
   .btn-glow { position: relative; overflow: hidden; transition: all 0.3s ease; }
   .btn-glow::after { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(57,255,20,0.4) 0%, transparent 60%); opacity: 0; transition: opacity 0.3s; pointer-events: none; }
   .btn-glow:hover::after { opacity: 1; }
@@ -113,7 +115,6 @@
   .agent-card span { color: var(--muted); font-size: 0.85em; }
   .grid-msg { grid-column: 1 / -1; text-align: center; color: var(--muted); }
   
-  /* Топ-3 по КМ */
   .top-km-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 20px; }
   .top-km-card { background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 10px; padding: 15px; text-align: center; position: relative; }
   .top-km-card .rank { font-size: 2rem; font-weight: 700; color: var(--accent); opacity: 0.5; position: absolute; top: 5px; left: 10px; }
@@ -121,7 +122,6 @@
   .top-km-card h4 { color: #fff; margin: 0 0 5px; font-size: 1rem; }
   .top-km-card .km-count { color: var(--accent); font-weight: 700; font-size: 1.2rem; }
 
-  /* Галерея */
   #public-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
   .gallery-item { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; color: inherit; transition: border-color .2s, transform .2s; cursor: pointer; }
   .gallery-item:hover { border-color: var(--border-strong); transform: translateY(-3px); }
@@ -131,14 +131,12 @@
   .gallery-caption { padding: 10px; text-align: center; }
   .gallery-caption strong { color: #fff; font-size: 0.85rem; }
   
-  /* Лайтбокс */
   #lightbox { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 9999; align-items: center; justify-content: center; flex-direction: column; padding: 20px; }
   #lightbox.active { display: flex; }
   #lightbox img { max-width: 90vw; max-height: 80vh; object-fit: contain; border-radius: 8px; }
   #lightbox .lb-close { position: absolute; top: 20px; right: 30px; color: #fff; font-size: 2rem; cursor: pointer; background: none; border: none; }
   #lightbox .lb-caption { color: #fff; margin-top: 15px; font-size: 1.1rem; }
 
-  /* Лента активности */
   .activity-feed { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 15px; margin-bottom: 20px; max-height: 200px; overflow-y: auto; }
   .activity-item { display: flex; gap: 10px; font-size: 0.85rem; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
   .activity-item:last-child { border-bottom: none; }
@@ -172,7 +170,6 @@
   #back-to-top:hover { background: var(--accent); color: #000; }
   #back-to-top.visible { display: flex; }
 
-  /* КВИЗ */
   .quiz-container { display: none; margin-top: 2rem; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px; padding: 1.5rem; box-shadow: 0 10px 30px rgba(0,0,0,0.5); animation: bannerIn 0.4s ease-out; }
   .quiz-container.active { display: block; }
   .quiz-step { display: none; }
@@ -220,6 +217,8 @@
 </head>
 <body>
 
+<canvas id="matrix-bg"></canvas>
+
 <header>
   <div class="container">
     <a href="#hero" class="brand"><img src="logo.png" alt="GangSquad logo" onerror="this.style.display='none'">GANGSQUAD</a>
@@ -242,14 +241,12 @@
   </div>
 </header>
 
-<!-- Всплывающее уведомление за 2 часа -->
 <div id="alert-banner">
   <button class="close-alert" onclick="document.getElementById('alert-banner').classList.remove('show')">&times;</button>
   <strong>⚔️ Скоро событие!</strong>
   <p id="alert-text"></p>
 </div>
 
-<!-- Лайтбокс -->
 <div id="lightbox">
   <button class="lb-close" onclick="closeLightbox()">&times;</button>
   <img src="" alt="" id="lb-img">
@@ -511,10 +508,6 @@
 
   window.addEventListener('scroll', () => {
     $('back-to-top').classList.toggle('visible', window.scrollY > 600);
-    // Параллакс для hero
-    const heroBg = document.querySelector('#hero::before');
-    const scrollY = window.scrollY;
-    document.querySelector('#hero').style.setProperty('--scroll', scrollY + 'px');
   }, { passive: true });
 
   function initNavSpy() {
@@ -541,7 +534,10 @@
     el.addEventListener('mousedown', e => { if (e.target === el) el.classList.remove('active'); });
   });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active'));
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active'));
+      closeLightbox();
+    }
   });
 
   function renderMumble(state) {
@@ -835,7 +831,6 @@
     });
   }
 
-  // Уведомление за 2 часа
   function checkAlertBanner() {
     if (alertShown) return;
     const now = Date.now();
@@ -983,7 +978,6 @@
     }
   }
 
-  // Топ-3 по КМ
   function renderTopKM() {
     const container = $('top-km-grid');
     const sorted = allProfiles
@@ -1073,8 +1067,6 @@
   // ============================================
   // ГАЛЕРЕЯ
   // ============================================
-  let galleryLoaded = false;
-
   async function loadPublicGallery() {
     const container = $('public-gallery');
     const { data, error } = await supabaseClient.from('gallery').select('*').order('created_at', { ascending: false }).limit(4);
@@ -1085,7 +1077,6 @@
     }
     renderGalleryItems(data);
     $('show-all-gallery-btn').style.display = 'inline-block';
-    galleryLoaded = true;
   }
 
   async function loadAllGallery() {
@@ -1099,7 +1090,6 @@
   function renderGalleryItems(items) {
     const container = $('public-gallery');
     container.innerHTML = items.map(img => {
-      const hasVideo = img.video_url && /^https?:\/\//i.test(img.video_url);
       return `
         <div class="gallery-item" data-img="${escapeAttr(img.image_url)}" data-title="${escapeAttr(img.title)}">
           <div class="gallery-thumb"><img src="${escapeHtml(img.image_url)}" alt="${escapeHtml(img.title)}" loading="lazy"></div>
@@ -1125,9 +1115,6 @@
   $('lightbox').addEventListener('click', e => {
     if (e.target === $('lightbox') || e.target.classList.contains('lb-close')) closeLightbox();
   });
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') closeLightbox();
-  });
 
   // ============================================
   // ЛЕНТА АКТИВНОСТИ
@@ -1135,7 +1122,6 @@
   async function loadActivityFeed() {
     const feed = $('activity-feed');
     try {
-      // Берем последние события из audit_log (если есть)
       const { data, error } = await supabaseClient.from('audit_log')
         .select('*')
         .order('created_at', { ascending: false })
@@ -1158,12 +1144,61 @@
   }
 
   // ============================================
+  // ЭФФЕКТ МАТРИЦЫ
+  // ============================================
+  function initMatrix() {
+    const canvas = $('matrix-bg');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+    
+    const chars = "01アカサタナハマヤラワABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".split("");
+    const fontSize = 16;
+    const columns = width / fontSize;
+    const drops = [];
+    
+    for (let i = 0; i < columns; i++) drops[i] = 1;
+    
+    function draw() {
+      ctx.fillStyle = "rgba(10, 13, 11, 0.05)";
+      ctx.fillRect(0, 0, width, height);
+      
+      ctx.fillStyle = "#39ff14";
+      ctx.font = fontSize + "px monospace";
+      
+      for (let i = 0; i < drops.length; i++) {
+        const text = chars[Math.floor(Math.random() * chars.length)];
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+        
+        if (drops[i] * fontSize > height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i]++;
+      }
+    }
+    
+    setInterval(draw, 50);
+    
+    window.addEventListener('resize', () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      const newColumns = width / fontSize;
+      if (newColumns > drops.length) {
+        for (let i = drops.length; i < newColumns; i++) drops[i] = 1;
+      }
+    });
+  }
+
+  // ============================================
   // ЗАПУСК
   // ============================================
   document.addEventListener('DOMContentLoaded', () => {
     $('parties-list').innerHTML = skeleton(3, 190);
     $('public-gallery').innerHTML = skeleton(4, 230);
 
+    initMatrix();
     renderMumble({ loggedIn: false });
     initBossTables();
     initNavSpy();
