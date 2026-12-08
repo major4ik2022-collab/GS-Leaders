@@ -193,11 +193,14 @@
         <button class="filter-btn" data-evfilter="past">Прошедшие</button>
         <button class="filter-btn" data-evfilter="all">Все</button>
       </div>
-      <div id="bulk-actions" class="hidden" style="display: none; align-items: center; gap: 14px; margin-bottom: 10px; flex-wrap: wrap;">
+      
+      <!-- ВСЕГДА ВИДИМАЯ ПАНЕЛЬ ДЕЙСТВИЙ -->
+      <div id="bulk-actions" style="display: flex; align-items: center; gap: 14px; margin-bottom: 10px; flex-wrap: wrap;">
         <label class="select-all" style="margin: 0; text-transform: none;"><input type="checkbox" id="select-all-events"> Выбрать все</label>
         <button class="btn btn-small" onclick="copySelectedEvents()">📋 Копировать выбранные на неделю</button>
         <button class="btn btn-small btn-danger" onclick="deleteSelectedEvents()">🗑️ Удалить выбранные</button>
       </div>
+      
       <div id="events-admin-list"><span class="skeleton" style="height: 60px; margin-bottom: 8px;"></span><span class="skeleton" style="height: 60px;"></span></div>
     </div>
 
@@ -269,6 +272,7 @@
         </div>
       </form>
       <div id="gallery-admin-list" class="gallery-admin-grid"><span class="skeleton" style="height: 150px;"></span><span class="skeleton" style="height: 150px;"></span></div>
+      <button class="btn btn-small" id="show-all-gallery-btn" style="margin-top: 15px; display: none;" onclick="loadAllGalleryAdmin()">Показать все фото</button>
     </div>
 
     <!-- СОСТАВ -->
@@ -365,6 +369,7 @@
   let usersLoading = false;
   let achPicker = null, salPicker = null, attPicker = null;
   let attEventId = null, attExisting = new Set();
+  let allGalleryLoaded = false;
 
   function canManage() { return currentRole === 'admin' || currentRole === 'pl'; }
   function requireManage() {
@@ -1096,8 +1101,6 @@
     const upcoming = allEventsCache.filter(ev => new Date(ev.event_date).getTime() >= now);
     const nearestId = upcoming.length ? upcoming[0].id : null;
 
-    const bulk = $('bulk-actions');
-    bulk.style.display = filtered.length > 0 ? 'flex' : 'none';
     $('select-all-events').checked = filtered.length > 0 && filtered.every(ev => selectedEventIds.has(ev.id));
 
     if (filtered.length === 0) { list.innerHTML = '<p class="empty-msg">Событий нет.</p>'; return; }
@@ -1335,15 +1338,33 @@
 
   async function loadGalleryAdmin() {
     const list = $('gallery-admin-list');
-    const { data, error } = await supabaseClient.from('gallery').select('*').order('created_at', { ascending: false });
+    const btnAll = $('show-all-gallery-btn');
+    const { data, error } = await supabaseClient.from('gallery').select('*').order('created_at', { ascending: false }).limit(4);
     if (error) { list.innerHTML = `<p class="empty-msg">Ошибка: ${escapeHtml(error.message)}</p>`; return; }
-    if (!data || data.length === 0) { list.innerHTML = '<p class="empty-msg" style="grid-column:1/-1;">Галерея пуста.</p>'; return; }
+    if (!data || data.length === 0) { list.innerHTML = '<p class="empty-msg" style="grid-column:1/-1;">Галерея пуста.</p>'; btnAll.style.display = 'none'; return; }
+    
     list.innerHTML = data.map(img => `
       <div class="gallery-admin-item">
         <img src="${escapeHtml(img.image_url)}" alt="${escapeHtml(img.title)}" loading="lazy">
         <div class="cap" title="${escapeHtml(img.title)}">${escapeHtml(img.title)}</div>
         <button class="btn btn-small btn-danger" data-delgal="${img.id}" data-url="${escapeAttr(img.image_url)}" data-title="${escapeAttr(img.title)}">Удалить</button>
       </div>`).join('');
+    
+    btnAll.style.display = 'inline-block';
+  }
+
+  async function loadAllGalleryAdmin() {
+    const list = $('gallery-admin-list');
+    const btnAll = $('show-all-gallery-btn');
+    const { data, error } = await supabaseClient.from('gallery').select('*').order('created_at', { ascending: false });
+    if (error) return;
+    list.innerHTML = data.map(img => `
+      <div class="gallery-admin-item">
+        <img src="${escapeHtml(img.image_url)}" alt="${escapeHtml(img.title)}" loading="lazy">
+        <div class="cap" title="${escapeHtml(img.title)}">${escapeHtml(img.title)}</div>
+        <button class="btn btn-small btn-danger" data-delgal="${img.id}" data-url="${escapeAttr(img.image_url)}" data-title="${escapeAttr(img.title)}">Удалить</button>
+      </div>`).join('');
+    btnAll.style.display = 'none';
   }
 
   $('gallery-admin-list').addEventListener('click', e => {
