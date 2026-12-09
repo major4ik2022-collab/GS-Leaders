@@ -179,11 +179,68 @@
   .quiz-option:hover { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
   .quiz-input-group { margin-top: 15px; }
   .quiz-input-group label { font-size: 0.8rem; color: var(--muted); }
-  .quiz-input-group input { margin: 5px 0 15px; padding: 12px; background: rgba(0,0,0,0.3); border: 1px solid var(--border); color: #fff; border-radius: 6px; width: 100%; }
+  .quiz-input-group input, .quiz-input-group select { margin: 5px 0 15px; padding: 12px; background: rgba(0,0,0,0.3); border: 1px solid var(--border); color: #fff; border-radius: 6px; width: 100%; }
   .quiz-nav { display: flex; justify-content: space-between; margin-top: 20px; }
   .quiz-result { text-align: center; }
   .quiz-result h3 { color: var(--accent); font-size: 1.5rem; margin-bottom: 10px; }
   .quiz-result .btn-send { width: 100%; max-width: 300px; margin: 20px auto 0; display: flex; }
+
+  /* Конструктор состава */
+  .party-builder-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 10px;
+    margin-top: 15px;
+    margin-bottom: 20px;
+  }
+  .builder-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface-2);
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    gap: 10px;
+  }
+  .builder-row label {
+    font-size: 0.9rem;
+    color: #fff;
+    margin: 0;
+    text-transform: none;
+  }
+  .builder-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .builder-controls button {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .builder-controls button:hover { border-color: var(--accent); color: var(--accent); }
+  .builder-controls span { min-width: 20px; text-align: center; color: var(--accent); font-weight: 700; }
+
+  /* Поля для мини-группы */
+  .mini-group-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .mini-group-row span { color: var(--muted); font-size: 0.9rem; min-width: 70px; }
+  .mini-group-row select { margin: 0; flex: 1; }
 
   @media (max-width: 900px) {
     .hero-main-container { justify-content: center; }
@@ -212,6 +269,7 @@
     .boss-columns td::before { content: attr(data-label); color: var(--muted); font-size: 0.72rem; text-transform: uppercase; flex-shrink: 0; text-align: left; }
     .boss-columns td[data-label="Босс"] { white-space: normal; }
     .header-actions .btn { padding: 6px 10px; font-size: 0.8rem; }
+    .party-builder-grid { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -425,55 +483,120 @@
     <h2>Кого мы ищем и как вступить</h2>
     <p class="lead">Пройди короткий тест и мы подберем для тебя лучший пак.</p>
     <div class="grid">
-      <div class="card join-card" role="button" tabindex="0" data-quiz="solo">
+      <div class="card join-card" role="button" tabindex="0" onclick="startQuiz('solo')">
         <span class="icon">🗡️</span><h3>Я один (Соло)</h3><p>Ищу свой КП и хочу играть в сильной команде.</p><span class="action-text">Пройти тест →</span>
       </div>
-      <div class="card join-card" role="button" tabindex="0" data-quiz="group">
-        <span class="icon">🛡️</span><h3>Нас несколько (Пак)</h3><p>Мы сыгранная группа и хотим влиться в клан.</p><span class="action-text">Пройти тест →</span>
+      <div class="card join-card" role="button" tabindex="0" onclick="startQuiz('mini')">
+        <span class="icon">👥</span><h3>Нас 2–5 (Мини-группа)</h3><p>Мы друзья и хотим вступить вместе.</p><span class="action-text">Пройти тест →</span>
+      </div>
+      <div class="card join-card" role="button" tabindex="0" onclick="startQuiz('full')">
+        <span class="icon">🛡️</span><h3>Нас 6+ (Фулл-пак)</h3><p>У нас сформированный пак, хотим влиться в клан.</p><span class="action-text">Пройти тест →</span>
       </div>
     </div>
 
     <div class="quiz-container" id="quiz-container">
-      <div class="quiz-step active" id="quiz-step-1">
-        <h3>Шаг 1: Твоя роль</h3>
-        <div class="quiz-options">
-          <div class="quiz-option" onclick="quizNext(2, 'Роль: Соло-игрок')">Я ищу КП как соло-игрок</div>
-          <div class="quiz-option" onclick="quizNext(2, 'Роль: Мини-группа (2-5)')">Нас 2-5 человек</div>
-          <div class="quiz-option" onclick="quizNext(2, 'Роль: Фулл-пак (6+)')">Нас 6+ человек (Фулл-пак)</div>
+      <!-- Шаг 1: зависит от типа, будет заполняться динамически -->
+      
+      <!-- Шаг 2А (Соло): Класс -->
+      <div class="quiz-step" id="quiz-step-solo-class">
+        <h3>Шаг 2: Твой класс</h3>
+        <div class="quiz-input-group">
+          <select id="solo-class">
+            <option value="">Выберите класс...</option>
+            <optgroup label="🛡️ Танки / Рыцари"><option value="Paladin">🛡️ Paladin</option><option value="Dark Avenger">🛡️ Dark Avenger</option><option value="Temple Knight">🛡️ Temple Knight</option><option value="Shillien Knight">🛡️ Shillien Knight</option><option value="Phoenix Knight">🛡️ Phoenix Knight</option><option value="Hell Knight">🛡️ Hell Knight</option><option value="Eva's Templar">🛡️ Eva's Templar</option><option value="Shillien Templar">🛡️ Shillien Templar</option></optgroup>
+            <optgroup label="⚔️ Воины"><option value="Gladiator">⚔️ Gladiator</option><option value="Warlord">⚔️ Warlord</option><option value="Destroyer">⚔️ Destroyer</option><option value="Tyrant">⚔️ Tyrant</option><option value="Duelist">⚔️ Duelist</option><option value="Dreadnought">⚔️ Dreadnought</option><option value="Titan">⚔️ Titan</option><option value="Grand Khavatari">⚔️ Grand Khavatari</option></optgroup>
+            <optgroup label="🗡️ Дагеры"><option value="Treasure Hunter">🗡️ Treasure Hunter</option><option value="Plains Walker">🗡️ Plains Walker</option><option value="Abyss Walker">🗡️ Abyss Walker</option><option value="Adventurer">🗡️ Adventurer</option><option value="Wind Rider">🗡️ Wind Rider</option><option value="Ghost Hunter">🗡️ Ghost Hunter</option></optgroup>
+            <optgroup label="🏹 Лучники"><option value="Hawkeye">🏹 Hawkeye</option><option value="Silver Ranger">🏹 Silver Ranger</option><option value="Phantom Ranger">🏹 Phantom Ranger</option><option value="Sagittarius">🏹 Sagittarius</option><option value="Moonlight Sentinel">🏹 Moonlight Sentinel</option><option value="Ghost Sentinel">🏹 Ghost Sentinel</option></optgroup>
+            <optgroup label="🪄 Маги"><option value="Sorcerer">🪄 Sorcerer</option><option value="Necromancer">🪄 Necromancer</option><option value="Spellsinger">🪄 Spellsinger</option><option value="Spellhowler">🪄 Spellhowler</option><option value="Archmage">🪄 Archmage</option><option value="Soultaker">🪄 Soultaker</option><option value="Mystic Muse">🪄 Mystic Muse</option><option value="Storm Screamer">🪄 Storm Screamer</option></optgroup>
+            <optgroup label="🐾 Призыватели"><option value="Warlock">🐾 Warlock</option><option value="Elemental Summoner">🐾 Elemental Summoner</option><option value="Phantom Summoner">🐾 Phantom Summoner</option><option value="Arcana Lord">🐾 Arcana Lord</option><option value="Elemental Master">🐾 Elemental Master</option><option value="Spectral Master">🐾 Spectral Master</option></optgroup>
+            <optgroup label="✨ Хилы"><option value="Bishop">✨ Bishop</option><option value="Prophet">✨ Prophet</option><option value="Elven Elder">✨ Elven Elder</option><option value="Shillien Elder">✨ Shillien Elder</option><option value="Cardinal">✨ Cardinal</option><option value="Hierophant">✨ Hierophant</option><option value="Eva's Saint">✨ Eva's Saint</option><option value="Shillien Saint">✨ Shillien Saint</option></optgroup>
+            <optgroup label="🎵 Барды"><option value="Swordsinger">🎵 Swordsinger</option><option value="Bladedancer">🎵 Bladedancer</option><option value="Sword Muse">🎵 Sword Muse</option><option value="Spectral Dancer">🎵 Spectral Dancer</option></optgroup>
+            <optgroup label="🔥 Орки"><option value="Overlord">🔥 Overlord</option><option value="Warcryer">🔥 Warcryer</option><option value="Dominator">🔥 Dominator</option><option value="Doomcryer">🔥 Doomcryer</option></optgroup>
+            <optgroup label="⚒️ Гномы"><option value="Bounty Hunter">⚒️ Bounty Hunter</option><option value="Warsmith">⚒️ Warsmith</option><option value="Fortune Seeker">⚒️ Fortune Seeker</option><option value="Maestro">⚒️ Maestro</option></optgroup>
+            <optgroup label="🌀 Камаэли"><option value="Berserker">🌀 Berserker</option><option value="Soul Breaker">🌀 Soul Breaker</option><option value="Arbalester">🌀 Arbalester</option><option value="Inspector">🌀 Inspector</option><option value="Doombringer">🌀 Doombringer</option><option value="Soul Hound">🌀 Soul Hound</option><option value="Trickster">🌀 Trickster</option><option value="Judicator">🌀 Judicator</option></optgroup>
+          </select>
         </div>
-        <div class="quiz-nav"><span></span><button class="btn btn-small" onclick="closeQuiz()">Отмена</button></div>
+        <div class="quiz-nav">
+          <button class="btn btn-small" onclick="closeQuiz()">Отмена</button>
+          <button class="btn btn-primary" onclick="quizSoloNext()">Далее →</button>
+        </div>
       </div>
 
-      <div class="quiz-step" id="quiz-step-2">
-        <h3>Шаг 2: Класс</h3>
-        <div class="quiz-options">
-          <div class="quiz-option" onclick="quizNext(3, 'Класс: Воин/Танк')">⚔️ Воин / Танк</div>
-          <div class="quiz-option" onclick="quizNext(3, 'Класс: Лучник/Дагер')">🏹 Лучник / Дагер</div>
-          <div class="quiz-option" onclick="quizNext(3, 'Класс: Маг')">🪄 Маг</div>
-          <div class="quiz-option" onclick="quizNext(3, 'Класс: Хил/Бард')">✨ Хил / Бард</div>
+      <!-- Шаг 2Б (Мини-группа): Сколько вас + классы -->
+      <div class="quiz-step" id="quiz-step-mini-count">
+        <h3>Сколько вас человек?</h3>
+        <div class="quiz-options" style="grid-template-columns: repeat(4, 1fr);">
+          <div class="quiz-option" onclick="setMiniCount(2)">2</div>
+          <div class="quiz-option" onclick="setMiniCount(3)">3</div>
+          <div class="quiz-option" onclick="setMiniCount(4)">4</div>
+          <div class="quiz-option" onclick="setMiniCount(5)">5</div>
         </div>
-        <div class="quiz-nav"><button class="btn btn-small" onclick="quizBack(1)">← Назад</button><button class="btn btn-small" onclick="closeQuiz()">Отмена</button></div>
+        <div class="quiz-nav">
+          <button class="btn btn-small" onclick="closeQuiz()">Отмена</button>
+        </div>
       </div>
 
-      <div class="quiz-step" id="quiz-step-3">
-        <h3>Шаг 3: Твой прайм-тайм</h3>
-        <div class="quiz-options">
-          <div class="quiz-option" onclick="quizNext(4, 'Онлайн: Днём')">☀️ Играю днём</div>
-          <div class="quiz-option" onclick="quizNext(4, 'Онлайн: Вечером (20:00-23:00)')">🌙 Вечером (20:00-23:00)</div>
-          <div class="quiz-option" onclick="quizNext(4, 'Онлайн: Ночью')">🦉 Ночью</div>
+      <div class="quiz-step" id="quiz-step-mini-classes">
+        <h3>Укажите классы игроков</h3>
+        <div id="mini-players-container"></div>
+        <div class="quiz-nav">
+          <button class="btn btn-small" onclick="showStep('quiz-step-mini-count')">← Назад</button>
+          <button class="btn btn-primary" onclick="quizMiniNext()">Далее →</button>
         </div>
-        <div class="quiz-nav"><button class="btn btn-small" onclick="quizBack(2)">← Назад</button><button class="btn btn-small" onclick="closeQuiz()">Отмена</button></div>
       </div>
 
-      <div class="quiz-step" id="quiz-step-4">
+      <!-- Шаг 2В (Фулл-пак): Тип пака -->
+      <div class="quiz-step" id="quiz-step-full-type">
+        <h3>Какой у вас пак?</h3>
+        <div class="quiz-options" style="grid-template-columns: 1fr 1fr;">
+          <div class="quiz-option" onclick="setFullType('Пак Стопарей')">🛡️ Пак Стопарей</div>
+          <div class="quiz-option" onclick="setFullType('Пак ДД')">⚔️ Пак ДД</div>
+          <div class="quiz-option" onclick="setFullType('Пак Камаэлей')">🌀 Пак Камаэлей</div>
+          <div class="quiz-option" onclick="setFullType('Пак Анакимов')">🐾 Пак Анакимов</div>
+          <div class="quiz-option" onclick="setFullType('Пак Бардов/саппортов')">🎵 Пак Бардов/саппортов</div>
+          <div class="quiz-option" onclick="setFullType('Микс (универсальный)')">🎯 Микс (универсальный)</div>
+        </div>
+        <div class="quiz-nav">
+          <button class="btn btn-small" onclick="closeQuiz()">Отмена</button>
+        </div>
+      </div>
+
+      <!-- Шаг 3 (Фулл-пак): Состав -->
+      <div class="quiz-step" id="quiz-step-full-comp">
+        <h3>Состав пака</h3>
+        <div class="party-builder-grid" id="party-builder-grid">
+          <!-- Заполняется в JS -->
+        </div>
+        <div class="quiz-nav">
+          <button class="btn btn-small" onclick="showStep('quiz-step-full-type')">← Назад</button>
+          <button class="btn btn-primary" onclick="quizFullCompNext()">Далее →</button>
+        </div>
+      </div>
+
+      <!-- Шаг 4: Онлайн -->
+      <div class="quiz-step" id="quiz-step-online">
+        <h3>Ваш прайм-тайм</h3>
+        <div class="quiz-options">
+          <div class="quiz-option" onclick="quizNextOnline('Днём')">☀️ Днём</div>
+          <div class="quiz-option" onclick="quizNextOnline('Вечером (20:00-23:00)')">🌙 Вечером (20:00-23:00)</div>
+          <div class="quiz-option" onclick="quizNextOnline('Ночью')">🦉 Ночью</div>
+        </div>
+        <div class="quiz-nav">
+          <button class="btn btn-small" onclick="quizBackToPrev()">← Назад</button>
+          <button class="btn btn-small" onclick="closeQuiz()">Отмена</button>
+        </div>
+      </div>
+
+      <!-- Шаг 5: Ник и отправка -->
+      <div class="quiz-step" id="quiz-step-final">
         <div class="quiz-result">
           <h3>Отлично! Остался последний шаг.</h3>
-          <p style="color: var(--muted); margin-bottom: 15px;">Введи свой ник в игре, чтобы мы знали, кому писать.</p>
+          <p style="color: var(--muted); margin-bottom: 15px;">Введи свой ник в игре (или ники, если вас несколько).</p>
           <div class="quiz-input-group">
             <input type="text" id="quiz-nick" placeholder="Твой ник в игре...">
           </div>
           <button class="btn btn-primary" style="width: 100%;" onclick="finishQuiz()">📩 Отправить заявку</button>
-          <div class="quiz-nav" style="margin-top: 15px;"><button class="btn btn-small" onclick="quizBack(3)">← Назад</button></div>
+          <div class="quiz-nav" style="margin-top: 15px;"><button class="btn btn-small" onclick="showStep('quiz-step-online')">← Назад</button></div>
         </div>
       </div>
     </div>
@@ -488,26 +611,38 @@
   </section>
 </main>
 
-<div class="modal-overlay" id="joinModal">
+<!-- Модалка подачи заявки в пак -->
+<div class="modal-overlay" id="applyPartyModal">
   <div class="modal-box">
-    <button class="modal-close" onclick="closeModal()" aria-label="Закрыть">&times;</button>
-    <div class="modal-title">Оформление заявки</div>
-    <div class="modal-subtitle" id="modal-type-text">Соло-игрок</div>
-    <div class="modal-image" id="modal-image-container"></div>
-    <label for="input-nick">Ник в игре</label>
-    <input type="text" id="input-nick" placeholder="Введите ваш ник...">
-    <label for="input-class">Класс</label>
-    <input type="text" id="input-class" placeholder="Например: Hawkeye">
-    <label for="input-online">Время онлайна</label>
-    <input type="text" id="input-online" placeholder="Например: 20:00 - 23:00">
-    <div id="group-size-container" class="hidden">
-      <label for="input-count">Количество человек</label>
-      <input type="number" id="input-count" min="2" max="9" value="2">
-    </div>
+    <button class="modal-close" onclick="closeApplyModal()" aria-label="Закрыть">&times;</button>
+    <div class="modal-title">📩 Заявка в пак</div>
+    <div class="modal-subtitle" id="apply-party-name">Название пака</div>
+    
+    <label for="apply-nick">Ник в игре</label>
+    <input type="text" id="apply-nick" placeholder="Введите ваш ник...">
+    
+    <label for="apply-class">Класс</label>
+    <select id="apply-class" style="width: 100%; padding: 12px; background: rgba(0,0,0,0.3); border: 1px solid var(--border); color: #fff; border-radius: 6px; margin-bottom: 15px;">
+      <option value="">Выберите класс...</option>
+      <optgroup label="🛡️ Танки / Рыцари"><option value="Paladin">🛡️ Paladin</option><option value="Dark Avenger">🛡️ Dark Avenger</option><option value="Temple Knight">🛡️ Temple Knight</option><option value="Shillien Knight">🛡️ Shillien Knight</option><option value="Phoenix Knight">🛡️ Phoenix Knight</option><option value="Hell Knight">🛡️ Hell Knight</option><option value="Eva's Templar">🛡️ Eva's Templar</option><option value="Shillien Templar">🛡️ Shillien Templar</option></optgroup>
+      <optgroup label="⚔️ Воины"><option value="Gladiator">⚔️ Gladiator</option><option value="Warlord">⚔️ Warlord</option><option value="Destroyer">⚔️ Destroyer</option><option value="Tyrant">⚔️ Tyrant</option><option value="Duelist">⚔️ Duelist</option><option value="Dreadnought">⚔️ Dreadnought</option><option value="Titan">⚔️ Titan</option><option value="Grand Khavatari">⚔️ Grand Khavatari</option></optgroup>
+      <optgroup label="🗡️ Дагеры"><option value="Treasure Hunter">🗡️ Treasure Hunter</option><option value="Plains Walker">🗡️ Plains Walker</option><option value="Abyss Walker">🗡️ Abyss Walker</option><option value="Adventurer">🗡️ Adventurer</option><option value="Wind Rider">🗡️ Wind Rider</option><option value="Ghost Hunter">🗡️ Ghost Hunter</option></optgroup>
+      <optgroup label="🏹 Лучники"><option value="Hawkeye">🏹 Hawkeye</option><option value="Silver Ranger">🏹 Silver Ranger</option><option value="Phantom Ranger">🏹 Phantom Ranger</option><option value="Sagittarius">🏹 Sagittarius</option><option value="Moonlight Sentinel">🏹 Moonlight Sentinel</option><option value="Ghost Sentinel">🏹 Ghost Sentinel</option></optgroup>
+      <optgroup label="🪄 Маги"><option value="Sorcerer">🪄 Sorcerer</option><option value="Necromancer">🪄 Necromancer</option><option value="Spellsinger">🪄 Spellsinger</option><option value="Spellhowler">🪄 Spellhowler</option><option value="Archmage">🪄 Archmage</option><option value="Soultaker">🪄 Soultaker</option><option value="Mystic Muse">🪄 Mystic Muse</option><option value="Storm Screamer">🪄 Storm Screamer</option></optgroup>
+      <optgroup label="🐾 Призыватели"><option value="Warlock">🐾 Warlock</option><option value="Elemental Summoner">🐾 Elemental Summoner</option><option value="Phantom Summoner">🐾 Phantom Summoner</option><option value="Arcana Lord">🐾 Arcana Lord</option><option value="Elemental Master">🐾 Elemental Master</option><option value="Spectral Master">🐾 Spectral Master</option></optgroup>
+      <optgroup label="✨ Хилы"><option value="Bishop">✨ Bishop</option><option value="Prophet">✨ Prophet</option><option value="Elven Elder">✨ Elven Elder</option><option value="Shillien Elder">✨ Shillien Elder</option><option value="Cardinal">✨ Cardinal</option><option value="Hierophant">✨ Hierophant</option><option value="Eva's Saint">✨ Eva's Saint</option><option value="Shillien Saint">✨ Shillien Saint</option></optgroup>
+      <optgroup label="🎵 Барды"><option value="Swordsinger">🎵 Swordsinger</option><option value="Bladedancer">🎵 Bladedancer</option><option value="Sword Muse">🎵 Sword Muse</option><option value="Spectral Dancer">🎵 Spectral Dancer</option></optgroup>
+      <optgroup label="🔥 Орки"><option value="Overlord">🔥 Overlord</option><option value="Warcryer">🔥 Warcryer</option><option value="Dominator">🔥 Dominator</option><option value="Doomcryer">🔥 Doomcryer</option></optgroup>
+      <optgroup label="⚒️ Гномы"><option value="Bounty Hunter">⚒️ Bounty Hunter</option><option value="Warsmith">⚒️ Warsmith</option><option value="Fortune Seeker">⚒️ Fortune Seeker</option><option value="Maestro">⚒️ Maestro</option></optgroup>
+      <optgroup label="🌀 Камаэли"><option value="Berserker">🌀 Berserker</option><option value="Soul Breaker">🌀 Soul Breaker</option><option value="Arbalester">🌀 Arbalester</option><option value="Inspector">🌀 Inspector</option><option value="Doombringer">🌀 Doombringer</option><option value="Soul Hound">🌀 Soul Hound</option><option value="Trickster">🌀 Trickster</option><option value="Judicator">🌀 Judicator</option></optgroup>
+    </select>
+    
+    <label for="apply-online">Время онлайна</label>
+    <input type="text" id="apply-online" placeholder="Например: 20:00 - 23:00">
+    
     <div class="send-options">
-      <p>Отправить в Telegram (без регистрации)</p>
-      <a href="#" class="btn-send" onclick="sendToTG(event, 'pl')"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.27-.02-.11.02-1.93 1.23-5.46 3.62-.51.35-.98.52-1.4.51-.46-.01-1.35-.26-2.01-.48-.81-.27-1.46-.42-1.4-.88.03-.24.36-.49.99-.75 3.86-1.68 6.43-2.79 7.71-3.32 3.67-1.53 4.43-1.79 4.93-1.8.11 0 .36.03.52.15.13.1.17.24.19.34.02.1.06.36.05.56z"/></svg>Написать ПЛу (@major4ik2024)</a>
-      <a href="#" class="btn-send" onclick="sendToTG(event, 'leader')"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.27-.02-.11.02-1.93 1.23-5.46 3.62-.51.35-.98.52-1.4.51-.46-.01-1.35-.26-2.01-.48-.81-.27-1.46-.42-1.4-.88.03-.24.36-.49.99-.75 3.86-1.68 6.43-2.79 7.71-3.32 3.67-1.53 4.43-1.79 4.93-1.8.11 0 .36.03.52.15.13.1.17.24.19.34.02.1.06.36.05.56z"/></svg>Написать админу (@Salutan4ik)</a>
+      <p>Отправить заявку в Telegram</p>
+      <a href="#" class="btn-send" onclick="sendApplyToTG(event)"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.27-.02-.11.02-1.93 1.23-5.46 3.62-.51.35-.98.52-1.4.51-.46-.01-1.35-.26-2.01-.48-.81-.27-1.46-.42-1.4-.88.03-.24.36-.49.99-.75 3.86-1.68 6.43-2.79 7.71-3.32 3.67-1.53 4.43-1.79 4.93-1.8.11 0 .36.03.52.15.13.1.17.24.19.34.02.1.06.36.05.56z"/></svg>Написать ПЛу (@major4ik2024)</a>
     </div>
   </div>
 </div>
@@ -555,7 +690,7 @@
     byTarget.forEach((a, section) => obs.observe(section));
   }
 
-  ['joinModal', 'authModal'].forEach(id => {
+  ['authModal', 'applyPartyModal'].forEach(id => {
     const el = $(id);
     el.addEventListener('mousedown', e => { if (e.target === el) el.classList.remove('active'); });
   });
@@ -624,7 +759,6 @@
     const { data, error } = await supabaseClient.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        // ИСПРАВЛЕНО: добавлен путь /GS-Leaders/
         redirectTo: window.location.origin + '/GS-Leaders/profile.html'
       }
     });
@@ -660,51 +794,183 @@
   ['reg-email', 'reg-pass'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') doRegister(); }));
 
   // ============================================
-  // КВИЗ
+  // КВИЗ (НОВАЯ ЛОГИКА)
   // ============================================
-  let quizData = { role: '', class: '', time: '' };
+  
+  let quizType = ''; // 'solo', 'mini', 'full'
+  let quizData = {
+    type: '',
+    miniCount: 0,
+    miniClasses: [],
+    fullType: '',
+    fullComp: {},
+    online: '',
+    nick: ''
+  };
 
-  document.querySelectorAll('[data-quiz]').forEach(card => {
-    card.addEventListener('click', () => {
-      const type = card.dataset.quiz;
-      quizData.role = type === 'solo' ? 'Соло-игрок' : 'Группа/Пак';
-      $('quiz-container').classList.add('active');
-      $('quiz-step-1').classList.add('active');
-      $('quiz-step-2').classList.remove('active');
-      $('quiz-step-3').classList.remove('active');
-      $('quiz-step-4').classList.remove('active');
-      document.getElementById('join').scrollIntoView({ behavior: 'smooth' });
-    });
-  });
+  const CLASS_LIST = [
+    'Paladin', 'Dark Avenger', 'Temple Knight', 'Shillien Knight', 'Phoenix Knight', 'Hell Knight', 'Eva\'s Templar', 'Shillien Templar',
+    'Gladiator', 'Warlord', 'Destroyer', 'Tyrant', 'Duelist', 'Dreadnought', 'Titan', 'Grand Khavatari',
+    'Treasure Hunter', 'Plains Walker', 'Abyss Walker', 'Adventurer', 'Wind Rider', 'Ghost Hunter',
+    'Hawkeye', 'Silver Ranger', 'Phantom Ranger', 'Sagittarius', 'Moonlight Sentinel', 'Ghost Sentinel',
+    'Sorcerer', 'Necromancer', 'Spellsinger', 'Spellhowler', 'Archmage', 'Soultaker', 'Mystic Muse', 'Storm Screamer',
+    'Warlock', 'Elemental Summoner', 'Phantom Summoner', 'Arcana Lord', 'Elemental Master', 'Spectral Master',
+    'Bishop', 'Prophet', 'Elven Elder', 'Shillien Elder', 'Cardinal', 'Hierophant', 'Eva\'s Saint', 'Shillien Saint',
+    'Swordsinger', 'Bladedancer', 'Sword Muse', 'Spectral Dancer',
+    'Overlord', 'Warcryer', 'Dominator', 'Doomcryer',
+    'Bounty Hunter', 'Warsmith', 'Fortune Seeker', 'Maestro',
+    'Berserker', 'Soul Breaker', 'Arbalester', 'Inspector', 'Doombringer', 'Soul Hound', 'Trickster', 'Judicator'
+  ];
 
-  function quizNext(step, data) {
-    if (step === 2) quizData.role = data;
-    if (step === 3) quizData.class = data;
-    if (step === 4) quizData.time = data;
-    
+  const COMP_CLASSES = [
+    { key: 'tank', label: '🛡️ Танк' },
+    { key: 'warrior', label: '⚔️ Воин' },
+    { key: 'archer', label: '🏹 Лучник' },
+    { key: 'dagger', label: '🗡️ Дагер' },
+    { key: 'mage', label: '🪄 Маг' },
+    { key: 'healer', label: '✨ Хил' },
+    { key: 'bard', label: '🎵 Бард' },
+    { key: 'kamael', label: '🌀 Камаэль' },
+    { key: 'summoner', label: '🐾 Саммонер' }
+  ];
+
+  function showStep(stepId) {
     document.querySelectorAll('.quiz-step').forEach(el => el.classList.remove('active'));
-    $('quiz-step-' + step).classList.add('active');
+    $(stepId).classList.add('active');
+    $('quiz-container').classList.add('active');
+    $('quiz-container').scrollIntoView({ behavior: 'smooth' });
   }
 
-  function quizBack(step) {
-    document.querySelectorAll('.quiz-step').forEach(el => el.classList.remove('active'));
-    $('quiz-step-' + step).classList.add('active');
+  function startQuiz(type) {
+    quizType = type;
+    quizData = { type, miniCount: 0, miniClasses: [], fullType: '', fullComp: {}, online: '', nick: '' };
+    
+    if (type === 'solo') {
+      showStep('quiz-step-solo-class');
+    } else if (type === 'mini') {
+      showStep('quiz-step-mini-count');
+    } else if (type === 'full') {
+      showStep('quiz-step-full-type');
+    }
   }
 
   function closeQuiz() {
     $('quiz-container').classList.remove('active');
   }
 
+  // --- Соло ---
+  function quizSoloNext() {
+    const cls = $('solo-class').value;
+    if (!cls) { showToast('Выберите класс', 'error'); return; }
+    quizData.soloClass = cls;
+    showStep('quiz-step-online');
+  }
+
+  // --- Мини-группа ---
+  function setMiniCount(count) {
+    quizData.miniCount = count;
+    const container = $('mini-players-container');
+    container.innerHTML = '';
+    for (let i = 1; i <= count; i++) {
+      const row = document.createElement('div');
+      row.className = 'mini-group-row';
+      row.innerHTML = `<span>Игрок ${i}:</span>
+        <select class="mini-class-select" data-idx="${i-1}">
+          <option value="">Выберите класс...</option>
+          ${CLASS_LIST.map(c => `<option value="${c}">${getClassIcon(c)} ${c}</option>`).join('')}
+        </select>`;
+      container.appendChild(row);
+    }
+    showStep('quiz-step-mini-classes');
+  }
+
+  function quizMiniNext() {
+    const selects = document.querySelectorAll('.mini-class-select');
+    const classes = [];
+    for (const sel of selects) {
+      if (!sel.value) { showToast('Выберите класс для всех игроков', 'error'); return; }
+      classes.push(sel.value);
+    }
+    quizData.miniClasses = classes;
+    showStep('quiz-step-online');
+  }
+
+  // --- Фулл-пак ---
+  function setFullType(type) {
+    quizData.fullType = type;
+    // Строим конструктор
+    const container = $('party-builder-grid');
+    container.innerHTML = COMP_CLASSES.map(c => `
+      <div class="builder-row">
+        <label>${c.label}</label>
+        <div class="builder-controls">
+          <button onclick="compMinus('${c.key}')">−</button>
+          <span id="comp-val-${c.key}">0</span>
+          <button onclick="compPlus('${c.key}')">+</button>
+        </div>
+      </div>
+    `).join('');
+    COMP_CLASSES.forEach(c => { quizData.fullComp[c.key] = 0; });
+    showStep('quiz-step-full-comp');
+  }
+
+  function compPlus(key) {
+    quizData.fullComp[key] = (quizData.fullComp[key] || 0) + 1;
+    $(`comp-val-${key}`).textContent = quizData.fullComp[key];
+  }
+  function compMinus(key) {
+    if (quizData.fullComp[key] > 0) quizData.fullComp[key]--;
+    $(`comp-val-${key}`).textContent = quizData.fullComp[key];
+  }
+
+  function quizFullCompNext() {
+    const total = Object.values(quizData.fullComp).reduce((a, b) => a + b, 0);
+    if (total === 0) { showToast('Укажите хотя бы одного игрока в составе', 'error'); return; }
+    showStep('quiz-step-online');
+  }
+
+  // --- Онлайн ---
+  function quizNextOnline(time) {
+    quizData.online = time;
+    showStep('quiz-step-final');
+  }
+
+  function quizBackToPrev() {
+    if (quizType === 'solo') showStep('quiz-step-solo-class');
+    else if (quizType === 'mini') showStep('quiz-step-mini-classes');
+    else if (quizType === 'full') showStep('quiz-step-full-comp');
+  }
+
+  // --- Финал ---
   function finishQuiz() {
     const nick = $('quiz-nick').value.trim();
     if (!nick) { showToast('Введите ник в игре', 'error'); return; }
+    quizData.nick = nick;
+
+    let text = `Заявка в GangSquad\n\n`;
     
-    const text = `Заявка в GangSquad (Квиз)\n\n` +
-                 `Ник: ${nick}\n` +
-                 `${quizData.role}\n` +
-                 `${quizData.class}\n` +
-                 `${quizData.time}`;
-    
+    if (quizType === 'solo') {
+      text += `Тип: Соло-игрок\n`;
+      text += `Класс: ${quizData.soloClass}\n`;
+      text += `Ник: ${quizData.nick}\n`;
+      text += `Онлайн: ${quizData.online}`;
+    } else if (quizType === 'mini') {
+      text += `Тип: Мини-группа (${quizData.miniCount} чел.)\n`;
+      text += `Классы: ${quizData.miniClasses.join(', ')}\n`;
+      text += `Ники: ${quizData.nick}\n`;
+      text += `Онлайн: ${quizData.online}`;
+    } else if (quizType === 'full') {
+      text += `Тип: Фулл-пак (${quizData.fullType})\n`;
+      text += `Состав:\n`;
+      const compLines = COMP_CLASSES
+        .filter(c => quizData.fullComp[c.key] > 0)
+        .map(c => `  ${c.label}: ${quizData.fullComp[c.key]}`)
+        .join('\n');
+      text += compLines + `\n`;
+      text += `ПЛ/Ник: ${quizData.nick}\n`;
+      text += `Онлайн: ${quizData.online}`;
+    }
+
     window.open(`https://t.me/${TG_PL}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
     
     $('quiz-nick').value = '';
@@ -713,28 +979,37 @@
   }
 
   // ============================================
-  // МОДАЛКА
+  // МОДАЛКА ЗАЯВКИ В ПАК
   // ============================================
-  function openModal(type, isGroup, bossId) {
-    $('modal-type-text').textContent = type;
-    $('group-size-container').classList.toggle('hidden', !isGroup);
-    $('modal-image-container').innerHTML = bossId ? bossImageHtml(bossId, type, 'boss-img', '⚔️') : '';
-    $('joinModal').classList.add('active');
-  }
-  function closeModal() { $('joinModal').classList.remove('active'); }
+  let currentApplyPartyName = '';
 
-  function sendToTG(e, who) {
+  function openApplyModal(partyName) {
+    currentApplyPartyName = partyName;
+    $('apply-party-name').textContent = partyName;
+    $('apply-nick').value = '';
+    $('apply-class').value = '';
+    $('apply-online').value = '';
+    $('applyPartyModal').classList.add('active');
+  }
+  function closeApplyModal() { $('applyPartyModal').classList.remove('active'); }
+
+  function sendApplyToTG(e) {
     e.preventDefault();
-    const nick = $('input-nick').value.trim();
-    const cls = $('input-class').value.trim();
-    const online = $('input-online').value.trim();
-    const count = $('input-count').value;
-    const type = $('modal-type-text').textContent;
-    if (!nick) { showToast('Укажите ник в игре', 'error'); return; }
-    let text = `Заявка в GangSquad\nТип: ${type}\nНик: ${nick}\nКласс: ${cls || '—'}\nОнлайн: ${online || '—'}`;
-    if (!$('group-size-container').classList.contains('hidden')) text += `\nКол-во: ${count}`;
-    const user = who === 'pl' ? TG_PL : TG_ADMIN;
-    window.open(`https://t.me/${user}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    const nick = $('apply-nick').value.trim();
+    const cls = $('apply-class').value;
+    const online = $('apply-online').value.trim();
+    if (!nick) { showToast('Введите ник в игре', 'error'); return; }
+    if (!cls) { showToast('Выберите класс', 'error'); return; }
+    
+    const text = `Заявка в пак "${currentApplyPartyName}" клана GangSquad\n` +
+                 `Ник: ${nick}\n` +
+                 `Класс: ${cls}\n` +
+                 `Онлайн: ${online || '—'}`;
+    
+    window.open(`https://t.me/${TG_PL}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    
+    closeApplyModal();
+    showToast('Заявка сформирована! Отправьте её в Telegram.', 'success');
   }
 
   // ============================================
@@ -1084,7 +1359,7 @@
           </div>
           <div class="party-card-body">${membersHtml}</div>
           <div class="party-card-footer">
-            <button class="btn btn-small btn-primary" data-apply="${escapeHtml(party.name)}">📩 Подать заявку</button>
+            <button class="btn btn-small btn-primary" data-apply-party="${escapeAttr(party.name)}">📩 Подать заявку</button>
           </div>
         </div>`;
     }).join('');
@@ -1093,10 +1368,9 @@
   }
 
   $('parties-list').addEventListener('click', e => {
-    const btn = e.target.closest('[data-apply]');
+    const btn = e.target.closest('[data-apply-party]');
     if (!btn) return;
-    const text = encodeURIComponent(`Привет! Хочу вступить в пак "${btn.dataset.apply}" клана GangSquad. Мой ник: ___`);
-    window.open(`https://t.me/${TG_PL}?text=${text}`, '_blank', 'noopener');
+    openApplyModal(btn.dataset.applyParty);
   });
 
   $('party-search').addEventListener('input', debounce(renderParties, 200));
