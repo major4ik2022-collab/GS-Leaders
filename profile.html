@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Philosopher:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=13">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="common.js?v=8"></script>
+<script src="common.js?v=9"></script>
 <style>
   body { padding: 20px; }
   .container { max-width: 1000px; margin: 0 auto; }
@@ -164,7 +164,7 @@
             <optgroup label="🗡️ Дагеры"><option value="Treasure Hunter">🗡️ Treasure Hunter</option><option value="Plains Walker">🗡️ Plains Walker</option><option value="Abyss Walker">🗡️ Abyss Walker</option><option value="Adventurer">🗡️ Adventurer</option><option value="Wind Rider">🗡️ Wind Rider</option><option value="Ghost Hunter">🗡️ Ghost Hunter</option></optgroup>
             <optgroup label="🏹 Лучники"><option value="Hawkeye">🏹 Hawkeye</option><option value="Silver Ranger">🏹 Silver Ranger</option><option value="Phantom Ranger">🏹 Phantom Ranger</option><option value="Sagittarius">🏹 Sagittarius</option><option value="Moonlight Sentinel">🏹 Moonlight Sentinel</option><option value="Ghost Sentinel">🏹 Ghost Sentinel</option></optgroup>
             <optgroup label="🪄 Маги"><option value="Sorcerer">🪄 Sorcerer</option><option value="Necromancer">🪄 Necromancer</option><option value="Spellsinger">🪄 Spellsinger</option><option value="Spellhowler">🪄 Spellhowler</option><option value="Archmage">🪄 Archmage</option><option value="Soultaker">🪄 Soultaker</option><option value="Mystic Muse">🪄 Mystic Muse</option><option value="Storm Screamer">🪄 Storm Screamer</option></optgroup>
-            <optgroup label="🐾 Призыватели"><option value="Warlock">🐾 Warlock</option><option value="Elemental Summoner">🐾 Elemental Summoner</option><option value="Phantom Summoner">🐾 Phantom Summoner</option><option value="Arcana Lord">🐾 Arcana Lord</option><option value="Elemental Master">🐾 Elemental Master</option><option value="Spectral Master">🐾 Spectral Master</option></optgroup>
+            <optgroup label="🐾 Призыватели"><option value="Warlock">🐾 Warlock</option><option value="Elemental Summoner">🐾 Elemental Summoner</option><option value="Phantom Summoner">🐾 Phantom Summoner</option><option value="Arcana Lord">🐾 Arcana Lord</option><option value="Elemental Master">🐾 Elemental Master</option><option value="Spectral Master">🐾 Spectral Master</option><option value="Anakim">🐾 Анаким</option></optgroup>
             <optgroup label="✨ Хилы"><option value="Bishop">✨ Bishop</option><option value="Prophet">✨ Prophet</option><option value="Elven Elder">✨ Elven Elder</option><option value="Shillien Elder">✨ Shillien Elder</option><option value="Cardinal">✨ Cardinal</option><option value="Hierophant">✨ Hierophant</option><option value="Eva's Saint">✨ Eva's Saint</option><option value="Shillien Saint">✨ Shillien Saint</option></optgroup>
             <optgroup label="🎵 Барды"><option value="Swordsinger">🎵 Swordsinger</option><option value="Bladedancer">🎵 Bladedancer</option><option value="Sword Muse">🎵 Sword Muse</option><option value="Spectral Dancer">🎵 Spectral Dancer</option></optgroup>
             <optgroup label="🔥 Орки"><option value="Overlord">🔥 Overlord</option><option value="Warcryer">🔥 Warcryer</option><option value="Dominator">🔥 Dominator</option><option value="Doomcryer">🔥 Doomcryer</option></optgroup>
@@ -185,7 +185,6 @@
     <h2>Мой пак (КП)</h2>
     <div id="my-party-info">Загрузка...</div>
 
-    <!-- Привязка к боту -->
     <div id="telegram-bind-section" class="telegram-bind-box hidden">
       <h3>📢 Подписка на уведомления пака</h3>
       <p>Чтобы получать сообщения от ПЛа (сбор на КМ, эпиков), привяжи свой Telegram к профилю.</p>
@@ -203,7 +202,6 @@
       <p class="hint" id="bind-status" style="margin-top: 15px;"></p>
     </div>
 
-    <!-- Блок рассылки для ПЛа -->
     <div id="pl-broadcast-section" class="pl-broadcast-box hidden">
       <h3>📢 Собрать пак</h3>
       <p class="hint" style="margin-bottom: 10px;">Отправьте сообщение всем участникам вашего пака, кто подписался на бота.</p>
@@ -252,7 +250,6 @@
   </div>
 </div>
 
-<!-- Модалка редактирования класса -->
 <div class="modal-overlay" id="editTwinkModal">
   <div class="modal-box">
     <button class="modal-close" onclick="closeEditTwinkModal()" aria-label="Закрыть">&times;</button>
@@ -266,7 +263,7 @@
       <optgroup label="🗡️ Дагеры"><option value="Treasure Hunter">🗡️ Treasure Hunter</option><option value="Plains Walker">🗡️ Plains Walker</option><option value="Abyss Walker">🗡️ Abyss Walker</option><option value="Adventurer">🗡️ Adventurer</option><option value="Wind Rider">🗡️ Wind Rider</option><option value="Ghost Hunter">🗡️ Ghost Hunter</option></optgroup>
       <optgroup label="🏹 Лучники"><option value="Hawkeye">🏹 Hawkeye</option><option value="Silver Ranger">🏹 Silver Ranger</option><option value="Phantom Ranger">🏹 Phantom Ranger</option><option value="Sagittarius">🏹 Sagittarius</option><option value="Moonlight Sentinel">🏹 Moonlight Sentinel</option><option value="Ghost Sentinel">🏹 Ghost Sentinel</option></optgroup>
       <optgroup label="🪄 Маги"><option value="Sorcerer">🪄 Sorcerer</option><option value="Necromancer">🪄 Necromancer</option><option value="Spellsinger">🪄 Spellsinger</option><option value="Spellhowler">🪄 Spellhowler</option><option value="Archmage">🪄 Archmage</option><option value="Soultaker">🪄 Soultaker</option><option value="Mystic Muse">🪄 Mystic Muse</option><option value="Storm Screamer">🪄 Storm Screamer</option></optgroup>
-      <optgroup label="🐾 Призыватели"><option value="Warlock">🐾 Warlock</option><option value="Elemental Summoner">🐾 Elemental Summoner</option><option value="Phantom Summoner">🐾 Phantom Summoner</option><option value="Arcana Lord">🐾 Arcana Lord</option><option value="Elemental Master">🐾 Elemental Master</option><option value="Spectral Master">🐾 Spectral Master</option></optgroup>
+      <optgroup label="🐾 Призыватели"><option value="Warlock">🐾 Warlock</option><option value="Elemental Summoner">🐾 Elemental Summoner</option><option value="Phantom Summoner">🐾 Phantom Summoner</option><option value="Arcana Lord">🐾 Arcana Lord</option><option value="Elemental Master">🐾 Elemental Master</option><option value="Spectral Master">🐾 Spectral Master</option><option value="Anakim">🐾 Анаким</option></optgroup>
       <optgroup label="✨ Хилы"><option value="Bishop">✨ Bishop</option><option value="Prophet">✨ Prophet</option><option value="Elven Elder">✨ Elven Elder</option><option value="Shillien Elder">✨ Shillien Elder</option><option value="Cardinal">✨ Cardinal</option><option value="Hierophant">✨ Hierophant</option><option value="Eva's Saint">✨ Eva's Saint</option><option value="Shillien Saint">✨ Shillien Saint</option></optgroup>
       <optgroup label="🎵 Барды"><option value="Swordsinger">🎵 Swordsinger</option><option value="Bladedancer">🎵 Bladedancer</option><option value="Sword Muse">🎵 Sword Muse</option><option value="Spectral Dancer">🎵 Spectral Dancer</option></optgroup>
       <optgroup label="🔥 Орки"><option value="Overlord">🔥 Overlord</option><option value="Warcryer">🔥 Warcryer</option><option value="Dominator">🔥 Dominator</option><option value="Doomcryer">🔥 Doomcryer</option></optgroup>
@@ -385,7 +382,6 @@
       ? '<div class="toggle-main is-main"><span class="switch"></span><span>ОСНОВА</span></div>'
       : `<button type="button" class="toggle-main" data-setmain="${t.id}"><span class="switch"></span><span>ТВИН · сделать основой</span></button>`;
     
-    // Добавляем кнопку редактирования класса
     const editBtn = `<button class="edit-btn" data-edittwink="${t.id}" title="Редактировать класс">✏️</button>`;
     
     return `
@@ -516,7 +512,6 @@
     $('pl-broadcast-section').classList.toggle('hidden', !isPL);
     $('telegram-bind-section').classList.remove('hidden');
 
-    // Проверка привязки ТГ
     if (currentProfile.telegram_id) {
       $('tg-linked-view').style.display = 'block';
       $('tg-unlinked-view').style.display = 'none';
@@ -544,7 +539,6 @@
     }).join('') || '<p class="empty-msg">Участников нет.</p>';
   }
 
-  // --- Привязка Telegram ---
   async function bindTelegram() {
     if (!currentUser) return;
     const btn = $('bind-btn');
@@ -582,7 +576,7 @@
       
       showToast('Telegram привязан!', 'success');
       statusEl.textContent = '';
-      loadParty(); // Обновить блок
+      loadParty();
     } catch (err) {
       statusEl.textContent = 'Ошибка: ' + err.message;
       showToast('Ошибка: ' + err.message, 'error');
@@ -758,7 +752,6 @@
     }
   }
 
-  // Закрытие модалки по клику на фон или Escape
   document.getElementById('editTwinkModal').addEventListener('mousedown', e => {
     if (e.target.id === 'editTwinkModal') closeEditTwinkModal();
   });
