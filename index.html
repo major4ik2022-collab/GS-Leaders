@@ -7,7 +7,7 @@
 <meta name="description" content="GANGSQUAD — активный клан Scryde x50. Прайм, осады, эпики, Mumble. Набор открыт.">
 <link rel="icon" type="image/png" href="logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Philosopher:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=22">
+<link rel="stylesheet" href="style.css?v=100">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="common.js?v=12"></script>
 <style>
@@ -67,6 +67,29 @@
   .theme-btn:hover { border-color: var(--accent); color: var(--accent); }
   [data-theme="light"] .theme-btn { border-color: #ffd700; color: #ffd700; box-shadow: 0 0 10px rgba(204, 255, 0, 0.2); }
   [data-theme="light"] .theme-btn:hover { background: #111; box-shadow: 0 0 15px #ccff00; }
+
+  /* ЖЕСТКИЙ ФИКС ДЛЯ МОБИЛЬНОЙ ШАПКИ */
+  @media (max-width: 900px) {
+    header .container {
+      flex-wrap: wrap;
+      height: auto;
+      padding: 10px 1rem;
+    }
+    .brand { order: 1; font-size: 1.2rem; }
+    .burger { order: 2; }
+    .header-actions { 
+      order: 3; 
+      width: 100%; 
+      justify-content: space-between; 
+      margin-top: 10px;
+      gap: 5px;
+    }
+    #user-buttons { display: flex !important; gap: 5px; }
+    #guest-buttons { display: flex !important; }
+    #user-buttons .btn, #guest-buttons .btn { padding: 6px 10px; font-size: 0.75rem; flex: 1; }
+    .theme-btn { padding: 4px 8px; font-size: 0.7rem; flex: 1; }
+    .online-badge { display: none; }
+    #main-nav { top: 100%; }
   }
 </style>
 </head>
@@ -78,6 +101,7 @@
 <header>
   <div class="container">
     <a href="#hero" class="brand"><img src="logo.png" alt="GangSquad logo" onerror="this.style.display='none'">GANGSQUAD</a>
+    
     <nav id="main-nav">
       <a href="#about">О клане</a>
       <a href="#epics">Эпики</a>
@@ -86,6 +110,7 @@
       <a href="#mumble">Mumble</a>
       <a href="#join">Набор</a>
     </nav>
+    
     <div class="header-actions">
       <span class="online-badge" id="online-badge"><span class="dot"></span> <span id="online-count">0</span> онлайн</span>
       
@@ -94,12 +119,13 @@
       </button>
 
       <div id="guest-buttons" class="hidden"><button onclick="openAuth('login')" class="btn">Войти</button></div>
-      <div id="user-buttons" class="hidden" style="gap: 8px;">
+      <div id="user-buttons" class="hidden">
         <a href="profile.html" class="btn btn-primary">Кабинет</a>
         <button onclick="doLogout()" class="btn btn-danger">Выйти</button>
       </div>
-      <button class="burger" id="burger" onclick="toggleNav()" aria-label="Меню" aria-expanded="false">☰</button>
     </div>
+    
+    <button class="burger" id="burger" onclick="toggleNav()" aria-label="Меню" aria-expanded="false">☰</button>
   </div>
 </header>
 
