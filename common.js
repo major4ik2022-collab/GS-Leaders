@@ -17,12 +17,11 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
-// Для вставки значения внутрь JS-строки в onclick="fn('...')" и в data-* атрибуты
 function escapeAttr(str) {
   return escapeHtml(String(str ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
 }
 
-// ---------- Debounce с cancel ----------
+// ---------- Debounce ----------
 function debounce(fn, ms = 250) {
   let t;
   const wrapped = (...args) => {
@@ -33,7 +32,7 @@ function debounce(fn, ms = 250) {
   return wrapped;
 }
 
-// ---------- Скелетоны вместо "Загрузка..." ----------
+// ---------- Скелетоны ----------
 function skeleton(count = 3, height = 56) {
   let html = '';
   for (let i = 0; i < count; i++) html += `<span class="skeleton" style="height:${height}px;margin-bottom:10px;"></span>`;
@@ -60,10 +59,11 @@ function getClassIcon(className) {
   if (cls.includes('overlord') || cls.includes('warcryer') || cls.includes('dominator') || cls.includes('doomcryer')) return '🔥';
   if (cls.includes('bounty') || cls.includes('warsmith') || cls.includes('seeker') || cls.includes('maestro')) return '⚒️';
   if (cls.includes('berserker') || cls.includes('soul breaker') || cls.includes('inspector') || cls.includes('doombringer') || cls.includes('soul hound') || cls.includes('judicator')) return '🌀';
+  if (cls.includes('anakim')) return '🐾';
   return '❓';
 }
 
-// ---------- Дата/время (всегда МСК) ----------
+// ---------- Дата/время (МСК) ----------
 const MSK_OFFSET_MS = 3 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const WEEK_MS = 7 * DAY_MS;
@@ -97,7 +97,6 @@ function formatTimeMsk(input) {
   return d.toLocaleTimeString('ru-RU', { timeZone: 'Europe/Moscow', hour: '2-digit', minute: '2-digit' });
 }
 
-// Короткий формат для карточек: "12.05 · 20:30 МСК"
 function formatEventShort(input) {
   if (!input) return '';
   const d = input instanceof Date ? input : new Date(input);
@@ -134,9 +133,7 @@ function formatCountdown(ms) {
   return t + `${m}м ${s}с`;
 }
 
-// ---------- События: таймер и выборка ----------
-// Возвращает { text, alive } для карточки события.
-// alive = true, если событие уже идёт (в пределах 30 минут после старта).
+// ---------- События ----------
 function eventTimerText(ts) {
   const diff = Number(ts) - Date.now();
   return diff <= 0
@@ -144,9 +141,6 @@ function eventTimerText(ts) {
     : { text: 'через ' + formatCountdown(diff), alive: false };
 }
 
-// Фильтр событий: будущие + те, что идут сейчас (стартовали не позже 30 мин назад).
-// opts.limit — ограничить количество.
-// opts.includePast — включить прошедшие (для админки).
 function getUpcomingEvents(events, opts = {}) {
   if (!Array.isArray(events)) return [];
   const now = Date.now();
@@ -162,7 +156,7 @@ function getUpcomingEvents(events, opts = {}) {
   return list;
 }
 
-// ---------- Файл календаря (.ics) ----------
+// ---------- Файл календаря ----------
 function downloadIcs(title, startIso, durationMin = 60, description = '') {
   const start = new Date(startIso);
   if (isNaN(start.getTime())) return;
@@ -235,8 +229,7 @@ function plural(n, one, few, many) {
   return many;
 }
 
-// ---------- Кэш подсчёта дублей по нику ----------
-// Использование: const counts = nameCountsMap(allProfiles); counts[lowerName] -> число
+// ---------- Кэш дублей ----------
 let _nameCountsCache = { key: '', map: {} };
 function nameCountsMap(profiles) {
   if (!Array.isArray(profiles)) return {};
@@ -251,7 +244,7 @@ function nameCountsMap(profiles) {
   return map;
 }
 
-// ---------- Журнал действий (таблица audit_log) ----------
+// ---------- Журнал ----------
 let _auditActor = null;
 async function logAction(action, details) {
   try {
@@ -272,13 +265,12 @@ async function logAction(action, details) {
 
 // ---------- Mumble ----------
 const MUMBLE = { host: 's2.mumble-voip.com', port: '25886' };
-// Пароль и ник подставляются, только если пользователь вошёл
 function mumbleUrl(username, password) {
   const auth = username ? (encodeURIComponent(username) + (password ? ':' + encodeURIComponent(password) : '') + '@') : '';
   return `mumble://${auth}${MUMBLE.host}:${MUMBLE.port}/?version=1.2.0`;
 }
 
-// ---------- Шаблоны ачивок по умолчанию (если таблицы нет) ----------
+// ---------- Ачивки ----------
 const ACHIEVEMENT_DEFAULTS = [
   { title: 'Герой осады', description: 'Отличился на осаде замка' },
   { title: 'Убийца эпика', description: 'Участие в убийстве эпического босса' },
@@ -287,12 +279,9 @@ const ACHIEVEMENT_DEFAULTS = [
   { title: 'Железная посещаемость', description: 'Ни одного пропуска КМ за месяц' }
 ];
 
-// ============================================
-// БОССЫ: ЕДИНЫЙ СПИСОК ДЛЯ САЙТА И АДМИНКИ
-// day: 0 = Вс ... 6 = Сб, время в МСК
-// ============================================
+// ---------- Боссы ----------
 const DAY_NAMES = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
-const SOON_MIN = 30; // за сколько минут до респауна подсвечивать босса
+const SOON_MIN = 30;
 
 const EPIC_BOSSES = [
   { id: 'aq',        name: 'Queen Ant', icon: '👑', lvl: 85, day: 1, time: '20:30', aliveMin: 30 },
@@ -311,7 +300,6 @@ const DAILY_BOSSES = [
   { id: 'fafurion',  name: 'Фафурион',      icon: '🐉', lvl: 85, day: 0, time: '12:30', aliveMin: 30 }
 ];
 
-// Ближайший респаун в будущем (UTC ms), расчёт по МСК независимо от пояса посетителя
 function getNextRespawn(day, timeStr) {
   const [h, m] = timeStr.split(':').map(Number);
   const n = new Date(Date.now() + MSK_OFFSET_MS);
@@ -342,13 +330,9 @@ function computeBossState(boss) {
   };
 }
 
-// ============================================
-// ID КАРТИНКИ ПО НАЗВАНИЮ СОБЫТИЯ
-// ============================================
 function resolveBossId(title) {
   if (!title) return '';
   const t = title.toLowerCase();
-
   if (t.includes('queen ant') || t.includes('королева муравьёв') || t.includes('королева муравьев')) return 'aq';
   if (t.includes('valakas') || t.includes('валакас')) return 'valakas';
   if (t.includes('antharas') || t.includes('антарас')) return 'antharas';
@@ -359,7 +343,6 @@ function resolveBossId(title) {
   if (t.includes('линдвиор') || t.includes('lindvior')) return 'lindvior';
   if (t.includes('саламандр') || t.includes('salamandr')) return 'salamandr';
   if (t.includes('фафурион') || t.includes('fafurion')) return 'fafurion';
-
   if (t.includes('глудио') || t.includes('gludio')) return 'gludio';
   if (t.includes('дион') || t.includes('dion')) return 'dion';
   if (t.includes('гиран') || t.includes('giran')) return 'giran';
@@ -369,13 +352,9 @@ function resolveBossId(title) {
   if (t.includes('годдард') || t.includes('goddard') || t.includes('godard')) return 'goddard';
   if (t.includes('руна') || t.includes('runa') || t.includes('rune')) return 'rune';
   if (t.includes('шутгарт') || t.includes('schuttgart') || t.includes('shuttgart')) return 'schuttgart';
-
   return '';
 }
 
-// ============================================
-// HTML КАРТИНКИ С ЦЕПОЧКОЙ ФОРМАТОВ
-// ============================================
 function bossImageHtml(id, alt, className = 'boss-img', fallbackEmoji = '⚔️') {
   const fbClass = className.replace('-img', '-img-fallback');
   if (!id) return `<div class="${fbClass}">${fallbackEmoji}</div>`;
@@ -385,4 +364,63 @@ function bossImageHtml(id, alt, className = 'boss-img', fallbackEmoji = '⚔️'
     onerror="if(!this.dataset.step){this.dataset.step='1';this.src='${safeId}.png';}
              else if(this.dataset.step==='1'){this.dataset.step='2';this.src='${safeId}.webp';}
              else{this.outerHTML='<div class=\\'${fbClass}\\'>${fallbackEmoji}</div>';}">`;
+}
+
+// ============================================
+// НОВЫЕ ФИШКИ
+// ============================================
+
+// 1. Тема
+function initTheme() {
+  const saved = localStorage.getItem('theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', saved);
+}
+
+function toggleTheme() {
+  const current = document.documentElement.getAttribute('data-theme');
+  const next = current === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('theme', next);
+  showToast(`Тема: ${next === 'dark' ? 'Тёмная' : 'Светлая'}`, 'info');
+}
+
+// 2. Онлайн (Realtime)
+let presenceChannel = null;
+function initPresence(userId, userName) {
+  if (!userId || presenceChannel) return;
+  presenceChannel = supabaseClient.channel('online-users', {
+    config: { presence: { key: userId } }
+  });
+  presenceChannel
+    .on('presence', { event: 'sync' }, () => {
+      const state = presenceChannel.presenceState();
+      const count = Object.keys(state).length;
+      const el = document.getElementById('online-count');
+      if (el) el.textContent = count;
+    })
+    .subscribe(async (status) => {
+      if (status === 'SUBSCRIBED') {
+        await presenceChannel.track({ user_id: userId, name: userName, online_at: new Date().toISOString() });
+      }
+    });
+}
+
+// 3. Анимированный счётчик
+function animateValue(id, start, end, duration) {
+  const obj = document.getElementById(id);
+  if (!obj) return;
+  let startTimestamp = null;
+  const step = (timestamp) => {
+    if (!startTimestamp) startTimestamp = timestamp;
+    const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+    obj.textContent = Math.floor(progress * (end - start) + start);
+    if (progress < 1) window.requestAnimationFrame(step);
+  };
+  window.requestAnimationFrame(step);
+}
+
+// 4. Поделиться в Telegram
+function shareToTelegram(title, text, url) {
+  const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(url || window.location.href)}&text=${encodeURIComponent(title + '\n' + (text || ''))}`;
+  window.open(shareUrl, '_blank', 'noopener');
 }
