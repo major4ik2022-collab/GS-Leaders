@@ -3,9 +3,7 @@
    ТЕМА: ACID GOLD (с эффектом капель)
    ============================================ */
 
-/* ---------- ПЕРЕМЕННЫЕ ТЕМ ---------- */
 :root {
-  /* ТЕМА 1: NEON GREEN (по умолчанию) */
   --bg: #0a0d0b;
   --surface: #111613;
   --surface-2: #161c18;
@@ -26,7 +24,6 @@
 }
 
 [data-theme="light"] {
-  /* ТЕМА 2: ACID GOLD */
   --bg: #050505;
   --surface: #111111;
   --surface-2: #1a1a1a;
@@ -57,7 +54,7 @@ body {
   min-height: 100vh;
   overflow-x: hidden;
   transition: background-color .4s, color .4s;
-  padding-top: 70px; /* Отступ под фиксированный хедер */
+  padding-top: 70px;
 }
 
 [data-theme="light"] body {
@@ -65,7 +62,6 @@ body {
   background-attachment: fixed;
 }
 
-/* ---------- ТИПОГРАФИКА И ACID-КАПЛИ ---------- */
 h1, h2, h3, h4 {
   font-family: 'Philosopher', 'Inter', sans-serif;
   font-weight: 700;
@@ -81,12 +77,7 @@ h1, h2, h3, h4 {
 [data-theme="light"] h3,
 [data-theme="light"] h4 {
   color: #ccff00;
-  text-shadow: 
-    -1px -1px 0 #ffd700,  
-     1px -1px 0 #ffd700,
-    -1px  1px 0 #ffd700,
-     1px  1px 0 #ffd700,
-     0px  0px 10px rgba(204, 255, 0, 0.8);
+  text-shadow: -1px -1px 0 #ffd700, 1px -1px 0 #ffd700, -1px 1px 0 #ffd700, 1px 1px 0 #ffd700, 0px 0px 10px rgba(204, 255, 0, 0.8);
 }
 
 [data-theme="light"] h1::after,
@@ -99,10 +90,7 @@ h1, h2, h3, h4 {
   left: 10%;
   width: 80%;
   height: 20px;
-  background: 
-    radial-gradient(circle at 15% 0%, #ccff00 0%, transparent 40%),
-    radial-gradient(circle at 45% 10%, #ccff00 0%, transparent 30%),
-    radial-gradient(circle at 75% 0%, #ccff00 0%, transparent 40%);
+  background: radial-gradient(circle at 15% 0%, #ccff00 0%, transparent 40%), radial-gradient(circle at 45% 10%, #ccff00 0%, transparent 30%), radial-gradient(circle at 75% 0%, #ccff00 0%, transparent 40%);
   filter: blur(2px) drop-shadow(0 4px 6px rgba(204,255,0,0.6));
   opacity: 0.9;
   pointer-events: none;
@@ -172,7 +160,6 @@ header .container {
   .burger { display: block; }
 }
 
-/* ---------- ОНЛАЙН-БЕЙДЖ ---------- */
 .online-badge {
   display: inline-flex; align-items: center; gap: 6px;
   color: var(--muted); font-size: 0.8rem; background: rgba(0,0,0,0.3);
@@ -198,7 +185,6 @@ header .container {
   color: #ccff00; border-color: #ffd700;
   text-shadow: 0 0 5px rgba(204,255,0,0.5);
 }
-
 [data-theme="light"] .btn::after {
   content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 4px;
   background: linear-gradient(90deg, #ccff00, #ffd700, #ccff00);
@@ -206,9 +192,7 @@ header .container {
   transition: opacity .3s; animation: flow 2s linear infinite;
 }
 [data-theme="light"] .btn:hover::after { opacity: 1; }
-
 @keyframes flow { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
-
 .btn:hover { background: var(--accent); color: #000; transform: translateY(-1px); }
 [data-theme="light"] .btn:hover {
   background: #111; color: #ffd700; border-color: #ccff00;
@@ -251,7 +235,6 @@ label {
 [data-theme="light"] label { color: #ffd700; text-shadow: 0 0 4px rgba(255, 215, 0, 0.4); }
 .form-row { display: flex; gap: 15px; flex-wrap: wrap; }
 .form-row > div { flex: 1; min-width: 200px; }
-
 select { color-scheme: dark; }
 select option, select optgroup { background: #111613; color: #dbe7df; }
 [data-theme="light"] select option, [data-theme="light"] select optgroup { background: #000; color: #ffd700; }
@@ -281,11 +264,15 @@ section.container::before {
 [data-theme="light"] section.container::before { background: linear-gradient(90deg, transparent, #ffd700, transparent); box-shadow: 0 0 15px #ccff00; }
 #epics, #gallery, #join { box-shadow: 0 0 0 100vmax var(--section-alt); clip-path: inset(0 -100vmax); }
 
-/* ---------- HERO-БЛОК ---------- */
+/* ---------- HERO-БЛОК (с картинкой) ---------- */
 #hero {
   position: relative; display: flex; align-items: flex-start; gap: 2rem;
   padding: 120px 1.5rem 4rem; max-width: 1300px; margin: 0 auto; min-height: 80vh;
+  
+  /* ВОЗВРАЩАЕМ КАРТИНКУ */
+  background: url('hero-bg.jpg') center center / cover no-repeat;
 }
+
 .hero-main-container { flex: 1; display: flex; justify-content: flex-end; }
 .hero-heroside { text-align: right; display: flex; flex-direction: column; align-items: flex-end; max-width: 700px; }
 .server-badge {
