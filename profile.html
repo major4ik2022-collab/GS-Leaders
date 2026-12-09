@@ -39,7 +39,9 @@
   .char-card.main { border-left: 4px solid var(--accent); }
   .char-card .info { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 0; }
   .char-card .info strong { color: #fff; font-size: 1.1em; font-family: 'Philosopher', sans-serif; word-break: break-word; }
-  .char-card .class-name { color: var(--muted); font-size: 0.9em; }
+  .char-card .class-name { color: var(--muted); font-size: 0.9em; display: flex; align-items: center; gap: 6px; }
+  .char-card .class-name .edit-btn { background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 4px; padding: 2px 6px; cursor: pointer; font-size: 0.8em; }
+  .char-card .class-name .edit-btn:hover { border-color: var(--accent); color: var(--accent); }
 
   .toggle-main { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border); font-size: 0.78rem; font-weight: 600; width: fit-content; background: transparent; color: var(--muted); font-family: 'Inter', sans-serif; transition: .2s; }
   .toggle-main:hover { border-color: var(--accent); }
@@ -250,6 +252,31 @@
   </div>
 </div>
 
+<!-- Модалка редактирования класса -->
+<div class="modal-overlay" id="editTwinkModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeEditTwinkModal()" aria-label="Закрыть">&times;</button>
+    <div class="modal-title">✏️ Редактировать класс</div>
+    <input type="hidden" id="edit-twink-id">
+    <label for="edit-twink-class">Новый класс</label>
+    <select id="edit-twink-class" required>
+      <option value="">Выберите класс...</option>
+      <optgroup label="🛡️ Танки / Рыцари"><option value="Paladin">🛡️ Paladin</option><option value="Dark Avenger">🛡️ Dark Avenger</option><option value="Temple Knight">🛡️ Temple Knight</option><option value="Shillien Knight">🛡️ Shillien Knight</option><option value="Phoenix Knight">🛡️ Phoenix Knight</option><option value="Hell Knight">🛡️ Hell Knight</option><option value="Eva's Templar">🛡️ Eva's Templar</option><option value="Shillien Templar">🛡️ Shillien Templar</option></optgroup>
+      <optgroup label="⚔️ Воины"><option value="Gladiator">⚔️ Gladiator</option><option value="Warlord">⚔️ Warlord</option><option value="Destroyer">⚔️ Destroyer</option><option value="Tyrant">⚔️ Tyrant</option><option value="Duelist">⚔️ Duelist</option><option value="Dreadnought">⚔️ Dreadnought</option><option value="Titan">⚔️ Titan</option><option value="Grand Khavatari">⚔️ Grand Khavatari</option></optgroup>
+      <optgroup label="🗡️ Дагеры"><option value="Treasure Hunter">🗡️ Treasure Hunter</option><option value="Plains Walker">🗡️ Plains Walker</option><option value="Abyss Walker">🗡️ Abyss Walker</option><option value="Adventurer">🗡️ Adventurer</option><option value="Wind Rider">🗡️ Wind Rider</option><option value="Ghost Hunter">🗡️ Ghost Hunter</option></optgroup>
+      <optgroup label="🏹 Лучники"><option value="Hawkeye">🏹 Hawkeye</option><option value="Silver Ranger">🏹 Silver Ranger</option><option value="Phantom Ranger">🏹 Phantom Ranger</option><option value="Sagittarius">🏹 Sagittarius</option><option value="Moonlight Sentinel">🏹 Moonlight Sentinel</option><option value="Ghost Sentinel">🏹 Ghost Sentinel</option></optgroup>
+      <optgroup label="🪄 Маги"><option value="Sorcerer">🪄 Sorcerer</option><option value="Necromancer">🪄 Necromancer</option><option value="Spellsinger">🪄 Spellsinger</option><option value="Spellhowler">🪄 Spellhowler</option><option value="Archmage">🪄 Archmage</option><option value="Soultaker">🪄 Soultaker</option><option value="Mystic Muse">🪄 Mystic Muse</option><option value="Storm Screamer">🪄 Storm Screamer</option></optgroup>
+      <optgroup label="🐾 Призыватели"><option value="Warlock">🐾 Warlock</option><option value="Elemental Summoner">🐾 Elemental Summoner</option><option value="Phantom Summoner">🐾 Phantom Summoner</option><option value="Arcana Lord">🐾 Arcana Lord</option><option value="Elemental Master">🐾 Elemental Master</option><option value="Spectral Master">🐾 Spectral Master</option></optgroup>
+      <optgroup label="✨ Хилы"><option value="Bishop">✨ Bishop</option><option value="Prophet">✨ Prophet</option><option value="Elven Elder">✨ Elven Elder</option><option value="Shillien Elder">✨ Shillien Elder</option><option value="Cardinal">✨ Cardinal</option><option value="Hierophant">✨ Hierophant</option><option value="Eva's Saint">✨ Eva's Saint</option><option value="Shillien Saint">✨ Shillien Saint</option></optgroup>
+      <optgroup label="🎵 Барды"><option value="Swordsinger">🎵 Swordsinger</option><option value="Bladedancer">🎵 Bladedancer</option><option value="Sword Muse">🎵 Sword Muse</option><option value="Spectral Dancer">🎵 Spectral Dancer</option></optgroup>
+      <optgroup label="🔥 Орки"><option value="Overlord">🔥 Overlord</option><option value="Warcryer">🔥 Warcryer</option><option value="Dominator">🔥 Dominator</option><option value="Doomcryer">🔥 Doomcryer</option></optgroup>
+      <optgroup label="⚒️ Гномы"><option value="Bounty Hunter">⚒️ Bounty Hunter</option><option value="Warsmith">⚒️ Warsmith</option><option value="Fortune Seeker">⚒️ Fortune Seeker</option><option value="Maestro">⚒️ Maestro</option></optgroup>
+      <optgroup label="🌀 Камаэли"><option value="Berserker">🌀 Berserker</option><option value="Soul Breaker">🌀 Soul Breaker</option><option value="Arbalester">🌀 Arbalester</option><option value="Inspector">🌀 Inspector</option><option value="Doombringer">🌀 Doombringer</option><option value="Soul Hound">🌀 Soul Hound</option><option value="Trickster">🌀 Trickster</option><option value="Judicator">🌀 Judicator</option></optgroup>
+    </select>
+    <button class="btn" style="width: 100%; margin-top: 15px;" onclick="saveTwinkClass()">💾 Сохранить</button>
+  </div>
+</div>
+
 <script>
   let currentUser = null;
   let currentProfile = null;
@@ -295,7 +322,9 @@
     const setBtn = e.target.closest('[data-setmain]');
     if (setBtn) { setAsMain(Number(setBtn.dataset.setmain)); return; }
     const delBtn = e.target.closest('[data-deltwink]');
-    if (delBtn) { deleteTwink(Number(delBtn.dataset.deltwink)); }
+    if (delBtn) { deleteTwink(Number(delBtn.dataset.deltwink)); return; }
+    const editBtn = e.target.closest('[data-edittwink]');
+    if (editBtn) { openEditTwinkModal(Number(editBtn.dataset.edittwink)); }
   });
 
   async function checkUser() {
@@ -355,15 +384,44 @@
     const toggle = isMain
       ? '<div class="toggle-main is-main"><span class="switch"></span><span>ОСНОВА</span></div>'
       : `<button type="button" class="toggle-main" data-setmain="${t.id}"><span class="switch"></span><span>ТВИН · сделать основой</span></button>`;
+    
+    // Добавляем кнопку редактирования класса
+    const editBtn = `<button class="edit-btn" data-edittwink="${t.id}" title="Редактировать класс">✏️</button>`;
+    
     return `
       <div class="char-card ${isMain ? 'main' : ''}">
         <div class="info">
           <strong>${escapeHtml(t.nickname)}</strong>
-          <span class="class-name">${getClassIcon(t.class)} ${escapeHtml(clsName)}</span>
+          <span class="class-name">${getClassIcon(t.class)} ${escapeHtml(clsName)} ${editBtn}</span>
           ${toggle}
         </div>
         <button class="btn btn-small btn-danger" data-deltwink="${t.id}">Удалить</button>
       </div>`;
+  }
+
+  function openEditTwinkModal(twinkId) {
+    const twink = allMyTwinks.find(t => t.id === twinkId);
+    if (!twink) return;
+    $('edit-twink-id').value = twinkId;
+    $('edit-twink-class').value = twink.class || '';
+    $('editTwinkModal').classList.add('active');
+  }
+
+  function closeEditTwinkModal() {
+    $('editTwinkModal').classList.remove('active');
+  }
+
+  async function saveTwinkClass() {
+    const twinkId = parseInt($('edit-twink-id').value, 10);
+    const newClass = $('edit-twink-class').value;
+    if (!newClass) { showToast('Выберите класс', 'error'); return; }
+    
+    const { error } = await supabaseClient.from('twinks').update({ class: newClass }).eq('id', twinkId);
+    if (error) { showToast('Ошибка: ' + error.message, 'error'); return; }
+    
+    showToast('Класс обновлён!', 'success');
+    closeEditTwinkModal();
+    loadAll();
   }
 
   async function setAsMain(twinkId) {
@@ -699,6 +757,16 @@
       list.innerHTML = '<p class="empty-msg">Новостей и объявлений пока нет.</p>';
     }
   }
+
+  // Закрытие модалки по клику на фон или Escape
+  document.getElementById('editTwinkModal').addEventListener('mousedown', e => {
+    if (e.target.id === 'editTwinkModal') closeEditTwinkModal();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active'));
+    }
+  });
 
   async function signOut() {
     await supabaseClient.auth.signOut();
