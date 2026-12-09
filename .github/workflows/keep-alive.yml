@@ -1,9 +1,8 @@
 name: Keep Supabase Alive
 on:
   schedule:
-    # Каждый день в 03:00 UTC (06:00 МСК)
     - cron: "0 3 * * *"
-  workflow_dispatch: # Позволяет запустить вручную для проверки
+  workflow_dispatch:
 
 jobs:
   ping:
@@ -12,11 +11,10 @@ jobs:
       - name: Ping Supabase Database
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
-          # Делаем запрос к таблице keepalive, чтобы база данных проснулась
           curl -s -o /dev/null -w "HTTP Status: %{http_code}\n" \
-          -H "apikey: ${SUPABASE_ANON_KEY}" \
-          -H "Authorization: Bearer ${SUPABASE_ANON_KEY}" \
+          -H "apikey: ${SUPABASE_KEY}" \
+          -H "Authorization: Bearer ${SUPABASE_KEY}" \
           "${SUPABASE_URL}/rest/v1/keepalive?select=*&limit=1"
           echo "Ping completed at $(date -u)"
