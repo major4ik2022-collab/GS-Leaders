@@ -59,75 +59,47 @@
 
   .log-details { color: var(--muted); font-size: 0.85em; word-break: break-word; }
 
-  /* Стили для рассылки по пакам */
-  .party-broadcast-row {
+  /* Стили для модалки редактирования состава */
+  .party-members-picker {
+    max-height: 50vh;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 15px;
+    background: rgba(0,0,0,0.2);
+  }
+  .party-member-check {
     display: flex;
+    align-items: center;
     gap: 10px;
-    margin-bottom: 10px;
-    align-items: flex-start;
+    padding: 8px 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    cursor: pointer;
   }
-  .party-broadcast-row select {
-    margin: 0;
-    max-width: 250px;
-  }
-  .party-broadcast-row textarea {
-    margin: 0;
-    flex: 1;
-    resize: vertical;
-    min-height: 40px;
-  }
-  .party-broadcast-row button {
-    margin: 0;
-    white-space: nowrap;
-  }
+  .party-member-check:last-child { border-bottom: none; }
+  .party-member-check:hover { background: rgba(255,255,255,0.03); }
+  .party-member-check input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+  .party-member-check .name { color: #fff; font-weight: 500; flex: 1; }
+  .party-member-check .cur-party { color: var(--muted); font-size: 0.75rem; }
 
   @media (max-width: 800px) {
     body { padding: 10px; }
     .container { padding: 16px; }
     .event-item { grid-template-columns: auto 1fr; }
     .event-actions { grid-column: 1 / -1; justify-content: flex-start; }
-    .party-broadcast-row { flex-direction: column; }
-    .party-broadcast-row select { max-width: 100%; }
-    .party-broadcast-row textarea { width: 100%; }
   }
-
   @media (max-width: 700px) {
     .table-container table thead { display: none; }
     .table-container table,
     .table-container tbody,
     .table-container tr,
     .table-container td { display: block; width: 100%; }
-    .table-container tr {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
-    }
-    .table-container td {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 6px 0;
-      border-bottom: 1px dashed rgba(255,255,255,0.06);
-      text-align: right;
-    }
+    .table-container tr { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; }
+    .table-container td { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 0; border-bottom: 1px dashed rgba(255,255,255,0.06); text-align: right; }
     .table-container td:last-child { border-bottom: none; padding-bottom: 0; }
-    .table-container td::before {
-      content: attr(data-label);
-      color: var(--muted);
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      flex-shrink: 0;
-      text-align: left;
-      font-weight: 600;
-    }
-    .table-container td[colspan] {
-      display: block;
-      text-align: center;
-      color: var(--muted);
-    }
+    .table-container td::before { content: attr(data-label); color: var(--muted); font-size: 0.72rem; text-transform: uppercase; flex-shrink: 0; text-align: left; font-weight: 600; }
+    .table-container td[colspan] { display: block; text-align: center; color: var(--muted); }
     .table-container td[colspan]::before { content: ''; }
     .table-container .inline-select { width: 100%; }
     .table-container .role-box { justify-content: flex-end; }
@@ -152,11 +124,10 @@
 
   <div id="admin-content">
 
-    <!-- РАССЫЛКА В TELEGRAM (ВСЕМ ИЛИ ПАКУ) -->
+    <!-- РАССЫЛКА В TELEGRAM -->
     <div class="admin-section">
       <h2>📢 Рассылка в Telegram</h2>
       
-      <!-- Всем -->
       <form id="broadcast-form" onsubmit="sendBroadcast(event)">
         <label for="broadcast-text">Всем подписчикам бота</label>
         <textarea id="broadcast-text" rows="2" placeholder="Например: Через 15 минут Баюм, все в Mumble!" required style="resize: vertical; margin-bottom: 10px;"></textarea>
@@ -168,15 +139,12 @@
 
       <hr style="border-color: var(--border); margin: 20px 0;">
 
-      <!-- Конкретному паку -->
       <form id="party-broadcast-form" onsubmit="sendPartyBroadcastAdmin(event)">
         <label for="broadcast-party-select">Написать конкретному паку</label>
-        <div class="party-broadcast-row">
-          <select id="broadcast-party-select" required>
-            <option value="">Выберите пак...</option>
-          </select>
-          <textarea id="party-broadcast-text" rows="2" placeholder="Текст сообщения..." required></textarea>
-          <button type="submit" class="btn btn-primary" id="party-broadcast-btn">Отправить паку</button>
+        <div class="party-broadcast-row" style="display: flex; gap: 10px; margin-bottom: 10px; align-items: flex-start; flex-wrap: wrap;">
+          <select id="broadcast-party-select" required style="margin: 0; max-width: 250px; flex: 1;"></select>
+          <textarea id="party-broadcast-text" rows="2" placeholder="Текст сообщения..." required style="margin: 0; flex: 2; resize: vertical; min-height: 40px;"></textarea>
+          <button type="submit" class="btn btn-primary" id="party-broadcast-btn" style="margin: 0; white-space: nowrap;">Отправить паку</button>
         </div>
         <span id="party-broadcast-status" class="hint" style="margin: 0;"></span>
       </form>
@@ -279,7 +247,6 @@
           </div>
         </div>
         <button type="submit" class="btn" id="ach-btn">Выдать ачивку</button>
-        <p class="hint">Отметьте игроков галочками, например всех, кто был на осаде. Если один ник встречается дважды, рядом появится «⚠ дубль» и короткий ID: выдавайте ачивку тому профилю, который привязан к реальному аккаунту.</p>
       </form>
       <h3>Последние выданные ачивки</h3>
       <div class="table-container">
@@ -353,7 +320,7 @@
       </div>
     </div>
 
-    <!-- ЖУРНАЛ ДЕЙСТВИЙ (только админ) -->
+    <!-- ЖУРНАЛ ДЕЙСТВИЙ -->
     <div class="admin-section" id="audit-section" style="display: none;">
       <h2>📜 Журнал действий</h2>
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; flex-wrap: wrap;">
@@ -400,6 +367,19 @@
   </div>
 </div>
 
+<!-- Модалка: состав пака -->
+<div class="modal-overlay" id="editPartyMembersModal">
+  <div class="modal-box" style="max-width: 500px;">
+    <button class="modal-close" onclick="closeEditPartyMembersModal()" aria-label="Закрыть">&times;</button>
+    <div class="modal-title">👥 Состав пака</div>
+    <p class="hint" id="edit-party-members-title" style="margin: -0.6rem 0 12px;"></p>
+    <div class="party-members-picker" id="party-members-picker">
+      <p class="empty-msg">Загрузка...</p>
+    </div>
+    <button class="btn" style="width: 100%;" onclick="savePartyMembers()">💾 Сохранить состав</button>
+  </div>
+</div>
+
 <!-- Модалка: присутствующие на событии -->
 <div class="modal-overlay" id="attendanceModal">
   <div class="modal-box" style="max-width: 560px;">
@@ -425,6 +405,10 @@
   let usersLoading = false;
   let achPicker = null, salPicker = null, attPicker = null;
   let attEventId = null, attExisting = new Set();
+
+  // Переменные для модалки состава пака
+  let editingPartyId = null;
+  let editPartyMembersSet = new Set();
 
   function canManage() { return currentRole === 'admin' || currentRole === 'pl'; }
   function requireManage() {
@@ -724,7 +708,6 @@
   async function loadAllData() {
     await fetchPartiesAndProfiles();
     await Promise.all([loadSalariesTable(), loadAchievementsAdmin()]);
-    // Заполняем выпадающий список паков для рассылки
     fillBroadcastPartySelect();
   }
 
@@ -753,7 +736,7 @@
       renderParties();
       renderPickers();
       renderUsersTable();
-      fillBroadcastPartySelect(); // обновить список паков
+      fillBroadcastPartySelect();
     } catch (e) {
       console.error(e);
       showToast('Ошибка загрузки данных: ' + e.message, 'error');
@@ -780,6 +763,7 @@
         <div><strong>🛡️ ${escapeHtml(p.name)}</strong> <span class="id-tag">${members.length} чел.</span></div>
         <div class="pl-pick">ПЛ пака: <select data-plsel="${p.id}">${plOptions}</select></div>
         <div style="display: flex; gap: 6px;">
+          <button class="btn btn-small" data-edit-party-members="${p.id}" title="Редактировать состав">✏️ Состав</button>
           <button class="btn btn-small" data-rename-party="${p.id}" style="border-color: var(--warn); color: var(--warn);">✏️</button>
           <button class="btn btn-small btn-danger" data-delete-party="${p.id}">Удалить</button>
         </div>
@@ -788,6 +772,8 @@
   }
 
   $('parties-admin-list').addEventListener('click', e => {
+    const editMembers = e.target.closest('[data-edit-party-members]');
+    if (editMembers) { openEditPartyMembersModal(Number(editMembers.dataset.editPartyMembers)); return; }
     const ren = e.target.closest('[data-rename-party]');
     if (ren) { openRenamePartyModal(Number(ren.dataset.renameParty)); return; }
     const del = e.target.closest('[data-delete-party]');
@@ -805,6 +791,75 @@
     if (p) p.pl_id = sel.value || null;
     logAction('Назначен ПЛ пака', `Пак «${p ? p.name : partyId}»: ${sel.value ? nameOf(sel.value) : 'не назначен'}`);
   });
+
+  // --- Модалка редактирования состава пака ---
+  function openEditPartyMembersModal(partyId) {
+    const party = allParties.find(p => p.id === partyId);
+    if (!party) return;
+    editingPartyId = partyId;
+    editPartyMembersSet = new Set(allProfiles.filter(p => p.party_id === partyId).map(p => p.id));
+    $('edit-party-members-title').textContent = `Пак: ${party.name}`;
+    renderPartyMembersPicker();
+    $('editPartyMembersModal').classList.add('active');
+  }
+
+  function closeEditPartyMembersModal() {
+    $('editPartyMembersModal').classList.remove('active');
+    editingPartyId = null;
+    editPartyMembersSet.clear();
+  }
+
+  function renderPartyMembersPicker() {
+    const container = $('party-members-picker');
+    if (allProfiles.length === 0) { container.innerHTML = '<p class="empty-msg">Нет игроков.</p>'; return; }
+    container.innerHTML = allProfiles.map(p => {
+      const curParty = p.party_id ? allParties.find(x => x.id === p.party_id) : null;
+      const curPartyName = curParty ? curParty.name : 'без пака';
+      return `<label class="party-member-check">
+        <input type="checkbox" value="${p.id}" ${editPartyMembersSet.has(p.id) ? 'checked' : ''}>
+        <span class="name">${escapeHtml(getDisplayName(p))}</span>
+        <span class="cur-party">${escapeHtml(curPartyName)}</span>
+      </label>`;
+    }).join('');
+
+    // Навешиваем обработчик
+    container.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+      cb.addEventListener('change', e => {
+        if (e.target.checked) editPartyMembersSet.add(e.target.value);
+        else editPartyMembersSet.delete(e.target.value);
+      });
+    });
+  }
+
+  async function savePartyMembers() {
+    if (!requireManage() || !editingPartyId) return;
+    const party = allParties.find(p => p.id === editingPartyId);
+    if (!party) return;
+    if (!confirm(`Сохранить состав пака «${party.name}»?`)) return;
+
+    const currentlyInParty = new Set(allProfiles.filter(p => p.party_id === editingPartyId).map(p => p.id));
+    const toAdd = Array.from(editPartyMembersSet).filter(id => !currentlyInParty.has(id));
+    const toRemove = Array.from(currentlyInParty).filter(id => !editPartyMembersSet.has(id));
+
+    if (toAdd.length === 0 && toRemove.length === 0) { showToast('Изменений нет', 'info'); return; }
+
+    try {
+      if (toAdd.length > 0) {
+        const { error } = await supabaseClient.from('profiles').update({ party_id: editingPartyId }).in('id', toAdd);
+        if (error) throw error;
+      }
+      if (toRemove.length > 0) {
+        const { error } = await supabaseClient.from('profiles').update({ party_id: null }).in('id', toRemove);
+        if (error) throw error;
+      }
+      showToast(`Состав обновлён: +${toAdd.length}, -${toRemove.length}`, 'success');
+      logAction('Изменён состав пака', `Пак «${party.name}»: +${toAdd.length}, -${toRemove.length}`);
+      closeEditPartyMembersModal();
+      fetchPartiesAndProfiles();
+    } catch (err) {
+      showToast('Ошибка: ' + err.message, 'error');
+    }
+  }
 
   async function createParty(e) {
     e.preventDefault();
@@ -1576,7 +1631,7 @@
     loadGalleryAdmin();
   }
 
-  ['editEventModal', 'renamePartyModal', 'attendanceModal'].forEach(id => {
+  ['editEventModal', 'renamePartyModal', 'attendanceModal', 'editPartyMembersModal'].forEach(id => {
     const el = $(id);
     el.addEventListener('mousedown', e => { if (e.target === el) el.classList.remove('active'); });
   });
