@@ -7,7 +7,7 @@
 <meta name="description" content="GANGSQUAD — активный клан Scryde x50. Прайм, осады, эпики, Mumble. Набор открыт.">
 <link rel="icon" type="image/png" href="logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Philosopher:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=18">
+<link rel="stylesheet" href="style.css?v=19">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="common.js?v=10"></script>
 <style>
@@ -15,24 +15,20 @@
   #matrix-bg { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -2; opacity: 0.15; pointer-events: none; }
   [data-theme="light"] #matrix-bg { opacity: 0.05; }
 
-  /* Контейнер для кислотных потёков на фоне (только для Acid Gold) */
   #acid-drips {
     position: fixed;
     top: 0; left: 0; width: 100vw; height: 100vh;
     z-index: -1;
     pointer-events: none;
     overflow: hidden;
-    display: none; /* Скрыто в Neon Green */
+    display: none;
   }
   [data-theme="light"] #acid-drips { display: block; }
 
-  /* Генерация потёков через CSS */
-  #acid-drips::before,
-  #acid-drips::after {
+  #acid-drips::before, #acid-drips::after {
     content: '';
     position: absolute;
-    width: 100%;
-    height: 100%;
+    width: 100%; height: 100%;
     background: 
       radial-gradient(ellipse at 10% 10%, rgba(204, 255, 0, 0.15) 0%, transparent 40%),
       radial-gradient(ellipse at 90% 20%, rgba(255, 215, 0, 0.1) 0%, transparent 45%),
@@ -48,13 +44,11 @@
     animation-duration: 20s;
     animation-direction: alternate-reverse;
   }
-
   @keyframes acidMove {
     0% { transform: scale(1) translate(0, 0); }
     100% { transform: scale(1.1) translate(-20px, 20px); }
   }
 
-  /* Переключатель темы */
   .theme-btn {
     display: inline-flex;
     align-items: center;
@@ -77,7 +71,6 @@
 </head>
 <body>
 
-<!-- Фоновые эффекты -->
 <canvas id="matrix-bg"></canvas>
 <div id="acid-drips"></div>
 
@@ -95,7 +88,6 @@
     <div class="header-actions">
       <span class="online-badge" id="online-badge"><span class="dot"></span> <span id="online-count">0</span> онлайн</span>
       
-      <!-- Новая кнопка переключения тем -->
       <button class="theme-btn" onclick="toggleTheme()" id="theme-toggle-btn">
         <span id="theme-icon">🌿</span> <span id="theme-text">Neon Green</span>
       </button>
@@ -466,7 +458,6 @@
 
   $('year').textContent = new Date().getFullYear();
 
-  // Обновление кнопки темы при загрузке
   function updateThemeBtn() {
     const current = document.documentElement.getAttribute('data-theme') || 'dark';
     const icon = current === 'dark' ? '🌿' : '🧪';
@@ -478,7 +469,6 @@
     }
   }
 
-  // Переопределяем функцию toggleTheme из common.js, чтобы обновлять кнопку
   const originalToggleTheme = window.toggleTheme;
   window.toggleTheme = function() {
     originalToggleTheme();
@@ -1336,7 +1326,7 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     initTheme();
-    updateThemeBtn(); // Обновляем кнопку темы при старте
+    updateThemeBtn();
 
     $('parties-list').innerHTML = skeleton(3, 190);
     $('public-gallery').innerHTML = skeleton(4, 230);
