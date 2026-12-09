@@ -72,7 +72,6 @@
 
   .search-input { margin: 0 0 15px; }
 
-  /* Стили для ПЛа и привязки бота */
   .pl-broadcast-box {
     background: var(--surface-2);
     border: 1px solid var(--accent);
@@ -188,8 +187,18 @@
     <div id="telegram-bind-section" class="telegram-bind-box hidden">
       <h3>📢 Подписка на уведомления пака</h3>
       <p>Чтобы получать сообщения от ПЛа (сбор на КМ, эпиков), привяжи свой Telegram к профилю.</p>
-      <button class="btn btn-primary" onclick="bindTelegram()" id="bind-btn">Привязать Telegram</button>
-      <p class="hint" id="bind-status" style="margin-top: 10px;"></p>
+      
+      <div id="tg-linked-view" style="display:none; margin-bottom: 15px;">
+        <p style="color: var(--accent); font-weight: bold;">✅ Telegram привязан</p>
+      </div>
+
+      <div id="tg-unlinked-view">
+        <button class="btn btn-primary" onclick="bindTelegram()" id="bind-btn" style="margin-bottom: 10px;">Привязать через бота</button>
+        <p style="margin: 10px 0; color: var(--muted); font-size: 0.85rem;">или</p>
+        <input type="text" id="manual-tg-id" placeholder="Вставь свой ID из бота (команда /id)" style="width: 100%; max-width: 300px; padding: 10px; border-radius: 6px; border: 1px solid var(--border); background: rgba(0,0,0,0.4); color: #fff; margin-bottom: 10px;">
+        <button class="btn" onclick="manualBindTelegram()" id="manual-bind-btn">Привязать по ID</button>
+      </div>
+      <p class="hint" id="bind-status" style="margin-top: 15px;"></p>
     </div>
 
     <!-- Блок рассылки для ПЛа -->
@@ -255,9 +264,6 @@
 
   const $ = (id) => document.getElementById(id);
 
-  // ============================================
-  // ВКЛАДКИ
-  // ============================================
   function openTab(tabId) {
     if (!$(tabId)) tabId = 'tab-profile';
     document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
@@ -292,9 +298,6 @@
     if (delBtn) { deleteTwink(Number(delBtn.dataset.deltwink)); }
   });
 
-  // ============================================
-  // ВХОД И ЗАГРУЗКА
-  // ============================================
   async function checkUser() {
     const loading = $('loading-screen');
     try {
@@ -330,9 +333,6 @@
     ]);
   }
 
-  // ============================================
-  // ПЕРСОНАЖИ
-  // ============================================
   async function loadTwinks() {
     const mainsList = $('mains-list');
     const twinksList = $('twinks-list');
@@ -433,9 +433,6 @@
     loadAll();
   }
 
-  // ============================================
-  // МОЙ ПАК
-  // ============================================
   async function loadParty() {
     const partyInfo = $('my-party-info');
     const membersList = $('party-members-list');
@@ -461,6 +458,15 @@
     $('pl-broadcast-section').classList.toggle('hidden', !isPL);
     $('telegram-bind-section').classList.remove('hidden');
 
+    // Проверка привязки ТГ
+    if (currentProfile.telegram_id) {
+      $('tg-linked-view').style.display = 'block';
+      $('tg-unlinked-view').style.display = 'none';
+    } else {
+      $('tg-linked-view').style.display = 'none';
+      $('tg-unlinked-view').style.display = 'block';
+    }
+
     const pl = party && party.pl_id ? members.find(m => m.id === party.pl_id) : null;
     partyInfo.innerHTML = `<h3>Название: <span style="color:#fff;">${escapeHtml(party ? party.name : 'Не найдено')}</span></h3>` +
       `<p style="color: var(--muted);">${pl ? 'ПЛ: ' + escapeHtml(getDisplayName(pl)) : 'ПЛ не назначен'}</p>`;
@@ -480,23 +486,17 @@
     }).join('') || '<p class="empty-msg">Участников нет.</p>';
   }
 
-  // ПРИВЯЗКА TELEGRAM
+  // --- Привязка Telegram ---
   async function bindTelegram() {
     if (!currentUser) return;
     const btn = $('bind-btn');
     btn.disabled = true;
     const statusEl = $('bind-status');
-    statusEl.textContent = 'Загрузка...';
+    statusEl.textContent = 'Генерация ссылки...';
 
     try {
-      // Генерируем код привязки (например, id пользователя)
-      const code = currentUser.id;
-      
-      // Сохраняем этот код в базу (в таблицу profiles, чтобы бот знал, кому привязать)
-      // Или просто даем ссылку на бота с параметром
-      const botUrl = `https://t.me/GangSquadAlertBot?start=${code}`;
-      
-      statusEl.innerHTML = `Перейдите в Telegram и нажмите <a href="${botUrl}" target="_blank">эту ссылку</a>, чтобы привязать аккаунт.`;
+      const botUrl = `https://t.me/GangSquadAlertBot?start=${currentUser.id}`;
+      statusEl.innerHTML = `Перейдите в Telegram и нажмите <a href="${botUrl}" target="_blank" style="color: var(--accent); font-weight: bold;">эту ссылку</a>, чтобы привязать аккаунт.<br><small style="color: var(--muted); margin-top:5px; display:block;">После привязки обновите страницу.</small>`;
       showToast('Ссылка для привязки готова!', 'success');
     } catch (err) {
       statusEl.textContent = 'Ошибка: ' + err.message;
@@ -506,7 +506,33 @@
     }
   }
 
-  // ОТПРАВКА РАССЫЛКИ ПАКУ (для ПЛа)
+  async function manualBindTelegram() {
+    const tgId = $('manual-tg-id').value.trim();
+    if (!tgId || !/^\d+$/.test(tgId)) { showToast('Введите числовой ID', 'error'); return; }
+    
+    const btn = $('manual-bind-btn');
+    btn.disabled = true;
+    const statusEl = $('bind-status');
+    statusEl.textContent = 'Привязка...';
+
+    try {
+      const { data: tgUser, error: tgErr } = await supabaseClient.from('telegram_users').select('id').eq('id', tgId).maybeSingle();
+      if (tgErr || !tgUser) throw new Error('ID не найден. Сначала напиши боту /start');
+
+      await supabaseClient.from('telegram_users').update({ linked_user_id: currentUser.id }).eq('id', tgId);
+      await supabaseClient.from('profiles').update({ telegram_id: tgId }).eq('id', currentUser.id);
+      
+      showToast('Telegram привязан!', 'success');
+      statusEl.textContent = '';
+      loadParty(); // Обновить блок
+    } catch (err) {
+      statusEl.textContent = 'Ошибка: ' + err.message;
+      showToast('Ошибка: ' + err.message, 'error');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
   async function sendPartyBroadcast(e) {
     e.preventDefault();
     if (!isPL) { showToast('Только ПЛ может делать рассылку', 'error'); return; }
@@ -548,9 +574,6 @@
     }
   }
 
-  // ============================================
-  // СОКЛАНЫ
-  // ============================================
   async function loadClanMembers() {
     const list = $('clan-members-list');
     const { data: members, error } = await supabaseClient.from('profiles')
@@ -592,9 +615,6 @@
     }).join('');
   }
 
-  // ============================================
-  // НАГРАДЫ
-  // ============================================
   async function loadAchievements() {
     const list = $('achievements-list');
     const { data, error } = await supabaseClient.from('achievements').select('*')
@@ -623,9 +643,6 @@
       </div>`).join('');
   }
 
-  // ============================================
-  // КАЛЕНДАРЬ
-  // ============================================
   async function loadEvents() {
     const list = $('events-list');
     try {
@@ -667,9 +684,6 @@
     }).join('');
   }
 
-  // ============================================
-  // НОВОСТИ
-  // ============================================
   async function loadNews() {
     const list = $('news-list');
     try {
