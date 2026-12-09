@@ -189,7 +189,7 @@
   .party-builder-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-    gap: 12px;
+    gap: 14px;
     margin-top: 15px;
     margin-bottom: 20px;
   }
@@ -198,27 +198,29 @@
     align-items: center;
     justify-content: space-between;
     background: var(--surface-2);
-    padding: 10px 14px;
+    padding: 10px 12px;
     border-radius: 8px;
     border: 1px solid var(--border);
-    gap: 10px;
-    min-height: 50px; /* фиксируем высоту, чтобы не прыгало */
+    gap: 12px;
+    min-height: 52px;
   }
   .builder-row label {
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     color: #fff;
     margin: 0;
     text-transform: none;
-    white-space: nowrap; /* текст в одну строку */
+    white-space: nowrap;
+    flex: 1;
   }
   .builder-controls {
     display: flex;
     align-items: center;
     gap: 8px;
-    background: rgba(0, 0, 0, 0.3); /* подложка для кнопок */
+    background: rgba(0, 0, 0, 0.3);
     padding: 4px 6px;
     border-radius: 6px;
     border: 1px solid var(--border);
+    flex-shrink: 0;
   }
   .builder-controls button {
     width: 26px;
@@ -235,7 +237,7 @@
     align-items: center;
     justify-content: center;
     transition: all 0.2s;
-    flex-shrink: 0; /* чтобы кнопки не сжимались */
+    flex-shrink: 0;
   }
   .builder-controls button:hover {
     border-color: var(--accent);
@@ -243,7 +245,7 @@
     background: var(--accent-dim);
   }
   .builder-controls span {
-    min-width: 24px;
+    min-width: 22px;
     text-align: center;
     color: var(--accent);
     font-weight: 700;
@@ -514,8 +516,6 @@
     </div>
 
     <div class="quiz-container" id="quiz-container">
-      <!-- Шаг 1: зависит от типа, будет заполняться динамически -->
-      
       <!-- Шаг 2А (Соло): Класс -->
       <div class="quiz-step" id="quiz-step-solo-class">
         <h3>Шаг 2: Твой класс</h3>
@@ -816,16 +816,8 @@
   // КВИЗ (НОВАЯ ЛОГИКА)
   // ============================================
   
-  let quizType = ''; // 'solo', 'mini', 'full'
-  let quizData = {
-    type: '',
-    miniCount: 0,
-    miniClasses: [],
-    fullType: '',
-    fullComp: {},
-    online: '',
-    nick: ''
-  };
+  let quizType = '';
+  let quizData = {};
 
   const CLASS_LIST = [
     'Paladin', 'Dark Avenger', 'Temple Knight', 'Shillien Knight', 'Phoenix Knight', 'Hell Knight', 'Eva\'s Templar', 'Shillien Templar',
@@ -850,7 +842,8 @@
     { key: 'healer', label: '✨ Хил' },
     { key: 'bard', label: '🎵 Бард' },
     { key: 'kamael', label: '🌀 Камаэль' },
-    { key: 'summoner', label: '🐾 Саммонер' }
+    { key: 'summoner', label: '🐾 Саммонер' },
+    { key: 'anakim', label: '🐾 Анаким' }
   ];
 
   function showStep(stepId) {
