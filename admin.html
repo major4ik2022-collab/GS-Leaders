@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Philosopher:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=13">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="common.js?v=8"></script>
+<script src="common.js?v=9"></script>
 <style>
   body { padding: 20px; }
   .container { max-width: 1100px; margin: 0 auto; background: var(--surface); padding: 28px; border-radius: 12px; border: 1px solid var(--border-strong); }
@@ -59,7 +59,6 @@
 
   .log-details { color: var(--muted); font-size: 0.85em; word-break: break-word; }
 
-  /* Стили для модалки редактирования состава */
   .party-members-picker {
     max-height: 50vh;
     overflow-y: auto;
@@ -124,10 +123,8 @@
 
   <div id="admin-content">
 
-    <!-- РАССЫЛКА В TELEGRAM -->
     <div class="admin-section">
       <h2>📢 Рассылка в Telegram</h2>
-      
       <form id="broadcast-form" onsubmit="sendBroadcast(event)">
         <label for="broadcast-text">Всем подписчикам бота</label>
         <textarea id="broadcast-text" rows="2" placeholder="Например: Через 15 минут Баюм, все в Mumble!" required style="resize: vertical; margin-bottom: 10px;"></textarea>
@@ -152,7 +149,6 @@
       <p class="hint" style="margin-top: 15px;">💡 Бот: <a href="https://t.me/GangSquadAlertBot" target="_blank">@GangSquadAlertBot</a>. Игроки должны нажать /start, чтобы получать уведомления.</p>
     </div>
 
-    <!-- ПАКИ -->
     <div class="admin-section">
       <h2>⚔️ Управление паками (КП)</h2>
       <form id="create-party-form" onsubmit="createParty(event)" style="margin-bottom: 16px;">
@@ -164,7 +160,6 @@
       <div id="parties-admin-list"><span class="skeleton" style="height: 56px; margin-bottom: 10px;"></span><span class="skeleton" style="height: 56px;"></span></div>
     </div>
 
-    <!-- ДОБАВИТЬ В ПАК -->
     <div class="admin-section">
       <h2>📝 Добавить в пак по нику</h2>
       <form id="add-member-form" onsubmit="addMemberByNick(event)">
@@ -180,7 +175,7 @@
               <optgroup label="🗡️ Дагеры"><option value="Treasure Hunter">🗡️ Treasure Hunter</option><option value="Plains Walker">🗡️ Plains Walker</option><option value="Abyss Walker">🗡️ Abyss Walker</option><option value="Adventurer">🗡️ Adventurer</option><option value="Wind Rider">🗡️ Wind Rider</option><option value="Ghost Hunter">🗡️ Ghost Hunter</option></optgroup>
               <optgroup label="🏹 Лучники"><option value="Hawkeye">🏹 Hawkeye</option><option value="Silver Ranger">🏹 Silver Ranger</option><option value="Phantom Ranger">🏹 Phantom Ranger</option><option value="Sagittarius">🏹 Sagittarius</option><option value="Moonlight Sentinel">🏹 Moonlight Sentinel</option><option value="Ghost Sentinel">🏹 Ghost Sentinel</option></optgroup>
               <optgroup label="🪄 Маги"><option value="Sorcerer">🪄 Sorcerer</option><option value="Necromancer">🪄 Necromancer</option><option value="Spellsinger">🪄 Spellsinger</option><option value="Spellhowler">🪄 Spellhowler</option><option value="Archmage">🪄 Archmage</option><option value="Soultaker">🪄 Soultaker</option><option value="Mystic Muse">🪄 Mystic Muse</option><option value="Storm Screamer">🪄 Storm Screamer</option></optgroup>
-              <optgroup label="🐾 Призыватели"><option value="Warlock">🐾 Warlock</option><option value="Elemental Summoner">🐾 Elemental Summoner</option><option value="Phantom Summoner">🐾 Phantom Summoner</option><option value="Arcana Lord">🐾 Arcana Lord</option><option value="Elemental Master">🐾 Elemental Master</option><option value="Spectral Master">🐾 Spectral Master</option></optgroup>
+              <optgroup label="🐾 Призыватели"><option value="Warlock">🐾 Warlock</option><option value="Elemental Summoner">🐾 Elemental Summoner</option><option value="Phantom Summoner">🐾 Phantom Summoner</option><option value="Arcana Lord">🐾 Arcana Lord</option><option value="Elemental Master">🐾 Elemental Master</option><option value="Spectral Master">🐾 Spectral Master</option><option value="Anakim">🐾 Анаким</option></optgroup>
               <optgroup label="✨ Хилы"><option value="Bishop">✨ Bishop</option><option value="Prophet">✨ Prophet</option><option value="Elven Elder">✨ Elven Elder</option><option value="Shillien Elder">✨ Shillien Elder</option><option value="Cardinal">✨ Cardinal</option><option value="Hierophant">✨ Hierophant</option><option value="Eva's Saint">✨ Eva's Saint</option><option value="Shillien Saint">✨ Shillien Saint</option></optgroup>
               <optgroup label="🎵 Барды"><option value="Swordsinger">🎵 Swordsinger</option><option value="Bladedancer">🎵 Bladedancer</option><option value="Sword Muse">🎵 Sword Muse</option><option value="Spectral Dancer">🎵 Spectral Dancer</option></optgroup>
               <optgroup label="🔥 Орки"><option value="Overlord">🔥 Overlord</option><option value="Warcryer">🔥 Warcryer</option><option value="Dominator">🔥 Dominator</option><option value="Doomcryer">🔥 Doomcryer</option></optgroup>
@@ -193,7 +188,6 @@
       </form>
     </div>
 
-    <!-- СОБЫТИЯ -->
     <div class="admin-section">
       <h2>📅 Создать событие (осада, КМ)</h2>
       <form id="create-event-form" onsubmit="saveNewEvent(event)">
@@ -228,7 +222,6 @@
       <div id="events-admin-list"><span class="skeleton" style="height: 60px; margin-bottom: 8px;"></span><span class="skeleton" style="height: 60px;"></span></div>
     </div>
 
-    <!-- АЧИВКИ -->
     <div class="admin-section">
       <h2>🏆 Выдать ачивку</h2>
       <form id="award-achievement-form" onsubmit="awardAchievement(event)">
@@ -257,7 +250,6 @@
       </div>
     </div>
 
-    <!-- ЗАРПЛАТЫ -->
     <div class="admin-section">
       <h2>💰 Управление зарплатами</h2>
       <form id="award-salary-form" onsubmit="awardSalary(event)" style="margin-bottom: 16px;">
@@ -283,7 +275,6 @@
       </div>
     </div>
 
-    <!-- ГАЛЕРЕЯ -->
     <div class="admin-section">
       <h2>🖼️ Управление галереей</h2>
       <form id="upload-gallery-form" onsubmit="uploadGalleryImage(event)" style="margin-bottom: 16px;">
@@ -298,7 +289,6 @@
       <button class="btn btn-small" id="show-all-gallery-btn" style="margin-top: 15px; display: none;" onclick="loadAllGalleryAdmin()">Показать все фото</button>
     </div>
 
-    <!-- СОСТАВ -->
     <div class="admin-section">
       <h2>👥 Управление составом и правами</h2>
       <div class="filter-tabs">
@@ -320,7 +310,6 @@
       </div>
     </div>
 
-    <!-- ЖУРНАЛ ДЕЙСТВИЙ -->
     <div class="admin-section" id="audit-section" style="display: none;">
       <h2>📜 Журнал действий</h2>
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; flex-wrap: wrap;">
@@ -337,7 +326,6 @@
   </div>
 </div>
 
-<!-- Модалка: редактирование события -->
 <div class="modal-overlay" id="editEventModal">
   <div class="modal-box">
     <button class="modal-close" onclick="closeEditEventModal()" aria-label="Закрыть">&times;</button>
@@ -355,7 +343,6 @@
   </div>
 </div>
 
-<!-- Модалка: переименование пака -->
 <div class="modal-overlay" id="renamePartyModal">
   <div class="modal-box">
     <button class="modal-close" onclick="closeRenamePartyModal()" aria-label="Закрыть">&times;</button>
@@ -367,7 +354,6 @@
   </div>
 </div>
 
-<!-- Модалка: состав пака -->
 <div class="modal-overlay" id="editPartyMembersModal">
   <div class="modal-box" style="max-width: 500px;">
     <button class="modal-close" onclick="closeEditPartyMembersModal()" aria-label="Закрыть">&times;</button>
@@ -380,7 +366,6 @@
   </div>
 </div>
 
-<!-- Модалка: присутствующие на событии -->
 <div class="modal-overlay" id="attendanceModal">
   <div class="modal-box" style="max-width: 560px;">
     <button class="modal-close" onclick="closeAttendanceModal()" aria-label="Закрыть">&times;</button>
@@ -406,7 +391,6 @@
   let achPicker = null, salPicker = null, attPicker = null;
   let attEventId = null, attExisting = new Set();
 
-  // Переменные для модалки состава пака
   let editingPartyId = null;
   let editPartyMembersSet = new Set();
 
@@ -420,9 +404,6 @@
   const shortId = (id) => String(id).slice(0, 6);
   const nameOf = (id) => { const p = allProfiles.find(x => x.id === id); return p ? getDisplayName(p) : 'неизвестный'; };
 
-  // ============================================
-  // РАССЫЛКИ В TELEGRAM
-  // ============================================
   async function sendBroadcast(e) {
     e.preventDefault();
     if (currentRole !== 'admin') { showToast('Только админ может делать рассылку!', 'error'); return; }
@@ -792,7 +773,6 @@
     logAction('Назначен ПЛ пака', `Пак «${p ? p.name : partyId}»: ${sel.value ? nameOf(sel.value) : 'не назначен'}`);
   });
 
-  // --- Модалка редактирования состава пака ---
   function openEditPartyMembersModal(partyId) {
     const party = allParties.find(p => p.id === partyId);
     if (!party) return;
@@ -822,7 +802,6 @@
       </label>`;
     }).join('');
 
-    // Навешиваем обработчик
     container.querySelectorAll('input[type="checkbox"]').forEach(cb => {
       cb.addEventListener('change', e => {
         if (e.target.checked) editPartyMembersSet.add(e.target.value);
