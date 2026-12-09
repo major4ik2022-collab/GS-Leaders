@@ -7,9 +7,9 @@
 <meta name="description" content="GANGSQUAD — активный клан Scryde x50. Прайм, осады, эпики, Mumble. Набор открыт.">
 <link rel="icon" type="image/png" href="logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Philosopher:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20">
+<link rel="stylesheet" href="style.css?v=21">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="common.js?v=11"></script>
+<script src="common.js?v=12"></script>
 <style>
   /* --- Эффект Матрицы и фоновые потёки --- */
   #matrix-bg { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -2; opacity: 0.15; pointer-events: none; }
@@ -101,12 +101,6 @@
     </div>
   </div>
 </header>
-
-<div id="alert-banner">
-  <button class="close-alert" onclick="document.getElementById('alert-banner').classList.remove('show')">&times;</button>
-  <strong>⚔️ Скоро событие!</strong>
-  <p id="alert-text"></p>
-</div>
 
 <div id="lightbox">
   <button class="lb-close" onclick="closeLightbox()">&times;</button>
@@ -573,7 +567,6 @@
   }
 
   async function signInWithGoogle() {
-    // Исправлено: динамический redirectTo для корректной работы локально и на GitHub Pages
     const redirectUrl = window.location.origin + window.location.pathname.replace(/\/[^/]*$/, '/profile.html');
     const { data, error } = await supabaseClient.auth.signInWithOAuth({
       provider: 'google',
@@ -856,7 +849,6 @@
   let eventsKey = '';
   const dismissedEvents = new Set();
   const HERO_EVENTS_LIMIT = 8;
-  let alertShown = false;
 
   async function loadEventsBanner() {
     await autoGenerateEvents();
@@ -870,9 +862,7 @@
       eventsCache = [];
     }
     eventsKey = '';
-    alertShown = false; // Сбрасываем, чтобы баннер мог показаться снова
     renderEvents();
-    checkAlertBanner();
   }
 
   function visibleHeroEvents() {
@@ -921,23 +911,6 @@
     });
   }
 
-  function checkAlertBanner() {
-    if (alertShown) return;
-    const now = Date.now();
-    const TWO_HOURS = 2 * 60 * 60 * 1000;
-    const upcoming = eventsCache.find(ev => {
-      const ts = new Date(ev.event_date).getTime();
-      return ts - now > 0 && ts - now <= TWO_HOURS;
-    });
-    if (upcoming) {
-      const t = eventTimerText(new Date(upcoming.event_date).getTime());
-      $('alert-text').textContent = `${upcoming.title} — ${t.text}`;
-      $('alert-banner').classList.add('show');
-      alertShown = true;
-      setTimeout(() => { $('alert-banner').classList.remove('show'); }, 15000);
-    }
-  }
-
   $('hero-events-list').addEventListener('click', e => {
     const shareBtn = e.target.closest('[data-share]');
     if (shareBtn) {
@@ -958,8 +931,6 @@
     if (!card) return;
     const ev = eventsCache.find(x => String(x.id) === card.dataset.id);
     if (!ev) return;
-    const title = ev.title || 'Событие';
-    // openModal удален, так как не был реализован, перенаправляем на эпики
     document.getElementById('epics').scrollIntoView({ behavior: 'smooth' });
   });
 
@@ -1041,7 +1012,6 @@
       });
     }, 1000);
 
-    // Отдельный интервал для обновления таймеров в карточках событий (раз в 30 сек)
     setInterval(() => {
       if (document.getElementById('hero-events-list')) {
         document.querySelectorAll('.event-timer').forEach(el => {
