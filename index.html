@@ -7,7 +7,7 @@
 <meta name="description" content="GANGSQUAD — активный клан Scryde x50. Прайм, осады, эпики, Mumble. Набор открыт.">
 <link rel="icon" type="image/png" href="logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Philosopher:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=21">
+<link rel="stylesheet" href="style.css?v=22">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="common.js?v=12"></script>
 <style>
@@ -67,6 +67,15 @@
   .theme-btn:hover { border-color: var(--accent); color: var(--accent); }
   [data-theme="light"] .theme-btn { border-color: #ffd700; color: #ffd700; box-shadow: 0 0 10px rgba(204, 255, 0, 0.2); }
   [data-theme="light"] .theme-btn:hover { background: #111; box-shadow: 0 0 15px #ccff00; }
+
+  /* ЖЕСТКАЯ ПРИВЯЗКА БЛОКА СОБЫТИЙ К ЛЕВОМУ КРАЮ */
+  .hero-events {
+    position: fixed !important; 
+    top: 90px !important; 
+    left: 0 !important; 
+    padding-left: 5px !important;
+    z-index: 10 !important;
+  }
 </style>
 </head>
 <body>
