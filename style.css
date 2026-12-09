@@ -209,19 +209,36 @@ section.container::before {
 #stats::before { display: none; }
 #epics, #gallery, #join { box-shadow: 0 0 0 100vmax var(--section-alt); clip-path: inset(0 -100vmax); }
 
-/* ---------- HERO-БЛОК ---------- */
+/* ---------- HERO-БЛОК (КАРТИНКА ОТ КРАЯ ДО КРАЯ) ---------- */
 #hero {
   position: relative; display: flex; align-items: center; gap: 2rem;
-  padding: 120px 1.5rem 4rem; max-width: 1300px; margin: 0 auto; min-height: 85vh;
+  padding: 120px 2rem 4rem; width: 100%; min-height: 85vh;
   background: url('hero-bg.jpg') center center / cover no-repeat;
+  margin: 0;
 }
 #hero::before {
   content: ''; position: absolute; inset: 0;
-  background: linear-gradient(90deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.8) 50%, rgba(0,0,0,0.6) 100%);
-  z-index: 1; border-radius: var(--radius);
+  background: linear-gradient(90deg, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.8) 70%, rgba(0,0,0,0.9) 100%);
+  z-index: 1; 
 }
-.hero-main-container { flex: 1; display: flex; justify-content: flex-end; position: relative; z-index: 2; }
-.hero-heroside { text-align: right; display: flex; flex-direction: column; align-items: flex-end; max-width: 700px; }
+
+/* Текст прижат к правой стенке */
+.hero-main-container { 
+  flex: 1; 
+  display: flex; 
+  justify-content: flex-end; 
+  position: relative; 
+  z-index: 2; 
+  max-width: 100%; 
+  padding-right: 2rem;
+}
+.hero-heroside { 
+  text-align: right; 
+  display: flex; 
+  flex-direction: column; 
+  align-items: flex-end; 
+  max-width: 600px; 
+}
 
 .server-badge {
   display: inline-block; padding: 8px 16px; background: #000;
@@ -259,7 +276,7 @@ section.container::before {
   #hero { flex-direction: column; padding-top: 100px; text-align: center; }
   #hero::before { background: rgba(0,0,0,0.8); }
   .hero-events { position: static; max-width: 100%; margin-bottom: 2rem; align-items: center; padding-left: 0; }
-  .hero-main-container { justify-content: center; }
+  .hero-main-container { justify-content: center; padding-right: 0; }
   .hero-heroside { align-items: center; text-align: center; }
 }
 
