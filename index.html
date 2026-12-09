@@ -7,9 +7,9 @@
 <meta name="description" content="GANGSQUAD — активный клан Scryde x50. Прайм, осады, эпики, Mumble. Набор открыт.">
 <link rel="icon" type="image/png" href="logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Philosopher:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="style.css?v=20">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="common.js?v=10"></script>
+<script src="common.js?v=11"></script>
 <style>
   /* --- Эффект Матрицы и фоновые потёки --- */
   #matrix-bg { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -2; opacity: 0.15; pointer-events: none; }
@@ -573,11 +573,11 @@
   }
 
   async function signInWithGoogle() {
+    // Исправлено: динамический redirectTo для корректной работы локально и на GitHub Pages
+    const redirectUrl = window.location.origin + window.location.pathname.replace(/\/[^/]*$/, '/profile.html');
     const { data, error } = await supabaseClient.auth.signInWithOAuth({
       provider: 'google',
-      options: {
-        redirectTo: window.location.origin + '/GS-Leaders/profile.html'
-      }
+      options: { redirectTo: redirectUrl }
     });
     if (error) showToast('Ошибка входа: ' + error.message, 'error');
   }
@@ -812,14 +812,14 @@
 
   async function autoGenerateEvents() {
     try {
-      const { data: dbEvents, error } = await supabaseClient.from('events').select('*');
+      const { data: dbEvents, error } = await supabaseClient.from('events').select('id, title, event_date');
       if (error) throw error;
 
       const now = Date.now();
       const TWO_HOURS = 2 * 60 * 60 * 1000;
       const eventsToInsert = [];
 
-      EPIC_BOSSES.forEach(boss => {
+      function checkBoss(boss, descPrefix) {
         const nextRespawn = getNextRespawn(boss.day, boss.time);
         const timeLeft = nextRespawn - now;
 
@@ -832,32 +832,15 @@
             eventsToInsert.push({
               title: boss.name,
               event_date: new Date(nextRespawn).toISOString(),
-              description: `Сбор в Mumble за 15 минут. Респаун: ${boss.time} МСК.`,
+              description: `${descPrefix} Респаун: ${boss.time} МСК.`,
               boss_id: boss.id
             });
           }
         }
-      });
+      }
 
-      DAILY_BOSSES.forEach(boss => {
-        const nextRespawn = getNextRespawn(boss.day, boss.time);
-        const timeLeft = nextRespawn - now;
-
-        if (timeLeft > 0 && timeLeft <= TWO_HOURS) {
-          const exists = dbEvents.some(ev => 
-            ev.title === boss.name && 
-            Math.abs(new Date(ev.event_date).getTime() - nextRespawn) < 60000
-          );
-          if (!exists) {
-            eventsToInsert.push({
-              title: boss.name,
-              event_date: new Date(nextRespawn).toISOString(),
-              description: `Сбор в Mumble. Респаун: ${boss.time} МСК.`,
-              boss_id: boss.id
-            });
-          }
-        }
-      });
+      EPIC_BOSSES.forEach(b => checkBoss(b, 'Сбор в Mumble за 15 минут.'));
+      DAILY_BOSSES.forEach(b => checkBoss(b, 'Сбор в Mumble.'));
 
       if (eventsToInsert.length > 0) {
         const { error: insError } = await supabaseClient.from('events').insert(eventsToInsert);
@@ -887,6 +870,7 @@
       eventsCache = [];
     }
     eventsKey = '';
+    alertShown = false; // Сбрасываем, чтобы баннер мог показаться снова
     renderEvents();
     checkAlertBanner();
   }
@@ -898,6 +882,7 @@
 
   function renderEvents() {
     const listEl = $('hero-events-list');
+    if (!listEl) return;
     const list = visibleHeroEvents();
     const key = list.map(ev => ev.id).join(',');
 
@@ -974,12 +959,14 @@
     const ev = eventsCache.find(x => String(x.id) === card.dataset.id);
     if (!ev) return;
     const title = ev.title || 'Событие';
-    openModal(title, false, ev.boss_id || resolveBossId(title));
+    // openModal удален, так как не был реализован, перенаправляем на эпики
+    document.getElementById('epics').scrollIntoView({ behavior: 'smooth' });
   });
 
   function updateNextEventTile() {
     const num = $('stat-next-num');
     const lbl = $('stat-next-lbl');
+    if (!num || !lbl) return;
     const next = getUpcomingEvents(eventsCache, { limit: 1 })[0];
     if (!next) {
       num.textContent = 'нет событий';
@@ -1033,6 +1020,7 @@
     if (date) date.textContent = formatDateMsk(rd).split('-').reverse().slice(0, 2).join('.');
   }
 
+  let bossTimerInterval = null;
   function initBossTables() {
     const groups = [
       { id: 'boss-timer-body', list: EPIC_BOSSES },
@@ -1040,13 +1028,29 @@
     ];
     groups.forEach(g => {
       const tbody = $(g.id);
+      if (!tbody) return;
       tbody.innerHTML = g.list.map(buildBossRowHtml).join('');
       g.rows = Array.from(tbody.querySelectorAll('tr'));
     });
-    setInterval(() => {
-      groups.forEach(g => g.list.forEach((boss, i) => { if (g.rows[i]) updateBossRow(boss, g.rows[i]); }));
-      renderEvents();
+    
+    if (bossTimerInterval) clearInterval(bossTimerInterval);
+    bossTimerInterval = setInterval(() => {
+      groups.forEach(g => {
+        if (!g.rows) return;
+        g.list.forEach((boss, i) => { if (g.rows[i]) updateBossRow(boss, g.rows[i]); });
+      });
     }, 1000);
+
+    // Отдельный интервал для обновления таймеров в карточках событий (раз в 30 сек)
+    setInterval(() => {
+      if (document.getElementById('hero-events-list')) {
+        document.querySelectorAll('.event-timer').forEach(el => {
+          const t = eventTimerText(Number(el.dataset.ts));
+          el.textContent = t.text;
+          el.classList.toggle('alive', t.alive);
+        });
+      }
+    }, 30000);
   }
 
   let allParties = [], allProfiles = [], mainClassByUser = {};
@@ -1082,12 +1086,13 @@
       renderTopKM();
     } catch (e) {
       console.error(e);
-      container.innerHTML = `<p class="grid-msg" style="color: var(--danger);">Ошибка загрузки паков: ${escapeHtml(e.message)}</p>`;
+      if (container) container.innerHTML = `<p class="grid-msg" style="color: var(--danger);">Ошибка загрузки паков: ${escapeHtml(e.message)}</p>`;
     }
   }
 
   function renderTopKM() {
     const container = $('top-km-grid');
+    if (!container) return;
     const sorted = allProfiles
       .filter(p => p.km_visits > 0 && p.ingame_name)
       .sort((a, b) => (b.km_visits || 0) - (a.km_visits || 0))
@@ -1115,6 +1120,7 @@
 
   function renderFreeAgents(search) {
     const list = $('free-agents-list');
+    if (!list) return;
     const agents = allProfiles.filter(a => !a.party_id && a.ingame_name && a.ingame_name.trim() !== '')
       .filter(a => a.ingame_name.toLowerCase().includes(search));
     if (agents.length === 0) { list.innerHTML = '<p class="empty-msg" style="grid-column:1/-1;">Нет свободных агентов.</p>'; return; }
@@ -1126,6 +1132,7 @@
 
   function renderPartyCards(search) {
     const container = $('parties-list');
+    if (!container) return;
     if (allParties.length === 0) { container.innerHTML = '<p class="grid-msg">Пока нет сформированных паков.</p>'; return; }
 
     const html = allParties.map(party => {
@@ -1180,6 +1187,7 @@
 
   async function loadPublicGallery() {
     const container = $('public-gallery');
+    if (!container) return;
     const { data, error } = await supabaseClient.from('gallery').select('*').order('created_at', { ascending: false }).limit(4);
     if (error || !data || data.length === 0) {
       container.innerHTML = '<p class="grid-msg">В галерее пока нет фото.</p>';
@@ -1192,6 +1200,7 @@
 
   async function loadAllGallery() {
     const container = $('public-gallery');
+    if (!container) return;
     const { data, error } = await supabaseClient.from('gallery').select('*').order('created_at', { ascending: false });
     if (error || !data) return;
     renderGalleryItems(data);
@@ -1200,6 +1209,7 @@
 
   function renderGalleryItems(items) {
     const container = $('public-gallery');
+    if (!container) return;
     container.innerHTML = items.map(img => {
       return `
         <div class="gallery-item" data-img="${escapeAttr(img.image_url)}" data-title="${escapeAttr(img.title)}">
@@ -1229,6 +1239,7 @@
 
   async function loadActivityFeed() {
     const feed = $('activity-feed');
+    if (!feed) return;
     try {
       const { data, error } = await supabaseClient.from('audit_log')
         .select('*')
@@ -1253,6 +1264,7 @@
 
   async function loadWallOfFame() {
     const container = $('wall-of-fame-list');
+    if (!container) return;
     const { data, error } = await supabaseClient.from('achievements')
       .select('*')
       .order('date_awarded', { ascending: false })
@@ -1279,6 +1291,7 @@
     `).join('');
   }
 
+  let matrixInterval = null;
   function initMatrix() {
     const canvas = $('matrix-bg');
     if (!canvas) return;
@@ -1312,7 +1325,8 @@
       }
     }
     
-    setInterval(draw, 50);
+    if (matrixInterval) clearInterval(matrixInterval);
+    matrixInterval = setInterval(draw, 50);
     
     window.addEventListener('resize', () => {
       width = canvas.width = window.innerWidth;
