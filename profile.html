@@ -6,9 +6,9 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Личный кабинет — GangSquad</title>
 <link href="https://fonts.googleapis.com/css2?family=Philosopher:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=18">
+<link rel="stylesheet" href="style.css?v=20">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="common.js?v=10"></script>
+<script src="common.js?v=11"></script>
 <style>
   body { padding: 20px; }
   .container { max-width: 1000px; margin: 0 auto; }
@@ -186,7 +186,7 @@
     <div id="my-party-info">Загрузка...</div>
 
     <div id="telegram-bind-section" class="telegram-bind-box hidden">
-      <h3>📢 Подписка на уведомления пака</h3>
+      <h3>📢 Подписка на уведомления</h3>
       <p>Чтобы получать сообщения от ПЛа (сбор на КМ, эпиков), привяжи свой Telegram к профилю.</p>
       
       <div id="tg-linked-view" style="display:none; margin-bottom: 15px;">
@@ -491,11 +491,13 @@
     const partyInfo = $('my-party-info');
     const membersList = $('party-members-list');
     
+    // Показываем блок привязки Telegram ВСЕГДА, даже если нет пака
+    $('telegram-bind-section').classList.remove('hidden');
+
     if (!currentProfile || !currentProfile.party_id) {
       partyInfo.innerHTML = '<p class="empty-msg">Ты пока не состоишь в паке.</p><p style="text-align:center;margin-top:15px;"><a href="index.html#parties" class="btn btn-small">🔍 Найти пак</a></p>';
       membersList.innerHTML = '<p class="empty-msg">Участников нет.</p>';
       $('pl-broadcast-section').classList.add('hidden');
-      $('telegram-bind-section').classList.add('hidden');
       return;
     }
 
@@ -505,12 +507,20 @@
     ]);
     const party = partyRes.data;
     const members = membersRes.data;
+
+    // ИСПРАВЛЕНИЕ: проверка на null, если пак был удален
+    if (!party) {
+      partyInfo.innerHTML = '<p class="empty-msg" style="color: var(--warn);">Твой пак был удалён. Обратись к админу для восстановления.</p>';
+      membersList.innerHTML = '<p class="empty-msg">Участников нет.</p>';
+      $('pl-broadcast-section').classList.add('hidden');
+      return;
+    }
+
     if (membersRes.error || !members) { membersList.innerHTML = '<p class="empty-msg">Ошибка загрузки участников пака.</p>'; return; }
 
     myPartyId = party.id;
     isPL = (party.pl_id === currentUser.id);
     $('pl-broadcast-section').classList.toggle('hidden', !isPL);
-    $('telegram-bind-section').classList.remove('hidden');
 
     if (currentProfile.telegram_id) {
       $('tg-linked-view').style.display = 'block';
@@ -521,7 +531,7 @@
     }
 
     const pl = party && party.pl_id ? members.find(m => m.id === party.pl_id) : null;
-    partyInfo.innerHTML = `<h3>Название: <span style="color:#fff;">${escapeHtml(party ? party.name : 'Не найдено')}</span></h3>` +
+    partyInfo.innerHTML = `<h3>Название: <span style="color:#fff;">${escapeHtml(party.name)}</span></h3>` +
       `<p style="color: var(--muted);">${pl ? 'ПЛ: ' + escapeHtml(getDisplayName(pl)) : 'ПЛ не назначен'}</p>`;
 
     const mainClasses = {};
@@ -568,8 +578,13 @@
     statusEl.textContent = 'Привязка...';
 
     try {
-      const { data: tgUser, error: tgErr } = await supabaseClient.from('telegram_users').select('id').eq('id', tgId).maybeSingle();
+      const { data: tgUser, error: tgErr } = await supabaseClient.from('telegram_users').select('id, linked_user_id').eq('id', tgId).maybeSingle();
       if (tgErr || !tgUser) throw new Error('ID не найден. Сначала напиши боту /start');
+      
+      // ИСПРАВЛЕНИЕ: проверка, не занят ли этот Telegram ID другим аккаунтом
+      if (tgUser.linked_user_id && tgUser.linked_user_id !== currentUser.id) {
+        throw new Error('Этот Telegram ID уже привязан к другому аккаунту. Обратитесь к админу.');
+      }
 
       await supabaseClient.from('telegram_users').update({ linked_user_id: currentUser.id }).eq('id', tgId);
       await supabaseClient.from('profiles').update({ telegram_id: tgId }).eq('id', currentUser.id);
@@ -599,7 +614,7 @@
       const { data: { session } } = await supabaseClient.auth.getSession();
       if (!session) throw new Error('Нет сессии');
 
-      const res = await fetch('https://kvsnluhesrwyloxmlrkt.supabase.co/functions/v1/telegram-bot', {
+      const res = await fetch(SUPABASE_URL + '/functions/v1/telegram-bot', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
