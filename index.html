@@ -624,7 +624,8 @@
     const { data, error } = await supabaseClient.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: window.location.origin + '/profile.html'
+        // ИСПРАВЛЕНО: добавлен путь /GS-Leaders/
+        redirectTo: window.location.origin + '/GS-Leaders/profile.html'
       }
     });
     if (error) showToast('Ошибка входа: ' + error.message, 'error');
