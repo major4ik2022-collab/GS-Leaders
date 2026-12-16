@@ -67,6 +67,27 @@
   [data-theme="light"] .theme-btn { border-color: #ffd700; color: #ffd700; box-shadow: 0 0 10px rgba(204, 255, 0, 0.2); }
   [data-theme="light"] .theme-btn:hover { background: #111; box-shadow: 0 0 15px #ccff00; }
 
+  .party-type-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    background: var(--accent-dim);
+    border: 1px solid var(--border-strong);
+    color: var(--accent);
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    margin-left: 8px;
+    text-transform: uppercase;
+    vertical-align: middle;
+  }
+
+  .party-filter-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 1.2rem;
+  }
+
   @media (max-width: 900px) {
     header .container {
       flex-wrap: wrap;
@@ -284,6 +305,7 @@
       <input type="text" id="party-search" placeholder="🔍 Поиск по нику игрока или названию пака...">
       <button class="btn btn-primary" onclick="toggleView()" id="view-toggle-btn">👥 Показать свободных агентов</button>
     </div>
+    <div class="party-filter-tabs" id="party-filter-tabs"></div>
     <div id="parties-list" class="party-grid"></div>
     <div id="free-agents-container" class="hidden" style="margin-top: 1rem;">
       <h3 style="margin-bottom: 1rem;">Свободные агенты (без пака)</h3>
@@ -499,6 +521,31 @@
 
   $('year').textContent = new Date().getFullYear();
 
+  // ============================================
+  // ТИПЫ ПАКОВ (те же, что в admin.html)
+  // ============================================
+  const PARTY_TYPES = [
+    { value: 'amg_stop',  label: '🛡️ АМГ стоп' },
+    { value: 'mage',      label: '🪄 Маг' },
+    { value: 'limit',     label: '⚔️ Лимит' },
+    { value: 'anakim',    label: '🐾 Анаким' },
+    { value: 'kencel',    label: '🌀 Кенцел' },
+    { value: 'archer',    label: '🏹 Луко' },
+    { value: 'berserk',   label: '🔥 Берсопак' },
+    { value: 'mix',       label: '🎯 Микс' },
+    { value: 'other',     label: '❓ Другое' }
+  ];
+  const PARTY_TYPE_BY_VALUE = {};
+  PARTY_TYPES.forEach(t => { PARTY_TYPE_BY_VALUE[t.value] = t.label; });
+
+  function partyTypeLabel(party) {
+    if (!party || !party.type) return '';
+    if (party.type === 'other') return party.type_custom || 'Другое';
+    return PARTY_TYPE_BY_VALUE[party.type] || party.type;
+  }
+
+  let currentPartyTypeFilter = 'all';
+
   function updateThemeBtn() {
     const current = document.documentElement.getAttribute('data-theme') || 'dark';
     const icon = current === 'dark' ? '🌿' : '🧪';
@@ -685,7 +732,10 @@
     const sel = $('quiz-party-select');
     if (!sel) return;
     sel.innerHTML = '<option value="">Выберите пак...</option>' +
-      (allParties || []).map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
+      (allParties || []).map(p => {
+        const tLabel = partyTypeLabel(p);
+        return `<option value="${p.id}">${escapeHtml(p.name)}${tLabel ? ' — ' + escapeHtml(tLabel) : ''}</option>`;
+      }).join('');
   }
 
   function showStep(stepId) {
@@ -835,7 +885,10 @@
     const sel = $('apply-party-select');
     if (!sel) return;
     sel.innerHTML = '<option value="">Выберите пак...</option>' +
-      (allParties || []).map(p => `<option value="${p.id}" ${p.id === selectedId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('');
+      (allParties || []).map(p => {
+        const tLabel = partyTypeLabel(p);
+        return `<option value="${p.id}" ${p.id === selectedId ? 'selected' : ''}>${escapeHtml(p.name)}${tLabel ? ' — ' + escapeHtml(tLabel) : ''}</option>`;
+      }).join('');
   }
 
   function openApplyModal(partyName, partyId) {
@@ -1136,12 +1189,46 @@
       });
       partiesLoaded = true;
       updatePartyStats();
+      renderPartyFilterTabs();
       renderParties();
       renderTopKM();
     } catch (e) {
       console.error(e);
       if (container) container.innerHTML = `<p class="grid-msg" style="color: var(--danger);">Ошибка загрузки паков: ${escapeHtml(e.message)}</p>`;
     }
+  }
+
+  function renderPartyFilterTabs() {
+    const wrap = $('party-filter-tabs');
+    if (!wrap) return;
+    // Собираем уникальные типы, которые реально есть в паках
+    const usedTypes = new Set();
+    (allParties || []).forEach(p => {
+      if (p.type) usedTypes.add(p.type);
+    });
+    const tabs = [{ value: 'all', label: 'Все' }];
+    PARTY_TYPES.forEach(t => {
+      if (usedTypes.has(t.value)) tabs.push({ value: t.value, label: t.label });
+    });
+    if (usedTypes.has('other')) {
+      // Для other — просто "Другое"
+      // (уже добавлен в PARTY_TYPES)
+    }
+    // Если в паках есть типы, не входящие в PARTY_TYPES (старые/кастомные) — добавим "Без типа"
+    const hasUntyped = (allParties || []).some(p => !p.type);
+    if (hasUntyped) tabs.push({ value: '_none', label: 'Без типа' });
+
+    wrap.innerHTML = tabs.map(t => `
+      <button class="filter-btn ${currentPartyTypeFilter === t.value ? 'active' : ''}" data-partytypefilter="${escapeAttr(t.value)}">${escapeHtml(t.label)}</button>
+    `).join('');
+
+    wrap.querySelectorAll('[data-partytypefilter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentPartyTypeFilter = btn.dataset.partytypefilter;
+        renderPartyFilterTabs();
+        renderParties();
+      });
+    });
   }
 
   function renderTopKM() {
@@ -1190,6 +1277,15 @@
     if (allParties.length === 0) { container.innerHTML = '<p class="grid-msg">Пока нет сформированных паков.</p>'; return; }
 
     const html = allParties.map(party => {
+      // Фильтр по типу
+      if (currentPartyTypeFilter !== 'all') {
+        if (currentPartyTypeFilter === '_none') {
+          if (party.type) return '';
+        } else {
+          if (party.type !== currentPartyTypeFilter) return '';
+        }
+      }
+
       const members = allProfiles.filter(p => p.party_id === party.id);
       const match = !search || party.name.toLowerCase().includes(search) ||
         members.some(m => getDisplayName(m).toLowerCase().includes(search));
@@ -1207,11 +1303,12 @@
 
       const pl = party.pl_id ? allProfiles.find(p => p.id === party.pl_id) : null;
       const plText = party.pl_id ? 'ПЛ: ' + escapeHtml(pl ? getDisplayName(pl) : 'Неизвестен') : 'ПЛ не назначен';
+      const typeLabel = partyTypeLabel(party);
 
       return `
         <div class="party-card-grid">
           <div class="party-card-header">
-            <div><h3>🛡️ ${escapeHtml(party.name)}</h3><span class="pl-name">${plText}</span></div>
+            <div><h3>🛡️ ${escapeHtml(party.name)}${typeLabel ? `<span class="party-type-badge">${escapeHtml(typeLabel)}</span>` : ''}</h3><span class="pl-name">${plText}</span></div>
             <span class="party-count">${members.length} чел.</span>
           </div>
           <div class="party-card-body">${membersHtml}</div>
