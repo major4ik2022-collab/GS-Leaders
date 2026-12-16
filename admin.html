@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Philosopher:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=20">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="common.js?v=11"></script>
+<script src="common.js?v=13"></script>
 <style>
   body { padding: 20px; }
   .container { max-width: 1100px; margin: 0 auto; background: var(--surface); padding: 28px; border-radius: 12px; border: 1px solid var(--border-strong); }
@@ -82,6 +82,32 @@
   .party-member-check .name { color: #fff; font-weight: 500; flex: 1; }
   .party-member-check .cur-party { color: var(--muted); font-size: 0.75rem; }
 
+  /* Заявки в админке */
+  .app-admin-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .app-admin-item.pending { border-left: 4px solid var(--warn); }
+  .app-admin-item.accepted { border-left: 4px solid var(--accent); opacity: 0.8; }
+  .app-admin-item.rejected { border-left: 4px solid var(--danger); opacity: 0.65; }
+  .app-admin-info { flex: 1; min-width: 200px; }
+  .app-admin-info strong { color: #fff; font-size: 1rem; }
+  .app-admin-info .app-meta { color: var(--muted); font-size: 0.82rem; margin-top: 4px; }
+  .app-admin-status { font-size: 0.75rem; padding: 3px 10px; border-radius: 12px; font-weight: 700; text-transform: uppercase; }
+  .app-admin-status.pending { background: rgba(243,156,18,0.2); color: var(--warn); }
+  .app-admin-status.accepted { background: rgba(57,255,20,0.2); color: var(--accent); }
+  .app-admin-status.rejected { background: rgba(231,76,60,0.2); color: var(--danger); }
+  .app-admin-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .app-filter-tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+
   @media (max-width: 800px) {
     body { padding: 10px; }
     .container { padding: 16px; }
@@ -122,6 +148,17 @@
   </div>
 
   <div id="admin-content">
+
+    <div class="admin-section">
+      <h2>📩 Заявки в паки</h2>
+      <div class="app-filter-tabs">
+        <button class="filter-btn active" data-appfilter="pending">Ожидают</button>
+        <button class="filter-btn" data-appfilter="accepted">Принятые</button>
+        <button class="filter-btn" data-appfilter="rejected">Отклонённые</button>
+        <button class="filter-btn" data-appfilter="all">Все</button>
+      </div>
+      <div id="applications-admin-list">Загрузка...</div>
+    </div>
 
     <div class="admin-section">
       <h2>📢 Рассылка в Telegram</h2>
@@ -394,6 +431,9 @@
   let editingPartyId = null;
   let editPartyMembersSet = new Set();
 
+  let allApplicationsCache = [];
+  let currentAppFilter = 'pending';
+
   function canManage() { return currentRole === 'admin' || currentRole === 'pl'; }
   function requireManage() {
     if (!canManage()) { showToast('Недостаточно прав. Управлять могут только Админ и ПЛ.', 'error'); return false; }
@@ -490,6 +530,150 @@
       btn.disabled = false;
     }
   }
+
+  // ============================================
+  // ЗАЯВКИ В ПАКИ
+  // ============================================
+
+  async function loadApplicationsAdmin() {
+    const list = $('applications-admin-list');
+    if (!list) return;
+    list.innerHTML = '<p class="empty-msg"><span class="spinner"></span>Загрузка...</p>';
+    const { data, error } = await supabaseClient.from('applications')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(100);
+    if (error) {
+      list.innerHTML = `<p class="empty-msg" style="color: var(--danger);">Ошибка: ${escapeHtml(error.message)}</p>`;
+      return;
+    }
+    allApplicationsCache = data || [];
+    renderApplicationsAdmin();
+  }
+
+  function renderApplicationsAdmin() {
+    const list = $('applications-admin-list');
+    if (!list) return;
+    const filtered = allApplicationsCache.filter(a => {
+      if (currentAppFilter === 'all') return true;
+      return a.status === currentAppFilter;
+    });
+
+    if (filtered.length === 0) {
+      list.innerHTML = `<p class="empty-msg">Заявок (${currentAppFilter === 'all' ? 'всего' : currentAppFilter}) пока нет.</p>`;
+      return;
+    }
+
+    list.innerHTML = filtered.map(app => {
+      const party = allParties.find(p => p.id === app.party_id);
+      const partyName = party ? party.name : `Пак #${app.party_id}`;
+      const statusLabel = app.status === 'pending' ? '⏳ Ожидает' : app.status === 'accepted' ? '✅ Принято' : '❌ Отклонено';
+      const actions = app.status === 'pending' ? `
+        <div class="app-admin-actions">
+          <button class="btn btn-small btn-primary" data-approve-app="${app.id}">✅ Принять</button>
+          <button class="btn btn-small btn-danger" data-reject-app="${app.id}">❌ Отклонить</button>
+        </div>` : '';
+      return `
+        <div class="app-admin-item ${app.status}">
+          <div class="app-admin-info">
+            <strong>${escapeHtml(app.nickname)}</strong>
+            <div class="app-meta">Пак: ${escapeHtml(partyName)} · ${escapeHtml(app.class_name || 'Класс не указан')}</div>
+            <div class="app-meta">Онлайн: ${escapeHtml(app.online || '—')} · ${app.created_at ? formatMsk(app.created_at, { dateStyle: 'short', timeStyle: 'short' }) : ''}</div>
+          </div>
+          <span class="app-admin-status ${app.status}">${statusLabel}</span>
+          ${actions}
+        </div>`;
+    }).join('');
+  }
+
+  $('applications-admin-list').addEventListener('click', async e => {
+    const approveBtn = e.target.closest('[data-approve-app]');
+    const rejectBtn = e.target.closest('[data-reject-app]');
+    if (!approveBtn && !rejectBtn) return;
+    const appId = (approveBtn && approveBtn.dataset.approveApp) || (rejectBtn && rejectBtn.dataset.rejectApp);
+    const action = approveBtn ? 'accept' : 'reject';
+    if (!appId) return;
+
+    const app = allApplicationsCache.find(a => a.id === appId);
+    if (!app) { showToast('Заявка не найдена', 'error'); return; }
+
+    if (action === 'accept') {
+      const safeNick = app.nickname.replace(/[\\%_]/g, c => '\\' + c);
+      const { data: targetProf } = await supabaseClient.from('profiles')
+        .select('id, ingame_name, username')
+        .or(`ingame_name.ilike.${safeNick},username.ilike.${safeNick}`)
+        .limit(1)
+        .maybeSingle();
+      if (!targetProf) {
+        showToast(`Ник «${app.nickname}» не найден в профилях. Добавь вручную через «Добавить в пак по нику».`, 'error');
+        return;
+      }
+      if (!confirm(`Принять заявку от «${app.nickname}» в пак «${(allParties.find(p => p.id === app.party_id) || {}).name || app.party_id}»?`)) return;
+      const upd = await supabaseClient.from('profiles').update({ party_id: app.party_id }).eq('id', targetProf.id);
+      if (upd.error) { showToast('Ошибка: ' + upd.error.message, 'error'); return; }
+      await supabaseClient.from('applications').update({
+        status: 'accepted',
+        processed_at: new Date().toISOString(),
+        processed_by: currentUser.id
+      }).eq('id', appId);
+      await syncApplicationInTG(appId);
+      showToast('Заявка принята! Игрок добавлен в пак.', 'success');
+      logAction('Принята заявка в пак (из админки)', `${app.nickname} → пак #${app.party_id}`);
+    } else {
+      if (!confirm('Отклонить заявку?')) return;
+      await supabaseClient.from('applications').update({
+        status: 'rejected',
+        processed_at: new Date().toISOString(),
+        processed_by: currentUser.id
+      }).eq('id', appId);
+      await syncApplicationInTG(appId);
+      showToast('Заявка отклонена', 'info');
+      logAction('Отклонена заявка в пак (из админки)', `Заявка #${appId}`);
+    }
+    loadApplicationsAdmin();
+  });
+
+  document.querySelectorAll('[data-appfilter]').forEach(btn => btn.addEventListener('click', () => {
+    currentAppFilter = btn.dataset.appfilter;
+    document.querySelectorAll('[data-appfilter]').forEach(b => b.classList.toggle('active', b === btn));
+    renderApplicationsAdmin();
+  }));
+
+  async function syncApplicationInTG(appId) {
+    try {
+      const res = await fetch(SUPABASE_URL + '/functions/v1/telegram-bot', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sync_application: appId })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) console.warn('sync_application:', data);
+      return data;
+    } catch (e) {
+      console.warn('sync_application:', e);
+      return null;
+    }
+  }
+
+  async function syncApplicationsByNick(nick) {
+    try {
+      const res = await fetch(SUPABASE_URL + '/functions/v1/telegram-bot', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sync_applications_by_nick: nick })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) console.warn('sync_applications_by_nick:', data);
+      return data;
+    } catch (e) {
+      console.warn('sync_applications_by_nick:', e);
+      return null;
+    }
+  }
+
+  // ============================================
+  // ДАЛЬШЕ — СТАРАЯ ЛОГИКА
+  // ============================================
 
   function setDefaultSalaryPeriod() {
     const input = document.getElementById('sal-month');
@@ -676,6 +860,7 @@
       loadAllData();
       loadEventsAdmin();
       loadGalleryAdmin();
+      loadApplicationsAdmin();
       if (currentRole === 'admin') {
         $('audit-section').style.display = 'block';
         loadAuditLog();
@@ -718,6 +903,7 @@
       renderPickers();
       renderUsersTable();
       fillBroadcastPartySelect();
+      renderApplicationsAdmin();
     } catch (e) {
       console.error(e);
       showToast('Ошибка загрузки данных: ' + e.message, 'error');
@@ -941,7 +1127,30 @@
       logAction('Игрок добавлен в пак', `${nick} → «${party ? party.name : pId}» (${className})`);
       showToast(`Игрок ${nick} добавлен в пак!`, 'success');
       $('add-member-form').reset();
+
+      // Авто-поиск pending-заявок с этим ником и принятие
+      try {
+        const { data: pendingApps } = await supabaseClient.from('applications')
+          .select('id')
+          .eq('status', 'pending')
+          .eq('party_id', pId)
+          .ilike('nickname', escapeLike(nick));
+        if (pendingApps && pendingApps.length > 0) {
+          const ids = pendingApps.map(a => a.id);
+          await supabaseClient.from('applications').update({
+            status: 'accepted',
+            processed_at: new Date().toISOString(),
+            processed_by: currentUser.id
+          }).in('id', ids);
+          for (const id of ids) await syncApplicationInTG(id);
+          showToast(`Заявок принято автоматически: ${ids.length}`, 'success');
+        }
+      } catch (syncErr) {
+        console.warn('Ошибка авто-синхронизации заявок:', syncErr);
+      }
+
       fetchPartiesAndProfiles();
+      loadApplicationsAdmin();
     } catch (err) {
       showToast('Ошибка: ' + err.message, 'error');
     } finally {
