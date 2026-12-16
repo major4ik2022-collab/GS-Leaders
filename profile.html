@@ -151,6 +151,17 @@
     vertical-align: middle;
   }
 
+  /* Ограничение высоты + скролл для списков (участники пака, заявки, сокланы) */
+  .scroll-list {
+    max-height: 340px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .scroll-list::-webkit-scrollbar { width: 8px; }
+  .scroll-list::-webkit-scrollbar-track { background: transparent; }
+  .scroll-list::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+  .scroll-list::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
   @media (max-width: 600px) {
     body { padding: 12px; }
     .tab-content { padding: 18px; }
@@ -235,7 +246,7 @@
 
     <div id="applications-box" class="applications-box hidden">
       <h3>📩 Заявки в мой пак</h3>
-      <div id="applications-list">Загрузка...</div>
+      <div id="applications-list" class="scroll-list">Загрузка...</div>
     </div>
 
     <div id="telegram-bind-section" class="telegram-bind-box hidden">
@@ -265,7 +276,7 @@
     </div>
 
     <h3 style="margin-top: 28px;">Список участников</h3>
-    <div id="party-members-list">Загрузка...</div>
+    <div id="party-members-list" class="scroll-list">Загрузка...</div>
   </div>
 
   <div id="tab-clan" class="tab-content">
@@ -277,7 +288,7 @@
       <button class="filter-btn" data-clanfilter="member">Рядовые</button>
     </div>
     <input type="text" id="clan-search" class="search-input" placeholder="🔍 Поиск по нику или классу...">
-    <div id="clan-members-list">Загрузка...</div>
+    <div id="clan-members-list" class="scroll-list">Загрузка...</div>
   </div>
 
   <div id="tab-rewards" class="tab-content">
@@ -343,9 +354,6 @@
 
   const $ = (id) => document.getElementById(id);
 
-  // ============================================
-  // ТИПЫ ПАКОВ (те же, что в admin.html / index.html)
-  // ============================================
   const PARTY_TYPES = [
     { value: 'amg_stop',  label: '🛡️ АМГ стоп' },
     { value: 'mage',      label: '🪄 Маг' },
