@@ -161,6 +161,16 @@
   .scroll-list::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
   .scroll-list::-webkit-scrollbar-thumb:hover { background: var(--accent); }
 
+  .box-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .box-header h3 { margin: 0; }
+
   @media (max-width: 600px) {
     body { padding: 12px; }
     .tab-content { padding: 18px; }
@@ -244,7 +254,10 @@
     <div id="my-party-info">Загрузка...</div>
 
     <div id="applications-box" class="applications-box hidden">
-      <h3>📩 Заявки в мой пак</h3>
+      <div class="box-header">
+        <h3>📩 Заявки в мой пак</h3>
+        <button class="btn btn-small btn-danger" onclick="clearApplicationsForParty()" id="clear-apps-btn">🧹 Очистить</button>
+      </div>
       <div id="applications-list" class="scroll-list">Загрузка...</div>
     </div>
 
@@ -612,6 +625,24 @@
           ${actions}
         </div>`;
     }).join('');
+  }
+
+  async function clearApplicationsForParty() {
+    if (!isPL || !myPartyId) return;
+    if (!confirm('Очистить все заявки этого пака? Действие нельзя отменить.')) return;
+    const btn = $('clear-apps-btn');
+    if (btn) btn.disabled = true;
+    try {
+      const { error } = await supabaseClient.from('applications').delete().eq('party_id', myPartyId);
+      if (error) throw error;
+      showToast('Заявки пака очищены', 'success');
+      logAction('Очищены заявки пака', `Пак #${myPartyId}`);
+      loadApplicationsForPL();
+    } catch (err) {
+      showToast('Ошибка очистки: ' + err.message, 'error');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   }
 
   $('applications-list').addEventListener('click', async e => {
