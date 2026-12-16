@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Philosopher:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=100">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="common.js?v=12"></script>
+<script src="common.js?v=13"></script>
 <style>
   /* --- Эффект Матрицы и фоновые потёки --- */
   #matrix-bg { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -2; opacity: 0.15; pointer-events: none; }
@@ -461,10 +461,7 @@
     <label for="apply-online">Время онлайна</label>
     <input type="text" id="apply-online" placeholder="Например: 20:00 - 23:00">
     
-    <div class="send-options">
-      <p>Отправить заявку в Telegram</p>
-      <a href="#" class="btn-send" onclick="sendApplyToTG(event)"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.27-.02-.11.02-1.93 1.23-5.46 3.62-.51.35-.98.52-1.4.51-.46-.01-1.35-.26-2.01-.48-.81-.27-1.46-.42-1.4-.88.03-.24.36-.49.99-.75 3.86-1.68 6.43-2.79 7.71-3.32 3.67-1.53 4.43-1.79 4.93-1.8.11 0 .36.03.52.15.13.1.17.24.19.34.02.1.06.36.05.56z"/></svg>Написать ПЛу (@major4ik2024)</a>
-    </div>
+    <button class="btn btn-primary" style="width: 100%;" onclick="sendApplyToTG(event)" id="apply-submit-btn">📩 Отправить заявку</button>
   </div>
 </div>
 
@@ -763,46 +760,54 @@
     else if (quizType === 'full') showStep('quiz-step-full-comp');
   }
 
-  function finishQuiz() {
+  async function finishQuiz() {
     const nick = $('quiz-nick').value.trim();
     if (!nick) { showToast('Введите ник в игре', 'error'); return; }
     quizData.nick = nick;
 
-    let text = `Заявка в GangSquad\n\n`;
-    
-    if (quizType === 'solo') {
-      text += `Тип: Соло-игрок\n`;
-      text += `Класс: ${quizData.soloClass}\n`;
-      text += `Ник: ${quizData.nick}\n`;
-      text += `Онлайн: ${quizData.online}`;
-    } else if (quizType === 'mini') {
-      text += `Тип: Мини-группа (${quizData.miniCount} чел.)\n`;
-      text += `Классы: ${quizData.miniClasses.join(', ')}\n`;
-      text += `Ники: ${quizData.nick}\n`;
-      text += `Онлайн: ${quizData.online}`;
-    } else if (quizType === 'full') {
-      text += `Тип: Фулл-пак (${quizData.fullType})\n`;
-      text += `Состав:\n`;
-      const compLines = COMP_CLASSES
-        .filter(c => quizData.fullComp[c.key] > 0)
-        .map(c => `  ${c.label}: ${quizData.fullComp[c.key]}`)
-        .join('\n');
-      text += compLines + `\n`;
-      text += `ПЛ/Ник: ${quizData.nick}\n`;
-      text += `Онлайн: ${quizData.online}`;
+    // Находим пак: если пользователь выбрал тип «full» — ищем пак по типу (первый попавшийся),
+    // иначе — отправляем в «Общая заявка» (party_id = 0 не подойдёт, нужно выбрать реальный пак).
+    // Поэтому для квиза используем первый пак из списка allParties (если он есть), иначе — ошибка.
+    if (!allParties || allParties.length === 0) {
+      showToast('Пока нет доступных паков. Заявка не отправлена.', 'error');
+      return;
     }
 
-    window.open(`https://t.me/${TG_PL}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
-    
+    const targetParty = allParties[0];
+    const className = quizType === 'solo'
+      ? quizData.soloClass
+      : quizType === 'mini'
+        ? (quizData.miniClasses || []).join(', ')
+        : (quizData.fullType || 'Микс');
+
+    const btn = document.querySelector('#quiz-step-final .btn-primary');
+    if (btn) btn.disabled = true;
+
+    const res = await submitApplication({
+      nickname: nick,
+      className: className,
+      partyId: targetParty.id,
+      online: quizData.online
+    });
+
+    if (btn) btn.disabled = false;
+
+    if (!res.ok) {
+      showToast('Ошибка отправки: ' + (res.error || 'неизвестно'), 'error');
+      return;
+    }
+
     $('quiz-nick').value = '';
     closeQuiz();
-    showToast('Заявка сформирована! Отправьте её в Telegram.', 'success');
+    showToast('Заявка отправлена! ПЛ пака получит уведомление в Telegram.', 'success');
   }
 
   let currentApplyPartyName = '';
+  let currentApplyPartyId = null;
 
-  function openApplyModal(partyName) {
+  function openApplyModal(partyName, partyId) {
     currentApplyPartyName = partyName;
+    currentApplyPartyId = partyId || null;
     $('apply-party-name').textContent = partyName;
     $('apply-nick').value = '';
     $('apply-class').value = '';
@@ -811,23 +816,38 @@
   }
   function closeApplyModal() { $('applyPartyModal').classList.remove('active'); }
 
-  function sendApplyToTG(e) {
-    e.preventDefault();
+  async function sendApplyToTG(e) {
+    if (e) e.preventDefault();
     const nick = $('apply-nick').value.trim();
     const cls = $('apply-class').value;
     const online = $('apply-online').value.trim();
     if (!nick) { showToast('Введите ник в игре', 'error'); return; }
     if (!cls) { showToast('Выберите класс', 'error'); return; }
-    
-    const text = `Заявка в пак "${currentApplyPartyName}" клана GangSquad\n` +
-                 `Ник: ${nick}\n` +
-                 `Класс: ${cls}\n` +
-                 `Онлайн: ${online || '—'}`;
-    
-    window.open(`https://t.me/${TG_PL}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
-    
+
+    if (!currentApplyPartyId) {
+      showToast('Не выбран пак для заявки. Откройте заявку из списка паков.', 'error');
+      return;
+    }
+
+    const btn = $('apply-submit-btn');
+    if (btn) btn.disabled = true;
+
+    const res = await submitApplication({
+      nickname: nick,
+      className: cls,
+      partyId: currentApplyPartyId,
+      online: online
+    });
+
+    if (btn) btn.disabled = false;
+
+    if (!res.ok) {
+      showToast('Ошибка отправки: ' + (res.error || 'неизвестно'), 'error');
+      return;
+    }
+
     closeApplyModal();
-    showToast('Заявка сформирована! Отправьте её в Telegram.', 'success');
+    showToast('Заявка отправлена! ПЛ пака получит уведомление в Telegram.', 'success');
   }
 
   async function autoGenerateEvents() {
@@ -1159,7 +1179,7 @@
           </div>
           <div class="party-card-body">${membersHtml}</div>
           <div class="party-card-footer">
-            <button class="btn btn-small btn-primary" data-apply-party="${escapeAttr(party.name)}">📩 Подать заявку</button>
+            <button class="btn btn-small btn-primary" data-apply-party="${escapeAttr(party.name)}" data-apply-party-id="${party.id}">📩 Подать заявку</button>
             <button class="share-btn" data-share-party="${escapeAttr(party.name)}" title="Поделиться" aria-label="Поделиться">🔗</button>
           </div>
         </div>`;
@@ -1177,7 +1197,7 @@
     }
     const btn = e.target.closest('[data-apply-party]');
     if (!btn) return;
-    openApplyModal(btn.dataset.applyParty);
+    openApplyModal(btn.dataset.applyParty, Number(btn.dataset.applyPartyId));
   });
 
   $('party-search').addEventListener('input', debounce(renderParties, 200));
