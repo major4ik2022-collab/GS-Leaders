@@ -82,7 +82,6 @@
   .party-member-check .name { color: #fff; font-weight: 500; flex: 1; }
   .party-member-check .cur-party { color: var(--muted); font-size: 0.75rem; }
 
-  /* Заявки в админке */
   .app-admin-item {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -434,6 +433,8 @@
   let allApplicationsCache = [];
   let currentAppFilter = 'pending';
 
+  let applicationsChannel = null;
+
   function canManage() { return currentRole === 'admin' || currentRole === 'pl'; }
   function requireManage() {
     if (!canManage()) { showToast('Недостаточно прав. Управлять могут только Админ и ПЛ.', 'error'); return false; }
@@ -655,20 +656,19 @@
     }
   }
 
-  async function syncApplicationsByNick(nick) {
-    try {
-      const res = await fetch(SUPABASE_URL + '/functions/v1/telegram-bot', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sync_applications_by_nick: nick })
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) console.warn('sync_applications_by_nick:', data);
-      return data;
-    } catch (e) {
-      console.warn('sync_applications_by_nick:', e);
-      return null;
-    }
+  // ============================================
+  // REALTIME — авто-обновление списка заявок
+  // ============================================
+
+  function initApplicationsRealtime() {
+    if (applicationsChannel) return;
+    applicationsChannel = supabaseClient
+      .channel('applications-admin-channel')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'applications' }, (payload) => {
+        // Просто перезагружаем список при любом изменении
+        loadApplicationsAdmin();
+      })
+      .subscribe();
   }
 
   // ============================================
@@ -861,6 +861,7 @@
       loadEventsAdmin();
       loadGalleryAdmin();
       loadApplicationsAdmin();
+      initApplicationsRealtime();
       if (currentRole === 'admin') {
         $('audit-section').style.display = 'block';
         loadAuditLog();
