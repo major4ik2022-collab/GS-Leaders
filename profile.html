@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Philosopher:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=20">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="common.js?v=11"></script>
+<script src="common.js?v=13"></script>
 <style>
   body { padding: 20px; }
   .container { max-width: 1000px; margin: 0 auto; }
@@ -105,10 +105,44 @@
   .telegram-bind-box h3 { color: var(--info); margin-bottom: 10px; }
   .telegram-bind-box p { color: var(--muted); font-size: 0.9rem; margin-bottom: 15px; }
 
+  .applications-box {
+    background: var(--surface-2);
+    border: 1px solid var(--warn);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .applications-box h3 { color: var(--warn); margin-bottom: 12px; }
+  .app-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .app-item.pending { border-left: 4px solid var(--warn); }
+  .app-item.accepted { border-left: 4px solid var(--accent); opacity: 0.85; }
+  .app-item.rejected { border-left: 4px solid var(--danger); opacity: 0.65; }
+  .app-info { flex: 1; min-width: 200px; }
+  .app-info strong { color: #fff; font-size: 1rem; }
+  .app-info .app-meta { color: var(--muted); font-size: 0.82rem; margin-top: 4px; }
+  .app-status { font-size: 0.75rem; padding: 3px 10px; border-radius: 12px; font-weight: 700; text-transform: uppercase; }
+  .app-status.pending { background: rgba(243,156,18,0.2); color: var(--warn); }
+  .app-status.accepted { background: rgba(57,255,20,0.2); color: var(--accent); }
+  .app-status.rejected { background: rgba(231,76,60,0.2); color: var(--danger); }
+  .app-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
   @media (max-width: 600px) {
     body { padding: 12px; }
     .tab-content { padding: 18px; }
     .info-card h4 .date { float: none; display: block; margin: 4px 0 0; }
+    .app-item { flex-direction: column; align-items: stretch; }
+    .app-actions { justify-content: flex-end; }
   }
 </style>
 </head>
@@ -184,6 +218,11 @@
   <div id="tab-party" class="tab-content">
     <h2>Мой пак (КП)</h2>
     <div id="my-party-info">Загрузка...</div>
+
+    <div id="applications-box" class="applications-box hidden">
+      <h3>📩 Заявки в мой пак</h3>
+      <div id="applications-list">Загрузка...</div>
+    </div>
 
     <div id="telegram-bind-section" class="telegram-bind-box hidden">
       <h3>📢 Подписка на уведомления</h3>
@@ -487,17 +526,102 @@
     loadAll();
   }
 
+  async function loadApplicationsForPL() {
+    if (!isPL || !myPartyId) {
+      $('applications-box').classList.add('hidden');
+      return;
+    }
+    $('applications-box').classList.remove('hidden');
+    const list = $('applications-list');
+    list.innerHTML = '<p class="empty-msg">Загрузка...</p>';
+    const { data, error } = await supabaseClient.from('applications')
+      .select('*')
+      .eq('party_id', myPartyId)
+      .order('created_at', { ascending: false })
+      .limit(50);
+    if (error) {
+      list.innerHTML = '<p class="empty-msg" style="color: var(--danger);">Ошибка загрузки заявок: ' + escapeHtml(error.message) + '</p>';
+      return;
+    }
+    if (!data || data.length === 0) {
+      list.innerHTML = '<p class="empty-msg">Заявок в твой пак пока нет.</p>';
+      return;
+    }
+    list.innerHTML = data.map(app => {
+      const statusLabel = app.status === 'pending' ? '⏳ Ожидает' : app.status === 'accepted' ? '✅ Принято' : '❌ Отклонено';
+      const actions = app.status === 'pending' ? `
+        <div class="app-actions">
+          <button class="btn btn-small btn-primary" data-approve-app="${app.id}">✅ Принять</button>
+          <button class="btn btn-small btn-danger" data-reject-app="${app.id}">❌ Отклонить</button>
+        </div>` : '';
+      return `
+        <div class="app-item ${app.status}">
+          <div class="app-info">
+            <strong>${escapeHtml(app.nickname)}</strong>
+            <div class="app-meta">${escapeHtml(app.class_name || 'Класс не указан')} · ${escapeHtml(app.online || 'Онлайн не указан')}</div>
+            <div class="app-meta">${app.created_at ? formatMsk(app.created_at, { dateStyle: 'short', timeStyle: 'short' }) : ''}</div>
+          </div>
+          <span class="app-status ${app.status}">${statusLabel}</span>
+          ${actions}
+        </div>`;
+    }).join('');
+  }
+
+  $('applications-list').addEventListener('click', async e => {
+    const approveBtn = e.target.closest('[data-approve-app]');
+    const rejectBtn = e.target.closest('[data-reject-app]');
+    if (!approveBtn && !rejectBtn) return;
+
+    const appId = (approveBtn || rejectBtn).dataset.approveApp || (approveBtn || rejectBtn).dataset.rejectApp;
+    const action = approveBtn ? 'accept' : 'reject';
+
+    if (action === 'accept') {
+      const app = await supabaseClient.from('applications').select('*').eq('id', appId).maybeSingle();
+      if (!app.data) { showToast('Заявка не найдена', 'error'); return; }
+      const safeNick = app.data.nickname.replace(/[\\%_]/g, c => '\\' + c);
+      const { data: targetProf } = await supabaseClient.from('profiles')
+        .select('id, ingame_name, username')
+        .or(`ingame_name.ilike.${safeNick},username.ilike.${safeNick}`)
+        .limit(1)
+        .maybeSingle();
+      if (!targetProf) {
+        showToast(`Ник «${app.data.nickname}» не найден в профилях. Добавь вручную через админку.`, 'error');
+        return;
+      }
+      if (!confirm(`Принять заявку от «${app.data.nickname}» в пак?`)) return;
+      const upd = await supabaseClient.from('profiles').update({ party_id: myPartyId }).eq('id', targetProf.id);
+      if (upd.error) { showToast('Ошибка: ' + upd.error.message, 'error'); return; }
+      await supabaseClient.from('applications').update({
+        status: 'accepted',
+        processed_at: new Date().toISOString(),
+        processed_by: currentUser.id
+      }).eq('id', appId);
+      showToast('Заявка принята! Игрок добавлен в пак.', 'success');
+      logAction('Принята заявка в пак (с сайта)', `${app.data.nickname} → пак #${myPartyId}`);
+    } else {
+      if (!confirm('Отклонить заявку?')) return;
+      await supabaseClient.from('applications').update({
+        status: 'rejected',
+        processed_at: new Date().toISOString(),
+        processed_by: currentUser.id
+      }).eq('id', appId);
+      showToast('Заявка отклонена', 'info');
+      logAction('Отклонена заявка в пак (с сайта)', `Заявка #${appId}`);
+    }
+    loadApplicationsForPL();
+  });
+
   async function loadParty() {
     const partyInfo = $('my-party-info');
     const membersList = $('party-members-list');
     
-    // Показываем блок привязки Telegram ВСЕГДА, даже если нет пака
     $('telegram-bind-section').classList.remove('hidden');
 
     if (!currentProfile || !currentProfile.party_id) {
       partyInfo.innerHTML = '<p class="empty-msg">Ты пока не состоишь в паке.</p><p style="text-align:center;margin-top:15px;"><a href="index.html#parties" class="btn btn-small">🔍 Найти пак</a></p>';
       membersList.innerHTML = '<p class="empty-msg">Участников нет.</p>';
       $('pl-broadcast-section').classList.add('hidden');
+      $('applications-box').classList.add('hidden');
       return;
     }
 
@@ -508,11 +632,11 @@
     const party = partyRes.data;
     const members = membersRes.data;
 
-    // ИСПРАВЛЕНИЕ: проверка на null, если пак был удален
     if (!party) {
       partyInfo.innerHTML = '<p class="empty-msg" style="color: var(--warn);">Твой пак был удалён. Обратись к админу для восстановления.</p>';
       membersList.innerHTML = '<p class="empty-msg">Участников нет.</p>';
       $('pl-broadcast-section').classList.add('hidden');
+      $('applications-box').classList.add('hidden');
       return;
     }
 
@@ -521,6 +645,14 @@
     myPartyId = party.id;
     isPL = (party.pl_id === currentUser.id);
     $('pl-broadcast-section').classList.toggle('hidden', !isPL);
+
+    // Показываем блок заявок только ПЛу
+    if (isPL) {
+      $('applications-box').classList.remove('hidden');
+      loadApplicationsForPL();
+    } else {
+      $('applications-box').classList.add('hidden');
+    }
 
     if (currentProfile.telegram_id) {
       $('tg-linked-view').style.display = 'block';
@@ -581,7 +713,6 @@
       const { data: tgUser, error: tgErr } = await supabaseClient.from('telegram_users').select('id, linked_user_id').eq('id', tgId).maybeSingle();
       if (tgErr || !tgUser) throw new Error('ID не найден. Сначала напиши боту /start');
       
-      // ИСПРАВЛЕНИЕ: проверка, не занят ли этот Telegram ID другим аккаунтом
       if (tgUser.linked_user_id && tgUser.linked_user_id !== currentUser.id) {
         throw new Error('Этот Telegram ID уже привязан к другому аккаунту. Обратитесь к админу.');
       }
