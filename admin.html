@@ -121,6 +121,16 @@
     vertical-align: middle;
   }
 
+  .box-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .box-header h2 { margin: 0; border: none; padding: 0; }
+
   @media (max-width: 800px) {
     body { padding: 10px; }
     .container { padding: 16px; }
@@ -163,7 +173,10 @@
   <div id="admin-content">
 
     <div class="admin-section">
-      <h2>📩 Заявки в паки</h2>
+      <div class="box-header">
+        <h2>📩 Заявки в паки</h2>
+        <button class="btn btn-small btn-danger" onclick="clearAllApplications()" id="clear-all-apps-btn">🧹 Очистить все</button>
+      </div>
       <div class="app-filter-tabs">
         <button class="filter-btn active" data-appfilter="pending">Ожидают</button>
         <button class="filter-btn" data-appfilter="accepted">Принятые</button>
@@ -636,6 +649,24 @@
     renderApplicationsAdmin();
   }
 
+  async function clearAllApplications() {
+    if (currentRole !== 'admin') { showToast('Только админ может очищать все заявки', 'error'); return; }
+    if (!confirm('Очистить ВСЕ заявки во всех паках? Действие нельзя отменить.')) return;
+    const btn = $('clear-all-apps-btn');
+    if (btn) btn.disabled = true;
+    try {
+      const { error } = await supabaseClient.from('applications').delete().not('id', 'is', null);
+      if (error) throw error;
+      showToast('Все заявки очищены', 'success');
+      logAction('Очищены ВСЕ заявки', 'Таблица applications');
+      loadApplicationsAdmin();
+    } catch (err) {
+      showToast('Ошибка очистки: ' + err.message, 'error');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
   function renderApplicationsAdmin() {
     const list = $('applications-admin-list');
     if (!list) return;
@@ -750,6 +781,10 @@
       })
       .subscribe();
   }
+
+  // ============================================
+  // ДАЛЬШЕ — СТАРАЯ ЛОГИКА
+  // ============================================
 
   function setDefaultSalaryPeriod() {
     const input = document.getElementById('sal-month');
