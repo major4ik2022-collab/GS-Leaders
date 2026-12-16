@@ -95,6 +95,11 @@
   }
   .party-card-body .empty-msg { margin: 0; }
 
+  /* Якоря: чтобы шапка не перекрывала заголовки */
+  section[id], #join, #mumble {
+    scroll-margin-top: 80px;
+  }
+
   /* ============ HERO ============ */
   #hero {
     position: relative;
@@ -115,7 +120,7 @@
   }
   #hero > * { position: relative; z-index: 2; }
 
-  /* События — фиксированная левая колонка, не влияет на центрирование */
+  /* События — прибиты к левой стенке, fixed */
   .hero-events {
     position: fixed;
     top: 70px;
@@ -135,7 +140,7 @@
     padding-right: 4px;
   }
 
-  /* Центральная колонка hero — строго по центру */
+  /* Центральная колонка hero */
   .hero-inner {
     width: 100%;
     max-width: 860px;
@@ -143,6 +148,15 @@
     flex-direction: column;
     align-items: center;
     padding: 0 1rem;
+  }
+
+  .hero-title {
+    font-size: clamp(2.6rem, 7vw, 4.8rem);
+    color: var(--accent);
+    text-align: center;
+    text-shadow: 0 4px 20px rgba(0,0,0,0.95);
+    margin: 0 0 0.4rem;
+    line-height: 1.05;
   }
 
   .hero-server-badge {
@@ -154,16 +168,7 @@
     font-size: 0.8rem;
     font-weight: 600;
     color: var(--accent);
-    margin-bottom: 0.6rem;
-  }
-
-  .hero-title {
-    font-size: clamp(2.6rem, 7vw, 4.8rem);
-    color: var(--accent);
-    text-align: center;
-    text-shadow: 0 4px 20px rgba(0,0,0,0.95);
-    margin: 0 0 0.3rem;
-    line-height: 1.05;
+    margin-bottom: 0.8rem;
   }
 
   .hero-sub {
@@ -448,8 +453,8 @@
     </div>
 
     <div class="hero-inner">
-      <div class="hero-server-badge">Scryde x50 · Активный клан · Набор открыт</div>
       <h1 class="hero-title">GANGSQUAD</h1>
+      <div class="hero-server-badge">Scryde x50 · Активный клан · Набор открыт</div>
       <p class="hero-sub">Организованный клан с чётким праймом, живым общением в Mumble и обязательным участием в осадах и эпиках. Помогаем новичкам и ценим командную игру.</p>
 
       <div class="hero-top-actions">
