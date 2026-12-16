@@ -137,6 +137,20 @@
   .app-status.rejected { background: rgba(231,76,60,0.2); color: var(--danger); }
   .app-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
+  .party-type-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    background: var(--accent-dim);
+    border: 1px solid var(--border-strong);
+    color: var(--accent);
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    margin-left: 8px;
+    text-transform: uppercase;
+    vertical-align: middle;
+  }
+
   @media (max-width: 600px) {
     body { padding: 12px; }
     .tab-content { padding: 18px; }
@@ -328,6 +342,29 @@
   let applicationsChannel = null;
 
   const $ = (id) => document.getElementById(id);
+
+  // ============================================
+  // ТИПЫ ПАКОВ (те же, что в admin.html / index.html)
+  // ============================================
+  const PARTY_TYPES = [
+    { value: 'amg_stop',  label: '🛡️ АМГ стоп' },
+    { value: 'mage',      label: '🪄 Маг' },
+    { value: 'limit',     label: '⚔️ Лимит' },
+    { value: 'anakim',    label: '🐾 Анаким' },
+    { value: 'kencel',    label: '🌀 Кенцел' },
+    { value: 'archer',    label: '🏹 Луко' },
+    { value: 'berserk',   label: '🔥 Берсопак' },
+    { value: 'mix',       label: '🎯 Микс' },
+    { value: 'other',     label: '❓ Другое' }
+  ];
+  const PARTY_TYPE_BY_VALUE = {};
+  PARTY_TYPES.forEach(t => { PARTY_TYPE_BY_VALUE[t.value] = t.label; });
+
+  function partyTypeLabel(party) {
+    if (!party || !party.type) return '';
+    if (party.type === 'other') return party.type_custom || 'Другое';
+    return PARTY_TYPE_BY_VALUE[party.type] || party.type;
+  }
 
   function openTab(tabId) {
     if (!$(tabId)) tabId = 'tab-profile';
@@ -695,7 +732,8 @@
     }
 
     const pl = party && party.pl_id ? members.find(m => m.id === party.pl_id) : null;
-    partyInfo.innerHTML = `<h3>Название: <span style="color:#fff;">${escapeHtml(party.name)}</span></h3>` +
+    const typeLabel = partyTypeLabel(party);
+    partyInfo.innerHTML = `<h3>Название: <span style="color:#fff;">${escapeHtml(party.name)}</span>${typeLabel ? `<span class="party-type-badge">${escapeHtml(typeLabel)}</span>` : ''}</h3>` +
       `<p style="color: var(--muted);">${pl ? 'ПЛ: ' + escapeHtml(getDisplayName(pl)) : 'ПЛ не назначен'}</p>`;
 
     const mainClasses = {};
