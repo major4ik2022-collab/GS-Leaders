@@ -11,7 +11,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="common.js?v=13"></script>
 <style>
-  /* --- Эффект Матрицы и фоновые потёки --- */
   #matrix-bg { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -2; opacity: 0.15; pointer-events: none; }
   [data-theme="light"] #matrix-bg { opacity: 0.05; }
 
@@ -68,7 +67,6 @@
   [data-theme="light"] .theme-btn { border-color: #ffd700; color: #ffd700; box-shadow: 0 0 10px rgba(204, 255, 0, 0.2); }
   [data-theme="light"] .theme-btn:hover { background: #111; box-shadow: 0 0 15px #ccff00; }
 
-  /* ЖЕСТКИЙ ФИКС ДЛЯ МОБИЛЬНОЙ ШАПКИ */
   @media (max-width: 900px) {
     header .container {
       flex-wrap: wrap;
@@ -439,6 +437,11 @@
     <div class="modal-title">📩 Заявка в пак</div>
     <div class="modal-subtitle" id="apply-party-name">Название пака</div>
     
+    <label for="apply-party-select">Выберите пак</label>
+    <select id="apply-party-select" style="width: 100%; padding: 12px; background: rgba(0,0,0,0.3); border: 1px solid var(--border); color: var(--text); border-radius: 6px; margin-bottom: 15px;">
+      <option value="">Выберите пак...</option>
+    </select>
+    
     <label for="apply-nick">Ник в игре</label>
     <input type="text" id="apply-nick" placeholder="Введите ваш ник...">
     
@@ -459,7 +462,17 @@
     </select>
     
     <label for="apply-online">Время онлайна</label>
-    <input type="text" id="apply-online" placeholder="Например: 20:00 - 23:00">
+    <select id="apply-online" style="width: 100%; padding: 12px; background: rgba(0,0,0,0.3); border: 1px solid var(--border); color: var(--text); border-radius: 6px; margin-bottom: 15px;">
+      <option value="">Выберите интервал...</option>
+      <option value="00:00–03:00">00:00–03:00</option>
+      <option value="03:00–06:00">03:00–06:00</option>
+      <option value="06:00–09:00">06:00–09:00</option>
+      <option value="09:00–12:00">09:00–12:00</option>
+      <option value="12:00–15:00">12:00–15:00</option>
+      <option value="15:00–18:00">15:00–18:00</option>
+      <option value="18:00–21:00">18:00–21:00</option>
+      <option value="21:00–00:00">21:00–00:00</option>
+    </select>
     
     <button class="btn btn-primary" style="width: 100%;" onclick="sendApplyToTG(event)" id="apply-submit-btn">📩 Отправить заявку</button>
   </div>
@@ -765,9 +778,6 @@
     if (!nick) { showToast('Введите ник в игре', 'error'); return; }
     quizData.nick = nick;
 
-    // Находим пак: если пользователь выбрал тип «full» — ищем пак по типу (первый попавшийся),
-    // иначе — отправляем в «Общая заявка» (party_id = 0 не подойдёт, нужно выбрать реальный пак).
-    // Поэтому для квиза используем первый пак из списка allParties (если он есть), иначе — ошибка.
     if (!allParties || allParties.length === 0) {
       showToast('Пока нет доступных паков. Заявка не отправлена.', 'error');
       return;
@@ -805,10 +815,21 @@
   let currentApplyPartyName = '';
   let currentApplyPartyId = null;
 
+  function fillApplyPartySelect(selectedId) {
+    const sel = $('apply-party-select');
+    if (!sel) return;
+    sel.innerHTML = '<option value="">Выберите пак...</option>' +
+      (allParties || []).map(p => `<option value="${p.id}" ${p.id === selectedId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('');
+  }
+
   function openApplyModal(partyName, partyId) {
-    currentApplyPartyName = partyName;
+    currentApplyPartyName = partyName || 'Общая заявка';
     currentApplyPartyId = partyId || null;
-    $('apply-party-name').textContent = partyName;
+    $('apply-party-name').textContent = currentApplyPartyName;
+    fillApplyPartySelect(currentApplyPartyId);
+    if (currentApplyPartyId) {
+      $('apply-party-select').value = String(currentApplyPartyId);
+    }
     $('apply-nick').value = '';
     $('apply-class').value = '';
     $('apply-online').value = '';
@@ -820,14 +841,14 @@
     if (e) e.preventDefault();
     const nick = $('apply-nick').value.trim();
     const cls = $('apply-class').value;
-    const online = $('apply-online').value.trim();
+    const online = $('apply-online').value;
+    const selectVal = $('apply-party-select').value;
+    const partyId = selectVal ? Number(selectVal) : currentApplyPartyId;
+
     if (!nick) { showToast('Введите ник в игре', 'error'); return; }
     if (!cls) { showToast('Выберите класс', 'error'); return; }
-
-    if (!currentApplyPartyId) {
-      showToast('Не выбран пак для заявки. Откройте заявку из списка паков.', 'error');
-      return;
-    }
+    if (!partyId) { showToast('Выберите пак из списка', 'error'); return; }
+    if (!online) { showToast('Выберите интервал онлайна', 'error'); return; }
 
     const btn = $('apply-submit-btn');
     if (btn) btn.disabled = true;
@@ -835,7 +856,7 @@
     const res = await submitApplication({
       nickname: nick,
       className: cls,
-      partyId: currentApplyPartyId,
+      partyId: partyId,
       online: online
     });
 
