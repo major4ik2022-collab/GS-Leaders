@@ -470,7 +470,7 @@
   let applicationsChannel = null;
 
   const PARTY_TYPES = [
-    { value: 'amg_stop',  label: '🛡️ АМГ стоп' },
+    { value: 'amg_stop',  label: '🛡️ Stop' },
     { value: 'mage',      label: '🪄 Маг' },
     { value: 'limit',     label: '⚔️ Лимит' },
     { value: 'anakim',    label: '🐾 Анаким' },
@@ -620,10 +620,6 @@
     }
   }
 
-  // ============================================
-  // ЗАЯВКИ В ПАКИ
-  // ============================================
-
   async function loadApplicationsAdmin() {
     const list = $('applications-admin-list');
     if (!list) return;
@@ -754,10 +750,6 @@
       })
       .subscribe();
   }
-
-  // ============================================
-  // ДАЛЬШЕ — СТАРАЯ ЛОГИКА
-  // ============================================
 
   function setDefaultSalaryPeriod() {
     const input = document.getElementById('sal-month');
