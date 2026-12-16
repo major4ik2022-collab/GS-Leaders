@@ -424,3 +424,34 @@ function shareToTelegram(title, text, url) {
   const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(url || window.location.href)}&text=${encodeURIComponent(title + '\n' + (text || ''))}`;
   window.open(shareUrl, '_blank', 'noopener');
 }
+
+// ============================================
+// ЗАЯВКИ В ПАКИ (через Telegram-бота)
+// ============================================
+
+/**
+ * Отправляет заявку в пак через Edge Function telegram-bot.
+ * Возвращает { ok: true, application_id } или { ok: false, error }.
+ */
+async function submitApplication({ nickname, className, partyId, online }) {
+  try {
+    const res = await fetch(SUPABASE_URL + '/functions/v1/telegram-bot', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        application: {
+          nickname: String(nickname || '').trim(),
+          class_name: String(className || '').trim(),
+          party_id: Number(partyId),
+          online: String(online || '').trim()
+        }
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return { ok: false, error: data.error || ('HTTP ' + res.status) };
+    return { ok: true, application_id: data.application_id };
+  } catch (e) {
+    console.error('submitApplication:', e);
+    return { ok: false, error: e.message || 'Ошибка сети' };
+  }
+}
