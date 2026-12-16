@@ -104,19 +104,18 @@
     display: flex;
     align-items: flex-start;
     justify-content: center;
-    gap: 2rem;
     background: url('hero-bg.jpg') center center / cover no-repeat;
   }
   #hero::before {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.8) 60%, rgba(0,0,0,0.9) 100%);
+    background: rgba(0,0,0,0.62);
     z-index: 1;
   }
   #hero > * { position: relative; z-index: 2; }
 
-  /* События — самый верх, под шапкой */
+  /* События — прижаты к самой левой стенке */
   .hero-events {
     position: fixed;
     top: 70px;
@@ -136,33 +135,69 @@
     padding-right: 4px;
   }
 
-  .hero-center {
-    flex: 1;
+  /* Центральная колонка hero */
+  .hero-inner {
+    width: 100%;
+    max-width: 1080px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: flex-start;
     padding: 0 1rem 0 320px;
-    max-width: 1080px;
   }
-  .hero-quiz-title { text-align: center; margin-bottom: 0.6rem; }
-  .hero-quiz-title h2 {
-    font-size: clamp(1.6rem, 3vw, 2.2rem);
-    margin-bottom: 0.3rem;
+
+  .hero-server-badge {
+    display: inline-block;
+    padding: 8px 18px;
+    background: rgba(0,0,0,0.85);
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
     color: var(--accent);
-    text-shadow: 0 2px 12px rgba(0,0,0,0.9);
+    margin-bottom: 0.8rem;
   }
-  .hero-quiz-title p { color: var(--muted); font-size: 1rem; text-shadow: 0 2px 8px rgba(0,0,0,0.9); }
+
+  .hero-title {
+    font-size: clamp(3rem, 8vw, 5.5rem);
+    color: var(--accent);
+    text-align: center;
+    text-shadow: 0 4px 20px rgba(0,0,0,0.95);
+    margin: 0 0 0.4rem;
+    line-height: 1.05;
+  }
+
+  .hero-sub {
+    text-align: center;
+    color: #e8f0eb;
+    font-size: 1rem;
+    line-height: 1.55;
+    max-width: 820px;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.95);
+    margin-bottom: 1.2rem;
+  }
+
+  /* Ряд кнопок над карточками: слева быстрая заявка, справа таймеры */
+  .hero-top-actions {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 1rem;
+  }
+  .hero-top-actions .btn {
+    padding: 0.8rem 1.6rem;
+    font-size: 0.95rem;
+  }
 
   .hero-quiz-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 14px;
     width: 100%;
-    margin-top: 1.2rem;
   }
   .hero-quiz-card {
-    background: rgba(17, 22, 19, 0.85);
+    background: rgba(17, 22, 19, 0.9);
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 1.2rem 0.8rem;
@@ -173,9 +208,8 @@
     align-items: center;
     justify-content: flex-start;
     gap: 0.6rem;
-    min-height: 220px;
+    min-height: 210px;
     transition: border-color .25s, transform .25s, box-shadow .25s;
-    backdrop-filter: blur(4px);
   }
   .hero-quiz-card:hover {
     border-color: var(--accent);
@@ -199,8 +233,8 @@
   /* Компактный Mumble в hero */
   .hero-mumble {
     width: 100%;
-    margin-top: 1.2rem;
-    background: rgba(17, 22, 19, 0.85);
+    margin-top: 1rem;
+    background: rgba(17, 22, 19, 0.9);
     border: 1px solid var(--border-strong);
     border-radius: 12px;
     padding: 14px 18px;
@@ -209,7 +243,6 @@
     justify-content: space-between;
     gap: 14px;
     flex-wrap: wrap;
-    backdrop-filter: blur(4px);
   }
   .hero-mumble-info {
     display: flex;
@@ -231,50 +264,51 @@
   .hero-mumble-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .hero-mumble-actions .btn { padding: 8px 16px; font-size: 0.85rem; }
 
-  .hero-right {
-    flex: 0 0 420px;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    justify-content: flex-start;
-    text-align: right;
-    padding-top: 1rem;
-  }
-  .server-badge {
-    display: inline-block;
-    padding: 8px 16px;
-    background: #000;
-    border: 1px solid var(--accent);
-    border-radius: 20px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--accent);
-    margin-bottom: 1.2rem;
-  }
-  #hero h1 { font-size: clamp(2.6rem, 5vw, 4.5rem); margin-bottom: 0.4rem; color: var(--accent); text-shadow: 0 4px 15px rgba(0,0,0,0.9); }
-  .tagline { font-size: 1.2rem; color: #fff; margin-bottom: 1.2rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.15em; text-shadow: 0 2px 10px rgba(0,0,0,0.9); }
-  .sub { color: #e8f0eb; font-size: 1rem; margin-bottom: 1.8rem; max-width: 420px; line-height: 1.6; text-shadow: 0 2px 8px rgba(0,0,0,0.9); }
-
-  .hero-right-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    align-items: flex-end;
+  /* Статистика в hero */
+  .hero-stats {
     width: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin-top: 1rem;
   }
-  .hero-right-actions .btn { width: 100%; max-width: 300px; }
+  .hero-stat-tile {
+    background: rgba(17, 22, 19, 0.9);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 16px 12px;
+    text-align: center;
+    box-shadow: 0 0 15px rgba(57,255,20,0.12);
+  }
+  .hero-stat-tile .num {
+    font-family: 'Philosopher', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1.1;
+    text-shadow: 0 0 10px var(--accent);
+  }
+  .hero-stat-tile .num.small { font-size: 1.2rem; color: var(--warn); text-shadow: 0 0 10px var(--warn); }
+  .hero-stat-tile .lbl {
+    color: var(--muted);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-top: 6px;
+    font-weight: 600;
+  }
 
-  .quiz-container { margin-top: 1.2rem; width: 100%; }
+  .quiz-container { margin-top: 1rem; width: 100%; }
 
   @media (max-width: 1100px) {
-    #hero { flex-direction: column; align-items: center; padding-top: 90px; }
-    .hero-events { position: static; max-width: 100%; padding-left: 0; margin-bottom: 1.2rem; }
-    .hero-center { padding-left: 1rem; }
-    .hero-right { flex: 0 0 auto; align-items: center; text-align: center; padding-top: 0; }
-    .hero-right-actions { align-items: center; }
-    .sub { max-width: 520px; }
+    #hero { padding-top: 90px; }
+    .hero-events { position: static; max-width: 100%; padding-left: 0; margin-bottom: 1rem; align-self: center; }
+    #hero { flex-direction: column; align-items: center; }
+    .hero-inner { padding-left: 1rem; }
   }
   @media (max-width: 700px) {
+    .hero-top-actions { flex-direction: column; align-items: stretch; }
+    .hero-top-actions .btn { width: 100%; }
     .hero-quiz-grid { grid-template-columns: 1fr; max-width: 340px; margin-left: auto; margin-right: auto; }
     .hero-quiz-card { min-height: auto; padding: 1rem; flex-direction: row; text-align: left; align-items: center; gap: 0.9rem; }
     .hero-quiz-card .icon { font-size: 2rem; flex-shrink: 0; }
@@ -414,10 +448,14 @@
       </div>
     </div>
 
-    <div class="hero-center">
-      <div class="hero-quiz-title">
-        <h2>Кого мы ищем и как вступить</h2>
-        <p>Пройди короткий тест и мы подберем для тебя лучший пак.</p>
+    <div class="hero-inner">
+      <div class="hero-server-badge">Scryde x50 · Активный клан · Набор открыт</div>
+      <h1 class="hero-title">GANGSQUAD</h1>
+      <p class="hero-sub">Организованный клан с чётким праймом, живым общением в Mumble и обязательным участием в осадах и эпиках. Помогаем новичкам и ценим командную игру.</p>
+
+      <div class="hero-top-actions">
+        <button class="btn btn-primary btn-glow" onclick="openApplyModal('Общая заявка')">📩 Быстрая заявка</button>
+        <a href="#epics" class="btn btn-primary btn-glow">⏱️ Таймеры эпиков</a>
       </div>
 
       <div class="hero-quiz-grid" id="join">
@@ -455,6 +493,12 @@
           <span>Пароль: <span id="mumble-pass"></span></span>
         </div>
         <div class="hero-mumble-actions" id="mumble-actions"></div>
+      </div>
+
+      <div class="hero-stats">
+        <div class="hero-stat-tile"><div class="num" id="stat-players">0</div><div class="lbl">Игроков в клане</div></div>
+        <div class="hero-stat-tile"><div class="num" id="stat-parties">0</div><div class="lbl">Паков (КП)</div></div>
+        <div class="hero-stat-tile" style="grid-column: span 2; min-width: 220px;"><div class="num small" id="stat-next-num">—</div><div class="lbl" id="stat-next-lbl">Ближайшее событие</div></div>
       </div>
 
       <div class="quiz-container" id="quiz-container">
@@ -563,25 +607,6 @@
           </div>
         </div>
       </div>
-    </div>
-
-    <div class="hero-right">
-      <div class="server-badge">Scryde x50 · Активный клан · Набор открыт</div>
-      <h1>GANGSQUAD</h1>
-      <p class="tagline">Сила в единстве</p>
-      <p class="sub">Организованный клан с чётким праймом, живым общением в Mumble и обязательным участием в осадах и эпиках. Помогаем новичкам и ценим командную игру.</p>
-      <div class="hero-right-actions">
-        <a href="#epics" class="btn btn-primary btn-glow">⏱️ Таймеры эпиков</a>
-        <button class="btn btn-primary btn-glow" onclick="openApplyModal('Общая заявка')">📩 Быстрая заявка</button>
-      </div>
-    </div>
-  </section>
-
-  <section id="stats" class="container">
-    <div class="stat-tiles">
-      <div class="stat-tile"><div class="num" id="stat-players">0</div><div class="lbl">Игроков в клане</div></div>
-      <div class="stat-tile"><div class="num" id="stat-parties">0</div><div class="lbl">Паков (КП)</div></div>
-      <div class="stat-tile" style="grid-column: span 2; min-width: 240px;"><div class="num small" id="stat-next-num">—</div><div class="lbl" id="stat-next-lbl">Ближайшее событие</div></div>
     </div>
   </section>
 
@@ -1304,7 +1329,7 @@
   }
 
   function bossStatusClass(state) { return state.isAlive ? 'alive' : (state.isSoon ? 'soon' : 'dead'); }
-  function bossRowClass(state) { return state.isAlive ? 'is-alive' : (state.isSoon ? 'is-soon' : ''); }
+  function bossRowClass(state) { return state.isAlive ? 'alive' : (state.isSoon ? 'is-soon' : ''); }
 
   function buildBossRowHtml(boss) {
     const state = computeBossState(boss);
