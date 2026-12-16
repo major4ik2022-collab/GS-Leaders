@@ -48,15 +48,30 @@
   /* HERO */
   #hero {
     position: relative;
-    min-height: 100vh;
-    padding: 70px 2rem 3rem;
+    padding: 70px 2rem 5rem;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
     background: url('hero-bg.jpg') center center / cover no-repeat;
   }
-  #hero::before { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,0.62); z-index: 1; }
+  #hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.62);
+    z-index: 1;
+  }
+  /* Плавный переход внизу hero */
+  #hero::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 140px;
+    background: linear-gradient(to bottom, transparent, var(--bg));
+    z-index: 1;
+    pointer-events: none;
+  }
   #hero > * { position: relative; z-index: 2; }
 
   /* События — ВНЕ hero, жёстко к левому верхнему углу */
@@ -167,7 +182,7 @@
   </div>
 </header>
 
-<!-- СОБЫТИЯ ВЫНЕСЕНЫ ИЗ HERO И ПРИБИТЫ К ЛЕВОМУ ВЕРХНЕМУ УГЛУ -->
+<!-- СОБЫТИЯ ВЫНЕСЕНЫ ИЗ HERO, ПРИБИТЫ К ЛЕВОМУ ВЕРХНЕМУ УГЛУ -->
 <div class="hero-events" id="hero-events-wrap">
   <div class="hero-events-title">📅 Ближайшие события</div>
   <div class="hero-events-list" id="hero-events-list">
