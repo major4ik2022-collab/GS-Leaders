@@ -325,6 +325,8 @@
   let isPL = false;
   let myPartyId = null;
 
+  let applicationsChannel = null;
+
   const $ = (id) => document.getElementById(id);
 
   function openTab(tabId) {
@@ -385,6 +387,7 @@
       $('main-content').classList.remove('hidden');
       openTab(location.hash.slice(1) || 'tab-profile');
       loadAll();
+      initApplicationsRealtime();
     } catch (err) {
       console.error(err);
       loading.textContent = 'Ошибка подключения к базе данных.';
@@ -596,6 +599,7 @@
         processed_at: new Date().toISOString(),
         processed_by: currentUser.id
       }).eq('id', appId);
+      await syncApplicationInTG(appId);
       showToast('Заявка принята! Игрок добавлен в пак.', 'success');
       logAction('Принята заявка в пак (с сайта)', `${app.data.nickname} → пак #${myPartyId}`);
     } else {
@@ -605,11 +609,40 @@
         processed_at: new Date().toISOString(),
         processed_by: currentUser.id
       }).eq('id', appId);
+      await syncApplicationInTG(appId);
       showToast('Заявка отклонена', 'info');
       logAction('Отклонена заявка в пак (с сайта)', `Заявка #${appId}`);
     }
     loadApplicationsForPL();
   });
+
+  async function syncApplicationInTG(appId) {
+    try {
+      const res = await fetch(SUPABASE_URL + '/functions/v1/telegram-bot', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sync_application: appId })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) console.warn('sync_application:', data);
+      return data;
+    } catch (e) {
+      console.warn('sync_application:', e);
+      return null;
+    }
+  }
+
+  function initApplicationsRealtime() {
+    if (applicationsChannel) return;
+    applicationsChannel = supabaseClient
+      .channel('applications-profile-channel')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'applications' }, (payload) => {
+        if (isPL && myPartyId) {
+          loadApplicationsForPL();
+        }
+      })
+      .subscribe();
+  }
 
   async function loadParty() {
     const partyInfo = $('my-party-info');
@@ -646,7 +679,6 @@
     isPL = (party.pl_id === currentUser.id);
     $('pl-broadcast-section').classList.toggle('hidden', !isPL);
 
-    // Показываем блок заявок только ПЛу
     if (isPL) {
       $('applications-box').classList.remove('hidden');
       loadApplicationsForPL();
