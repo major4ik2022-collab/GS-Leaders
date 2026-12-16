@@ -411,10 +411,20 @@
       <div class="quiz-step" id="quiz-step-final">
         <div class="quiz-result">
           <h3>Отлично! Остался последний шаг.</h3>
-          <p style="color: var(--muted); margin-bottom: 15px;">Введи свой ник в игре (или ники, если вас несколько).</p>
+          <p style="color: var(--muted); margin-bottom: 15px;">Выбери пак и введи свой ник в игре (или ники, если вас несколько).</p>
+
           <div class="quiz-input-group">
+            <label for="quiz-party-select">Выберите пак</label>
+            <select id="quiz-party-select">
+              <option value="">Выберите пак...</option>
+            </select>
+          </div>
+
+          <div class="quiz-input-group">
+            <label for="quiz-nick">Твой ник в игре</label>
             <input type="text" id="quiz-nick" placeholder="Твой ник в игре...">
           </div>
+
           <button class="btn btn-primary" style="width: 100%;" onclick="finishQuiz()">📩 Отправить заявку</button>
           <div class="quiz-nav" style="margin-top: 15px;"><button class="btn btn-small" onclick="showStep('quiz-step-online')">← Назад</button></div>
         </div>
@@ -671,16 +681,24 @@
     { key: 'anakim', label: '🐾 Анаким' }
   ];
 
+  function fillQuizPartySelect() {
+    const sel = $('quiz-party-select');
+    if (!sel) return;
+    sel.innerHTML = '<option value="">Выберите пак...</option>' +
+      (allParties || []).map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
+  }
+
   function showStep(stepId) {
     document.querySelectorAll('.quiz-step').forEach(el => el.classList.remove('active'));
     $(stepId).classList.add('active');
     $('quiz-container').classList.add('active');
     $('quiz-container').scrollIntoView({ behavior: 'smooth' });
+    if (stepId === 'quiz-step-final') fillQuizPartySelect();
   }
 
   function startQuiz(type) {
     quizType = type;
-    quizData = { type, miniCount: 0, miniClasses: [], fullType: '', fullComp: {}, online: '', nick: '' };
+    quizData = { type, miniCount: 0, miniClasses: [], fullType: '', fullComp: {}, online: '', nick: '', partyId: null };
     
     if (type === 'solo') {
       showStep('quiz-step-solo-class');
@@ -775,15 +793,12 @@
 
   async function finishQuiz() {
     const nick = $('quiz-nick').value.trim();
+    const partySelectVal = $('quiz-party-select').value;
     if (!nick) { showToast('Введите ник в игре', 'error'); return; }
+    if (!partySelectVal) { showToast('Выберите пак из списка', 'error'); return; }
     quizData.nick = nick;
+    quizData.partyId = Number(partySelectVal);
 
-    if (!allParties || allParties.length === 0) {
-      showToast('Пока нет доступных паков. Заявка не отправлена.', 'error');
-      return;
-    }
-
-    const targetParty = allParties[0];
     const className = quizType === 'solo'
       ? quizData.soloClass
       : quizType === 'mini'
@@ -796,7 +811,7 @@
     const res = await submitApplication({
       nickname: nick,
       className: className,
-      partyId: targetParty.id,
+      partyId: quizData.partyId,
       online: quizData.online
     });
 
@@ -808,6 +823,7 @@
     }
 
     $('quiz-nick').value = '';
+    $('quiz-party-select').value = '';
     closeQuiz();
     showToast('Заявка отправлена! ПЛ пака получит уведомление в Telegram.', 'success');
   }
