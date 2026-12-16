@@ -107,6 +107,20 @@
   .app-admin-actions { display: flex; gap: 6px; flex-wrap: wrap; }
   .app-filter-tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
 
+  .party-type-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    background: var(--accent-dim);
+    border: 1px solid var(--border-strong);
+    color: var(--accent);
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    margin-left: 8px;
+    text-transform: uppercase;
+    vertical-align: middle;
+  }
+
   @media (max-width: 800px) {
     body { padding: 10px; }
     .container { padding: 16px; }
@@ -189,7 +203,16 @@
       <h2>⚔️ Управление паками (КП)</h2>
       <form id="create-party-form" onsubmit="createParty(event)" style="margin-bottom: 16px;">
         <div class="form-row">
-          <div><label for="party-name">Название нового пака</label><input type="text" id="party-name" placeholder="Например: Pauk Team" maxlength="40" required></div>
+          <div style="flex: 2;"><label for="party-name">Название нового пака</label><input type="text" id="party-name" placeholder="Например: Pauk Team" maxlength="40" required></div>
+          <div style="flex: 1;"><label for="party-type">Тип пака</label>
+            <select id="party-type" onchange="toggleCustomType('party-type', 'party-type-custom-wrap')" required>
+              <option value="">Выберите тип...</option>
+            </select>
+          </div>
+          <div style="flex: 1;" id="party-type-custom-wrap" class="hidden">
+            <label for="party-type-custom">Свой тип</label>
+            <input type="text" id="party-type-custom" placeholder="Например: Кенцел-микс" maxlength="40">
+          </div>
           <div style="display: flex; align-items: flex-end;"><button type="submit" class="btn" style="width: 100%; margin-bottom: 15px;">Создать пак</button></div>
         </div>
       </form>
@@ -382,10 +405,21 @@
 <div class="modal-overlay" id="renamePartyModal">
   <div class="modal-box">
     <button class="modal-close" onclick="closeRenamePartyModal()" aria-label="Закрыть">&times;</button>
-    <div class="modal-title">✏️ Переименовать пак</div>
+    <div class="modal-title">✏️ Редактировать пак</div>
     <input type="hidden" id="rename-party-id">
     <label for="rename-party-name">Новое название</label>
     <input type="text" id="rename-party-name" maxlength="40" required>
+
+    <label for="rename-party-type">Тип пака</label>
+    <select id="rename-party-type" onchange="toggleCustomType('rename-party-type', 'rename-party-type-custom-wrap')" required>
+      <option value="">Выберите тип...</option>
+    </select>
+
+    <div id="rename-party-type-custom-wrap" class="hidden">
+      <label for="rename-party-type-custom">Свой тип</label>
+      <input type="text" id="rename-party-type-custom" placeholder="Например: Кенцел-микс" maxlength="40">
+    </div>
+
     <button class="btn" style="width: 100%;" onclick="saveRenameParty()">💾 Сохранить</button>
   </div>
 </div>
@@ -434,6 +468,63 @@
   let currentAppFilter = 'pending';
 
   let applicationsChannel = null;
+
+  // ============================================
+  // ТИПЫ ПАКОВ
+  // ============================================
+  const PARTY_TYPES = [
+    { value: 'amg_stop',  label: '🛡️ АМГ стоп' },
+    { value: 'mage',      label: '🪄 Маг' },
+    { value: 'limit',     label: '⚔️ Лимит' },
+    { value: 'anakim',    label: '🐾 Анаким' },
+    { value: 'kencel',    label: '🌀 Кенцел' },
+    { value: 'archer',    label: '🏹 Луко' },
+    { value: 'berserk',   label: '🔥 Берсопак' },
+    { value: 'mix',       label: '🎯 Микс' },
+    { value: 'other',     label: '❓ Другое' }
+  ];
+
+  const PARTY_TYPE_BY_VALUE = {};
+  PARTY_TYPES.forEach(t => { PARTY_TYPE_BY_VALUE[t.value] = t.label; });
+
+  function partyTypeLabel(party) {
+    if (!party || !party.type) return '';
+    if (party.type === 'other') return party.type_custom || 'Другое';
+    return PARTY_TYPE_BY_VALUE[party.type] || party.type;
+  }
+
+  function fillPartyTypeSelect(selId, currentValue) {
+    const sel = $(selId);
+    if (!sel) return;
+    sel.innerHTML = '<option value="">Выберите тип...</option>' +
+      PARTY_TYPES.map(t => `<option value="${t.value}">${t.label}</option>`).join('');
+    if (currentValue) sel.value = currentValue;
+  }
+
+  function toggleCustomType(selectId, wrapId) {
+    const sel = $(selectId);
+    const wrap = $(wrapId);
+    if (!sel || !wrap) return;
+    const isOther = sel.value === 'other';
+    wrap.classList.toggle('hidden', !isOther);
+    if (!isOther) {
+      const input = wrap.querySelector('input');
+      if (input) input.value = '';
+    }
+  }
+
+  function readPartyType(selectId, customId) {
+    const sel = $(selectId);
+    const custom = $(customId);
+    if (!sel) return { type: null, type_custom: null };
+    const v = sel.value;
+    if (!v) return { type: null, type_custom: null };
+    if (v === 'other') {
+      const c = custom && custom.value.trim();
+      return { type: 'other', type_custom: c || null };
+    }
+    return { type: v, type_custom: null };
+  }
 
   function canManage() { return currentRole === 'admin' || currentRole === 'pl'; }
   function requireManage() {
@@ -568,6 +659,7 @@
     list.innerHTML = filtered.map(app => {
       const party = allParties.find(p => p.id === app.party_id);
       const partyName = party ? party.name : `Пак #${app.party_id}`;
+      const partyType = party ? partyTypeLabel(party) : '';
       const statusLabel = app.status === 'pending' ? '⏳ Ожидает' : app.status === 'accepted' ? '✅ Принято' : '❌ Отклонено';
       const actions = app.status === 'pending' ? `
         <div class="app-admin-actions">
@@ -578,7 +670,7 @@
         <div class="app-admin-item ${app.status}">
           <div class="app-admin-info">
             <strong>${escapeHtml(app.nickname)}</strong>
-            <div class="app-meta">Пак: ${escapeHtml(partyName)} · ${escapeHtml(app.class_name || 'Класс не указан')}</div>
+            <div class="app-meta">Пак: ${escapeHtml(partyName)}${partyType ? ` <span class="party-type-badge">${escapeHtml(partyType)}</span>` : ''} · ${escapeHtml(app.class_name || 'Класс не указан')}</div>
             <div class="app-meta">Онлайн: ${escapeHtml(app.online || '—')} · ${app.created_at ? formatMsk(app.created_at, { dateStyle: 'short', timeStyle: 'short' }) : ''}</div>
           </div>
           <span class="app-admin-status ${app.status}">${statusLabel}</span>
@@ -656,16 +748,11 @@
     }
   }
 
-  // ============================================
-  // REALTIME — авто-обновление списка заявок
-  // ============================================
-
   function initApplicationsRealtime() {
     if (applicationsChannel) return;
     applicationsChannel = supabaseClient
       .channel('applications-admin-channel')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'applications' }, (payload) => {
-        // Просто перезагружаем список при любом изменении
         loadApplicationsAdmin();
       })
       .subscribe();
@@ -857,6 +944,8 @@
       buildAchTemplates();
       setDefaultDateTime();
       setDefaultSalaryPeriod();
+      fillPartyTypeSelect('party-type', '');
+      fillPartyTypeSelect('rename-party-type', '');
       loadAllData();
       loadEventsAdmin();
       loadGalleryAdmin();
@@ -927,12 +1016,13 @@
       const members = allProfiles.filter(m => m.party_id === p.id);
       const plOptions = '<option value="">— не назначен —</option>' +
         members.map(m => `<option value="${m.id}" ${p.pl_id === m.id ? 'selected' : ''}>${escapeHtml(getDisplayName(m))}</option>`).join('');
+      const typeLabel = partyTypeLabel(p);
       return `<div class="party-admin-item">
-        <div><strong>🛡️ ${escapeHtml(p.name)}</strong> <span class="id-tag">${members.length} чел.</span></div>
+        <div><strong>🛡️ ${escapeHtml(p.name)}</strong>${typeLabel ? `<span class="party-type-badge">${escapeHtml(typeLabel)}</span>` : ''} <span class="id-tag">${members.length} чел.</span></div>
         <div class="pl-pick">ПЛ пака: <select data-plsel="${p.id}">${plOptions}</select></div>
         <div style="display: flex; gap: 6px;">
           <button class="btn btn-small" data-edit-party-members="${p.id}" title="Редактировать состав">✏️ Состав</button>
-          <button class="btn btn-small" data-rename-party="${p.id}" style="border-color: var(--warn); color: var(--warn);">✏️</button>
+          <button class="btn btn-small" data-rename-party="${p.id}" style="border-color: var(--warn); color: var(--warn);" title="Редактировать название и тип">✏️</button>
           <button class="btn btn-small btn-danger" data-delete-party="${p.id}">Удалить</button>
         </div>
       </div>`;
@@ -1031,13 +1121,18 @@
     e.preventDefault();
     if (!requireManage()) return;
     const name = $('party-name').value.trim();
+    const { type, type_custom } = readPartyType('party-type', 'party-type-custom');
     if (!name) { showToast('Введите название пака', 'error'); return; }
+    if (!type) { showToast('Выберите тип пака', 'error'); return; }
+    if (type === 'other' && !type_custom) { showToast('Введите свой вариант типа', 'error'); return; }
     if (allParties.some(p => p.name.toLowerCase() === name.toLowerCase())) { showToast('Пак с таким названием уже есть', 'error'); return; }
-    const { error } = await supabaseClient.from('parties').insert([{ name }]);
+    const { error } = await supabaseClient.from('parties').insert([{ name, type, type_custom }]);
     if (error) { showToast('Ошибка: ' + error.message, 'error'); return; }
     $('create-party-form').reset();
+    fillPartyTypeSelect('party-type', '');
+    $('party-type-custom-wrap').classList.add('hidden');
     showToast('Пак создан!', 'success');
-    logAction('Создан пак', `«${name}»`);
+    logAction('Создан пак', `«${name}» (${type === 'other' ? type_custom : partyTypeLabel({ type, type_custom })})`);
     fetchPartiesAndProfiles();
   }
 
@@ -1046,6 +1141,14 @@
     if (!party) return;
     $('rename-party-id').value = id;
     $('rename-party-name').value = party.name;
+    fillPartyTypeSelect('rename-party-type', party.type || '');
+    if (party.type === 'other') {
+      $('rename-party-type-custom-wrap').classList.remove('hidden');
+      $('rename-party-type-custom').value = party.type_custom || '';
+    } else {
+      $('rename-party-type-custom-wrap').classList.add('hidden');
+      $('rename-party-type-custom').value = '';
+    }
     $('renamePartyModal').classList.add('active');
   }
   function closeRenamePartyModal() { $('renamePartyModal').classList.remove('active'); }
@@ -1053,12 +1156,15 @@
     if (!requireManage()) return;
     const id = parseInt($('rename-party-id').value, 10);
     const name = $('rename-party-name').value.trim();
+    const { type, type_custom } = readPartyType('rename-party-type', 'rename-party-type-custom');
     if (!name) { showToast('Введите название', 'error'); return; }
+    if (!type) { showToast('Выберите тип пака', 'error'); return; }
+    if (type === 'other' && !type_custom) { showToast('Введите свой вариант типа', 'error'); return; }
     const old = allParties.find(p => p.id === id);
-    const { error } = await supabaseClient.from('parties').update({ name }).eq('id', id);
+    const { error } = await supabaseClient.from('parties').update({ name, type, type_custom }).eq('id', id);
     if (error) { showToast('Ошибка: ' + error.message, 'error'); return; }
-    showToast('Пак переименован', 'success');
-    logAction('Пак переименован', `«${old ? old.name : id}» → «${name}»`);
+    showToast('Пак обновлён', 'success');
+    logAction('Пак изменён', `«${old ? old.name : id}» → «${name}» (${type === 'other' ? type_custom : partyTypeLabel({ type, type_custom })})`);
     closeRenamePartyModal();
     fetchPartiesAndProfiles();
   }
@@ -1129,7 +1235,6 @@
       showToast(`Игрок ${nick} добавлен в пак!`, 'success');
       $('add-member-form').reset();
 
-      // Авто-поиск pending-заявок с этим ником и принятие
       try {
         const { data: pendingApps } = await supabaseClient.from('applications')
           .select('id')
