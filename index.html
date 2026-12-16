@@ -14,93 +14,38 @@
   #matrix-bg { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -2; opacity: 0.15; pointer-events: none; }
   [data-theme="light"] #matrix-bg { opacity: 0.05; }
 
-  #acid-drips {
-    position: fixed;
-    top: 0; left: 0; width: 100vw; height: 100vh;
-    z-index: -1;
-    pointer-events: none;
-    overflow: hidden;
-    display: none;
-  }
+  #acid-drips { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; overflow: hidden; display: none; }
   [data-theme="light"] #acid-drips { display: block; }
-
   #acid-drips::before, #acid-drips::after {
-    content: '';
-    position: absolute;
-    width: 100%; height: 100%;
-    background: 
+    content: ''; position: absolute; width: 100%; height: 100%;
+    background:
       radial-gradient(ellipse at 10% 10%, rgba(204, 255, 0, 0.15) 0%, transparent 40%),
       radial-gradient(ellipse at 90% 20%, rgba(255, 215, 0, 0.1) 0%, transparent 45%),
       radial-gradient(ellipse at 50% 90%, rgba(204, 255, 0, 0.1) 0%, transparent 50%);
-    filter: blur(20px);
-    animation: acidMove 15s ease-in-out infinite alternate;
+    filter: blur(20px); animation: acidMove 15s ease-in-out infinite alternate;
   }
   #acid-drips::after {
-    background: 
+    background:
       radial-gradient(ellipse at 80% 80%, rgba(255, 215, 0, 0.15) 0%, transparent 40%),
       radial-gradient(ellipse at 20% 90%, rgba(204, 255, 0, 0.1) 0%, transparent 50%),
       radial-gradient(ellipse at 60% 30%, rgba(255, 215, 0, 0.1) 0%, transparent 40%);
-    animation-duration: 20s;
-    animation-direction: alternate-reverse;
+    animation-duration: 20s; animation-direction: alternate-reverse;
   }
-  @keyframes acidMove {
-    0% { transform: scale(1) translate(0, 0); }
-    100% { transform: scale(1.1) translate(-20px, 20px); }
-  }
+  @keyframes acidMove { 0% { transform: scale(1) translate(0, 0); } 100% { transform: scale(1.1) translate(-20px, 20px); } }
 
-  .theme-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: transparent;
-    border: 1px solid var(--border-strong);
-    color: var(--text);
-    padding: 6px 12px;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 0.8rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    transition: .2s;
-  }
+  .theme-btn { display: inline-flex; align-items: center; gap: 8px; background: transparent; border: 1px solid var(--border-strong); color: var(--text); padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; transition: .2s; }
   .theme-btn:hover { border-color: var(--accent); color: var(--accent); }
   [data-theme="light"] .theme-btn { border-color: #ffd700; color: #ffd700; box-shadow: 0 0 10px rgba(204, 255, 0, 0.2); }
   [data-theme="light"] .theme-btn:hover { background: #111; box-shadow: 0 0 15px #ccff00; }
 
-  .party-type-badge {
-    display: inline-block;
-    padding: 2px 8px;
-    background: var(--accent-dim);
-    border: 1px solid var(--border-strong);
-    color: var(--accent);
-    border-radius: 999px;
-    font-size: 0.7rem;
-    font-weight: 700;
-    margin-left: 8px;
-    text-transform: uppercase;
-    vertical-align: middle;
-  }
-
-  .party-filter-tabs {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-bottom: 1.2rem;
-  }
-
-  .party-card-body {
-    max-height: 340px;
-    overflow-y: auto;
-    padding-right: 4px;
-  }
+  .party-type-badge { display: inline-block; padding: 2px 8px; background: var(--accent-dim); border: 1px solid var(--border-strong); color: var(--accent); border-radius: 999px; font-size: 0.7rem; font-weight: 700; margin-left: 8px; text-transform: uppercase; vertical-align: middle; }
+  .party-filter-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.2rem; }
+  .party-card-body { max-height: 340px; overflow-y: auto; padding-right: 4px; }
   .party-card-body .empty-msg { margin: 0; }
 
-  /* Якоря: чтобы шапка не перекрывала заголовки */
-  section[id], #join, #mumble {
-    scroll-margin-top: 80px;
-  }
+  section[id], #join, #mumble { scroll-margin-top: 80px; }
 
-  /* ============ HERO ============ */
+  /* HERO */
   #hero {
     position: relative;
     min-height: 100vh;
@@ -111,203 +56,58 @@
     justify-content: flex-start;
     background: url('hero-bg.jpg') center center / cover no-repeat;
   }
-  #hero::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: rgba(0,0,0,0.62);
-    z-index: 1;
-  }
+  #hero::before { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,0.62); z-index: 1; }
   #hero > * { position: relative; z-index: 2; }
 
-  /* События — прибиты к левой стенке, fixed */
-  .hero-events {
-    position: fixed;
-    top: 70px;
-    left: 0;
+  /* События — ВНЕ hero, жёстко к левому верхнему углу */
+  #hero-events-wrap {
+    position: fixed !important;
+    top: 80px !important;
+    left: 8px !important;
     z-index: 50;
-    width: 290px;
-    padding: 8px 6px 8px 6px;
+    width: 280px;
+    margin: 0 !important;
+    padding: 0 !important;
+    transform: none !important;
   }
   .hero-events-title { font-size: 0.95rem; margin-bottom: 0.5rem; color: var(--accent); display: flex; align-items: center; gap: 8px; text-shadow: 0 2px 4px #000; }
-  .hero-events-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    width: 100%;
-    max-height: 45vh;
-    overflow-y: auto;
-    padding-right: 4px;
-  }
+  .hero-events-list { display: flex; flex-direction: column; gap: 8px; width: 100%; max-height: 45vh; overflow-y: auto; padding-right: 4px; }
 
-  /* Центральная колонка hero */
-  .hero-inner {
-    width: 100%;
-    max-width: 860px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 0 1rem;
-  }
+  .hero-inner { width: 100%; max-width: 860px; display: flex; flex-direction: column; align-items: center; padding: 0 1rem; }
 
-  .hero-title {
-    font-size: clamp(2.6rem, 7vw, 4.8rem);
-    color: var(--accent);
-    text-align: center;
-    text-shadow: 0 4px 20px rgba(0,0,0,0.95);
-    margin: 0 0 0.4rem;
-    line-height: 1.05;
-  }
+  .hero-title { font-size: clamp(2.6rem, 7vw, 4.8rem); color: var(--accent); text-align: center; text-shadow: 0 4px 20px rgba(0,0,0,0.95); margin: 0 0 0.4rem; line-height: 1.05; }
+  .hero-server-badge { display: inline-block; padding: 6px 16px; background: rgba(0,0,0,0.85); border: 1px solid var(--accent); border-radius: 999px; font-size: 0.8rem; font-weight: 600; color: var(--accent); margin-bottom: 0.8rem; }
+  .hero-sub { text-align: center; color: #e8f0eb; font-size: 0.98rem; line-height: 1.55; max-width: 760px; text-shadow: 0 2px 8px rgba(0,0,0,0.95); margin-bottom: 1rem; }
 
-  .hero-server-badge {
-    display: inline-block;
-    padding: 6px 16px;
-    background: rgba(0,0,0,0.85);
-    border: 1px solid var(--accent);
-    border-radius: 999px;
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--accent);
-    margin-bottom: 0.8rem;
-  }
+  .hero-top-actions { width: 100%; max-width: 760px; display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 1rem; }
+  .hero-top-actions .btn { padding: 0.7rem 1.4rem; font-size: 0.9rem; }
 
-  .hero-sub {
-    text-align: center;
-    color: #e8f0eb;
-    font-size: 0.98rem;
-    line-height: 1.55;
-    max-width: 760px;
-    text-shadow: 0 2px 8px rgba(0,0,0,0.95);
-    margin-bottom: 1rem;
-  }
-
-  .hero-top-actions {
-    width: 100%;
-    max-width: 760px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 14px;
-    margin-bottom: 1rem;
-  }
-  .hero-top-actions .btn {
-    padding: 0.7rem 1.4rem;
-    font-size: 0.9rem;
-  }
-
-  .hero-quiz-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-    width: 100%;
-    max-width: 760px;
-  }
-  .hero-quiz-card {
-    background: rgba(17, 22, 19, 0.9);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 1rem 0.7rem;
-    text-align: center;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 0.5rem;
-    min-height: 180px;
-    transition: border-color .25s, transform .25s, box-shadow .25s;
-  }
-  .hero-quiz-card:hover {
-    border-color: var(--accent);
-    transform: translateY(-4px);
-    box-shadow: 0 0 20px var(--accent-dim);
-  }
+  .hero-quiz-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: 100%; max-width: 760px; }
+  .hero-quiz-card { background: rgba(17, 22, 19, 0.9); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 0.7rem; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 0.5rem; min-height: 180px; transition: border-color .25s, transform .25s, box-shadow .25s; }
+  .hero-quiz-card:hover { border-color: var(--accent); transform: translateY(-4px); box-shadow: 0 0 20px var(--accent-dim); }
   .hero-quiz-card .icon { font-size: 2rem; line-height: 1; transition: transform .3s; }
   .hero-quiz-card:hover .icon { transform: scale(1.12); }
   .hero-quiz-card h3 { font-size: 0.95rem; color: var(--accent); margin: 0; font-family: 'Philosopher', sans-serif; }
   .hero-quiz-card p { color: var(--text); font-size: 0.78rem; opacity: 0.85; margin: 0; line-height: 1.35; }
-  .hero-quiz-card .action-text {
-    margin-top: auto;
-    color: var(--accent);
-    font-weight: 700;
-    text-transform: uppercase;
-    font-size: 0.7rem;
-    letter-spacing: 1px;
-    opacity: 0.9;
-  }
+  .hero-quiz-card .action-text { margin-top: auto; color: var(--accent); font-weight: 700; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 1px; opacity: 0.9; }
 
-  .hero-mumble {
-    width: 100%;
-    max-width: 760px;
-    margin-top: 0.9rem;
-    background: rgba(17, 22, 19, 0.9);
-    border: 1px solid var(--border-strong);
-    border-radius: 12px;
-    padding: 12px 16px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-    flex-wrap: wrap;
-  }
-  .hero-mumble-info {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    flex-wrap: wrap;
-    color: var(--text);
-    font-size: 0.88rem;
-  }
+  .hero-mumble { width: 100%; max-width: 760px; margin-top: 0.9rem; background: rgba(17, 22, 19, 0.9); border: 1px solid var(--border-strong); border-radius: 12px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+  .hero-mumble-info { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; color: var(--text); font-size: 0.88rem; }
   .hero-mumble-info strong { color: var(--accent); font-family: 'Philosopher', sans-serif; }
-  .hero-mumble-info code {
-    background: #000;
-    padding: 3px 8px;
-    border-radius: 6px;
-    color: var(--accent);
-    font-family: monospace;
-    border: 1px solid var(--border);
-  }
+  .hero-mumble-info code { background: #000; padding: 3px 8px; border-radius: 6px; color: var(--accent); font-family: monospace; border: 1px solid var(--border); }
   .hero-mumble-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .hero-mumble-actions .btn { padding: 7px 14px; font-size: 0.82rem; }
 
-  .hero-stats {
-    width: 100%;
-    max-width: 760px;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-    margin-top: 0.9rem;
-  }
-  .hero-stat-tile {
-    background: rgba(17, 22, 19, 0.9);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius);
-    padding: 14px 10px;
-    text-align: center;
-    box-shadow: 0 0 15px rgba(57,255,20,0.12);
-  }
-  .hero-stat-tile .num {
-    font-family: 'Philosopher', sans-serif;
-    font-size: 1.8rem;
-    font-weight: 700;
-    color: var(--accent);
-    line-height: 1.1;
-    text-shadow: 0 0 10px var(--accent);
-  }
+  .hero-stats { width: 100%; max-width: 760px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 0.9rem; }
+  .hero-stat-tile { background: rgba(17, 22, 19, 0.9); border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 14px 10px; text-align: center; box-shadow: 0 0 15px rgba(57,255,20,0.12); }
+  .hero-stat-tile .num { font-family: 'Philosopher', sans-serif; font-size: 1.8rem; font-weight: 700; color: var(--accent); line-height: 1.1; text-shadow: 0 0 10px var(--accent); }
   .hero-stat-tile .num.small { font-size: 1.05rem; color: var(--warn); text-shadow: 0 0 10px var(--warn); }
-  .hero-stat-tile .lbl {
-    color: var(--muted);
-    font-size: 0.68rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    margin-top: 5px;
-    font-weight: 600;
-  }
+  .hero-stat-tile .lbl { color: var(--muted); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 5px; font-weight: 600; }
 
   .quiz-container { margin-top: 0.9rem; width: 100%; max-width: 760px; }
 
   @media (max-width: 1100px) {
-    .hero-events { position: static; width: 100%; max-width: 760px; padding: 0; margin-bottom: 1rem; align-self: center; }
+    #hero-events-wrap { position: static !important; width: 100%; max-width: 760px; margin: 0 auto 1rem !important; }
   }
   @media (max-width: 700px) {
     .hero-top-actions { flex-direction: column; align-items: stretch; }
@@ -322,22 +122,11 @@
     .hero-mumble-actions { justify-content: center; }
     .hero-stats { grid-template-columns: 1fr; }
   }
-
   @media (max-width: 900px) {
-    header .container {
-      flex-wrap: wrap;
-      height: auto;
-      padding: 10px 1rem;
-    }
+    header .container { flex-wrap: wrap; height: auto; padding: 10px 1rem; }
     .brand { order: 1; font-size: 1.2rem; }
     .burger { order: 2; }
-    .header-actions { 
-      order: 3; 
-      width: 100%; 
-      justify-content: space-between; 
-      margin-top: 10px;
-      gap: 5px;
-    }
+    .header-actions { order: 3; width: 100%; justify-content: space-between; margin-top: 10px; gap: 5px; }
     #user-buttons { display: flex !important; gap: 5px; }
     #guest-buttons { display: flex !important; }
     #user-buttons .btn, #guest-buttons .btn { padding: 6px 10px; font-size: 0.75rem; flex: 1; }
@@ -355,7 +144,6 @@
 <header>
   <div class="container">
     <a href="#hero" class="brand"><img src="logo.png" alt="GangSquad logo" onerror="this.style.display='none'">GANGSQUAD</a>
-    
     <nav id="main-nav">
       <a href="#about">О клане</a>
       <a href="#epics">Эпики</a>
@@ -364,24 +152,30 @@
       <a href="#mumble">Mumble</a>
       <a href="#join">Набор</a>
     </nav>
-    
     <div class="header-actions">
       <span class="online-badge" id="online-badge"><span class="dot"></span> <span id="online-count">0</span> онлайн</span>
-      
       <button class="theme-btn" onclick="toggleTheme()" id="theme-toggle-btn">
         <span id="theme-icon">🌿</span> <span id="theme-text">Neon Green</span>
       </button>
-
       <div id="guest-buttons" class="hidden"><button onclick="openAuth('login')" class="btn">Войти</button></div>
       <div id="user-buttons" class="hidden">
         <a href="profile.html" class="btn btn-primary">Кабинет</a>
         <button onclick="doLogout()" class="btn btn-danger">Выйти</button>
       </div>
     </div>
-    
     <button class="burger" id="burger" onclick="toggleNav()" aria-label="Меню" aria-expanded="false">☰</button>
   </div>
 </header>
+
+<!-- СОБЫТИЯ ВЫНЕСЕНЫ ИЗ HERO И ПРИБИТЫ К ЛЕВОМУ ВЕРХНЕМУ УГЛУ -->
+<div class="hero-events" id="hero-events-wrap">
+  <div class="hero-events-title">📅 Ближайшие события</div>
+  <div class="hero-events-list" id="hero-events-list">
+    <span class="skeleton" style="height:64px;margin-bottom:8px;"></span>
+    <span class="skeleton" style="height:64px;margin-bottom:8px;"></span>
+    <span class="skeleton" style="height:64px;"></span>
+  </div>
+</div>
 
 <div id="lightbox">
   <button class="lb-close" onclick="closeLightbox()">&times;</button>
@@ -401,9 +195,7 @@
       <label for="login-pass">Пароль</label>
       <input type="password" id="login-pass" placeholder="Пароль" autocomplete="current-password">
       <button onclick="doLogin()" id="login-btn" class="btn btn-primary" style="width: 100%;">Войти</button>
-      
       <div style="text-align: center; margin: 15px 0; color: var(--muted); font-size: 0.85rem;">или</div>
-      
       <button onclick="signInWithGoogle()" class="btn" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; background: #fff; color: #000;">
         <svg width="18" height="18" viewBox="0 0 18 18">
           <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"></path>
@@ -413,7 +205,6 @@
         </svg>
         Войти через Google
       </button>
-
       <div class="auth-switch">Нет аккаунта? <a onclick="switchAuth('register')">Регистрация</a></div>
     </div>
     <div id="register-form" class="hidden">
@@ -423,9 +214,7 @@
       <label for="reg-pass">Пароль (минимум 6 символов)</label>
       <input type="password" id="reg-pass" placeholder="Придумайте пароль" autocomplete="new-password">
       <button onclick="doRegister()" id="reg-btn" class="btn btn-primary" style="width: 100%;">Зарегистрироваться</button>
-      
       <div style="text-align: center; margin: 15px 0; color: var(--muted); font-size: 0.85rem;">или</div>
-      
       <button onclick="signInWithGoogle()" class="btn" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; background: #fff; color: #000;">
         <svg width="18" height="18" viewBox="0 0 18 18">
           <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"></path>
@@ -435,7 +224,6 @@
         </svg>
         Зарегистрироваться через Google
       </button>
-
       <div class="auth-switch">Уже есть аккаунт? <a onclick="switchAuth('login')">Войти</a></div>
     </div>
   </div>
@@ -443,15 +231,6 @@
 
 <main>
   <section id="hero">
-    <div class="hero-events" id="hero-events-wrap">
-      <div class="hero-events-title">📅 Ближайшие события</div>
-      <div class="hero-events-list" id="hero-events-list">
-        <span class="skeleton" style="height:64px;margin-bottom:8px;"></span>
-        <span class="skeleton" style="height:64px;margin-bottom:8px;"></span>
-        <span class="skeleton" style="height:64px;"></span>
-      </div>
-    </div>
-
     <div class="hero-inner">
       <h1 class="hero-title">GANGSQUAD</h1>
       <div class="hero-server-badge">Scryde x50 · Активный клан · Набор открыт</div>
@@ -465,26 +244,17 @@
       <div class="hero-quiz-grid" id="join">
         <div class="hero-quiz-card" role="button" tabindex="0" onclick="startQuiz('solo')">
           <span class="icon">🗡️</span>
-          <div class="card-text">
-            <h3>Я один (Соло)</h3>
-            <p>Ищу свой КП и хочу играть в сильной команде.</p>
-          </div>
+          <div class="card-text"><h3>Я один (Соло)</h3><p>Ищу свой КП и хочу играть в сильной команде.</p></div>
           <span class="action-text">Пройти тест →</span>
         </div>
         <div class="hero-quiz-card" role="button" tabindex="0" onclick="startQuiz('mini')">
           <span class="icon">👥</span>
-          <div class="card-text">
-            <h3>Нас 2–5 (Мини-группа)</h3>
-            <p>Мы друзья и хотим вступить вместе.</p>
-          </div>
+          <div class="card-text"><h3>Нас 2–5 (Мини-группа)</h3><p>Мы друзья и хотим вступить вместе.</p></div>
           <span class="action-text">Пройти тест →</span>
         </div>
         <div class="hero-quiz-card" role="button" tabindex="0" onclick="startQuiz('full')">
           <span class="icon">🛡️</span>
-          <div class="card-text">
-            <h3>Нас 6+ (Фулл-пак)</h3>
-            <p>У нас сформированный пак, хотим влиться в клан.</p>
-          </div>
+          <div class="card-text"><h3>Нас 6+ (Фулл-пак)</h3><p>У нас сформированный пак, хотим влиться в клан.</p></div>
           <span class="action-text">Пройти тест →</span>
         </div>
       </div>
@@ -593,19 +363,16 @@
           <div class="quiz-result">
             <h3>Отлично! Остался последний шаг.</h3>
             <p style="color: var(--muted); margin-bottom: 15px;">Выбери пак и введи свой ник в игре (или ники, если вас несколько).</p>
-
             <div class="quiz-input-group">
               <label for="quiz-party-select">Выберите пак</label>
               <select id="quiz-party-select">
                 <option value="">Выберите пак...</option>
               </select>
             </div>
-
             <div class="quiz-input-group">
               <label for="quiz-nick">Твой ник в игре</label>
               <input type="text" id="quiz-nick" placeholder="Твой ник в игре...">
             </div>
-
             <button class="btn btn-primary" style="width: 100%;" onclick="finishQuiz()">📩 Отправить заявку</button>
             <div class="quiz-nav" style="margin-top: 15px;"><button class="btn btn-small" onclick="showStep('quiz-step-online')">← Назад</button></div>
           </div>
@@ -711,15 +478,12 @@
     <button class="modal-close" onclick="closeApplyModal()" aria-label="Закрыть">&times;</button>
     <div class="modal-title">📩 Заявка в пак</div>
     <div class="modal-subtitle" id="apply-party-name">Название пака</div>
-    
     <label for="apply-party-select">Выберите пак</label>
     <select id="apply-party-select" style="width: 100%; padding: 12px; background: rgba(0,0,0,0.3); border: 1px solid var(--border); color: var(--text); border-radius: 6px; margin-bottom: 15px;">
       <option value="">Выберите пак...</option>
     </select>
-    
     <label for="apply-nick">Ник в игре</label>
     <input type="text" id="apply-nick" placeholder="Введите ваш ник...">
-    
     <label for="apply-class">Класс</label>
     <select id="apply-class" style="width: 100%; padding: 12px; background: rgba(0,0,0,0.3); border: 1px solid var(--border); color: var(--text); border-radius: 6px; margin-bottom: 15px;">
       <option value="">Выберите класс...</option>
@@ -735,7 +499,6 @@
       <optgroup label="⚒️ Гномы"><option value="Bounty Hunter">⚒️ Bounty Hunter</option><option value="Warsmith">⚒️ Warsmith</option><option value="Fortune Seeker">⚒️ Fortune Seeker</option><option value="Maestro">⚒️ Maestro</option></optgroup>
       <optgroup label="🌀 Камаэли"><option value="Berserker">🌀 Berserker</option><option value="Soul Breaker">🌀 Soul Breaker</option><option value="Arbalester">🌀 Arbalester</option><option value="Inspector">🌀 Inspector</option><option value="Doombringer">🌀 Doombringer</option><option value="Soul Hound">🌀 Soul Hound</option><option value="Trickster">🌀 Trickster</option><option value="Judicator">🌀 Judicator</option></optgroup>
     </select>
-    
     <label for="apply-online">Время онлайна</label>
     <select id="apply-online" style="width: 100%; padding: 12px; background: rgba(0,0,0,0.3); border: 1px solid var(--border); color: var(--text); border-radius: 6px; margin-bottom: 15px;">
       <option value="">Выберите интервал...</option>
@@ -748,7 +511,6 @@
       <option value="18:00–21:00">18:00–21:00</option>
       <option value="21:00–00:00">21:00–00:00</option>
     </select>
-    
     <button class="btn btn-primary" style="width: 100%;" onclick="sendApplyToTG(event)" id="apply-submit-btn">📩 Отправить заявку</button>
   </div>
 </div>
@@ -988,19 +750,12 @@
   function startQuiz(type) {
     quizType = type;
     quizData = { type, miniCount: 0, miniClasses: [], fullType: '', fullComp: {}, online: '', nick: '', partyId: null };
-    
-    if (type === 'solo') {
-      showStep('quiz-step-solo-class');
-    } else if (type === 'mini') {
-      showStep('quiz-step-mini-count');
-    } else if (type === 'full') {
-      showStep('quiz-step-full-type');
-    }
+    if (type === 'solo') showStep('quiz-step-solo-class');
+    else if (type === 'mini') showStep('quiz-step-mini-count');
+    else if (type === 'full') showStep('quiz-step-full-type');
   }
 
-  function closeQuiz() {
-    $('quiz-container').classList.remove('active');
-  }
+  function closeQuiz() { $('quiz-container').classList.remove('active'); }
 
   function quizSoloNext() {
     const cls = $('solo-class').value;
@@ -1193,8 +948,8 @@
         const timeLeft = nextRespawn - now;
 
         if (timeLeft > 0 && timeLeft <= TWO_HOURS) {
-          const exists = dbEvents.some(ev => 
-            ev.title === boss.name && 
+          const exists = dbEvents.some(ev =>
+            ev.title === boss.name &&
             Math.abs(new Date(ev.event_date).getTime() - nextRespawn) < 60000
           );
           if (!exists) {
@@ -1228,7 +983,6 @@
 
   async function loadEventsBanner() {
     await autoGenerateEvents();
-
     try {
       const { data, error } = await supabaseClient.from('events').select('*').order('event_date', { ascending: true });
       if (error) throw error;
@@ -1379,7 +1133,7 @@
       tbody.innerHTML = g.list.map(buildBossRowHtml).join('');
       g.rows = Array.from(tbody.querySelectorAll('tr'));
     });
-    
+
     if (bossTimerInterval) clearInterval(bossTimerInterval);
     bossTimerInterval = setInterval(() => {
       groups.forEach(g => {
@@ -1471,7 +1225,7 @@
       .filter(p => p.km_visits > 0 && p.ingame_name)
       .sort((a, b) => (b.km_visits || 0) - (a.km_visits || 0))
       .slice(0, 3);
-    
+
     if (sorted.length === 0) {
       container.innerHTML = '<p class="empty-msg">Пока нет данных по КМ.</p>';
       return;
@@ -1628,12 +1382,12 @@
         .select('*')
         .order('created_at', { ascending: false })
         .limit(5);
-      
+
       if (error || !data || data.length === 0) {
         feed.innerHTML = '<p class="empty-msg">Сейчас все спокойно, готовимся к КМу.</p>';
         return;
       }
-      
+
       feed.innerHTML = data.map(item => `
         <div class="activity-item">
           <span class="time">${formatMsk(item.created_at, { timeStyle: 'short' })}</span>
@@ -1652,7 +1406,7 @@
       .select('*')
       .order('date_awarded', { ascending: false })
       .limit(5);
-    
+
     if (error || !data || data.length === 0) {
       container.innerHTML = '<p class="empty-msg">Пока нет ачивок.</p>';
       return;
@@ -1679,38 +1433,38 @@
     const canvas = $('matrix-bg');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    
+
     let width = canvas.width = window.innerWidth;
     let height = canvas.height = window.innerHeight;
-    
+
     const chars = "01アカサタナハマヤラワABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".split("");
     const fontSize = 16;
     const columns = width / fontSize;
     const drops = [];
-    
+
     for (let i = 0; i < columns; i++) drops[i] = 1;
-    
+
     function draw() {
       ctx.fillStyle = "rgba(10, 13, 11, 0.05)";
       ctx.fillRect(0, 0, width, height);
-      
+
       ctx.fillStyle = "#39ff14";
       ctx.font = fontSize + "px monospace";
-      
+
       for (let i = 0; i < drops.length; i++) {
         const text = chars[Math.floor(Math.random() * chars.length)];
         ctx.fillText(text, i * fontSize, drops[i] * fontSize);
-        
+
         if (drops[i] * fontSize > height && Math.random() > 0.975) {
           drops[i] = 0;
         }
         drops[i]++;
       }
     }
-    
+
     if (matrixInterval) clearInterval(matrixInterval);
     matrixInterval = setInterval(draw, 50);
-    
+
     window.addEventListener('resize', () => {
       width = canvas.width = window.innerWidth;
       height = canvas.height = window.innerHeight;
