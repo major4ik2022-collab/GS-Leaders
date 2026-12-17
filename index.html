@@ -3,194 +3,528 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GangSquad — Scryde x50</title>
-<meta name="description" content="GANGSQUAD — активный клан Scryde x50. Прайм, осады, эпики, Mumble. Набор открыт.">
+<title>GangSquad — Scryde x50 | Топ-клан Биг Вар</title>
+<meta name="description" content="GANGSQUAD — топ-клан Scryde x50. Биг Вар, все эпики, осады замков, КХ 5 лвл, фулл скиллы, налог 0%. Прайм 19:30–23:00 МСК. Набор открыт.">
 <link rel="icon" type="image/png" href="logo.png">
-<link href="https://fonts.googleapis.com/css2?family=Philosopher:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=100">
+<link href="https://fonts.googleapis.com/css2?family=Philosopher:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=103">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="common.js?v=13"></script>
+<script src="common.js?v=16"></script>
+
+<!-- YANDEX METRIKA -->
+<script type="text/javascript">
+  (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+  m[i].l=1*new Date();
+  for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+  k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+  (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
+  ym(00000000, "init", { clickmap:true, trackLinks:true, accurateTrackBounce:true, webvisor:true });
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/00000000" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+
 <style>
-  #matrix-bg { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -2; opacity: 0.15; pointer-events: none; }
-  [data-theme="light"] #matrix-bg { opacity: 0.05; }
+  body.gs-home { background:#050806; color:#eaf5ec; padding-top:64px; overflow-x:hidden; }
+  #matrix-bg { position:fixed; inset:0; width:100vw; height:100vh; z-index:-2; opacity:.12; pointer-events:none; }
 
-  #acid-drips { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; overflow: hidden; display: none; }
-  [data-theme="light"] #acid-drips { display: block; }
-  #acid-drips::before, #acid-drips::after {
-    content: ''; position: absolute; width: 100%; height: 100%;
-    background:
-      radial-gradient(ellipse at 10% 10%, rgba(204, 255, 0, 0.15) 0%, transparent 40%),
-      radial-gradient(ellipse at 90% 20%, rgba(255, 215, 0, 0.1) 0%, transparent 45%),
-      radial-gradient(ellipse at 50% 90%, rgba(204, 255, 0, 0.1) 0%, transparent 50%);
-    filter: blur(20px); animation: acidMove 15s ease-in-out infinite alternate;
+  /* HEADER */
+  .gs-head { position:fixed; inset:0 0 auto 0; height:64px; z-index:120; background:rgba(4,8,5,.96); border-bottom:1px solid rgba(57,255,20,.28); backdrop-filter:blur(8px); }
+  .gs-head-in { width:100%; height:64px; padding:0 18px; display:flex; align-items:center; justify-content:space-between; gap:14px; }
+  .gs-logo { display:flex; align-items:center; gap:10px; font-family:'Philosopher',sans-serif; font-size:1.3rem; font-weight:700; color:#39ff14; text-transform:uppercase; text-decoration:none; white-space:nowrap; }
+  .gs-logo img { height:30px; }
+  .gs-nav { display:flex; gap:18px; }
+  .gs-nav a { color:#fff; font-size:.8rem; font-weight:600; text-transform:uppercase; letter-spacing:.04em; text-decoration:none; white-space:nowrap; }
+  .gs-nav a:hover { color:#39ff14; }
+  .gs-acts { display:flex; align-items:center; gap:8px; flex-shrink:0; }
+  .gs-online { display:inline-flex; align-items:center; gap:6px; font-size:.7rem; color:#d8f5dd; background:rgba(0,0,0,.6); border:1px solid rgba(57,255,20,.28); padding:5px 10px; border-radius:999px; white-space:nowrap; }
+  .gs-online .dot { width:7px; height:7px; border-radius:50%; background:#39ff14; box-shadow:0 0 8px #39ff14; animation:pulse 2s infinite; }
+  .theme-btn { display:inline-flex; align-items:center; gap:6px; background:transparent; border:1px solid rgba(57,255,20,.28); color:#fff; padding:7px 12px; border-radius:8px; cursor:pointer; font-size:.72rem; font-weight:700; text-transform:uppercase; white-space:nowrap; }
+  .theme-btn:hover { border-color:#39ff14; color:#39ff14; }
+  .gs-burger { display:none; background:none; border:1px solid rgba(57,255,20,.28); color:#39ff14; width:40px; height:36px; border-radius:8px; font-size:1.3rem; cursor:pointer; }
+
+  /* LAYOUT */
+  .gs-layout { width:100%; display:grid; grid-template-columns:270px 1fr; align-items:start; }
+  .gs-sidebar { padding:16px 12px 24px; border-right:1px solid rgba(57,255,20,.22); background:rgba(4,8,5,.72); display:flex; flex-direction:column; min-height:calc(100vh - 64px); }
+  .hero-events-title { color:#39ff14; font-size:.9rem; font-weight:600; display:flex; align-items:center; gap:7px; margin-bottom:10px; }
+  .hero-events-list { display:flex; flex-direction:column; gap:8px; max-height:52vh; overflow-y:auto; padding-right:4px; margin-bottom:12px; }
+  .event-mini-card { display:flex; align-items:center; gap:10px; background:rgba(0,0,0,.86); border:1px solid var(--border); border-left:4px solid var(--accent); border-radius:10px; padding:10px 26px 10px 10px; position:relative; cursor:pointer; transition:.2s; flex-shrink:0; width:100%; }
+  .event-mini-card:hover { border-color:var(--accent); box-shadow:0 0 10px var(--accent-dim); transform:translateX(3px); }
+  .event-img { width:44px; height:44px; flex-shrink:0; border-radius:8px; overflow:hidden; border:1px solid var(--border-strong); }
+  .event-img .boss-img, .event-img .boss-img-fallback { width:44px; height:44px; object-fit:cover; }
+  .event-body { min-width:0; display:flex; flex-direction:column; gap:1px; flex:1; }
+  .event-title { color:#fff; font-weight:600; font-size:.82rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .event-date { color:var(--muted); font-size:.66rem; }
+  .event-timer { font-family:'Courier New',monospace; color:#ff8a5a; font-weight:700; font-size:.72rem; }
+  .event-timer.alive { color:var(--accent); text-shadow:0 0 8px var(--accent); }
+  .event-close { position:absolute; top:3px; right:22px; color:var(--muted); background:transparent; border:none; cursor:pointer; font-size:1.1rem; }
+  .event-close:hover { color:var(--danger); }
+  .share-btn { position:absolute; top:3px; right:5px; background:transparent; border:none; cursor:pointer; color:var(--muted); font-size:.8rem; }
+  .share-btn:hover { color:var(--accent); }
+
+  .praim-card { background:rgba(0,0,0,.55); border:1px solid rgba(57,255,20,.26); border-radius:10px; padding:12px 14px; flex-shrink:0; }
+  .praim-card h4 { font-family:'Philosopher',sans-serif; color:#39ff14; font-size:.9rem; margin-bottom:6px; }
+  .praim-card p { font-size:.76rem; color:#cfe3d4; line-height:1.5; }
+  .praim-card b { color:#39ff14; }
+
+  /* MAIN */
+  .gs-main { padding:18px 22px 40px; display:flex; flex-direction:column; gap:16px; min-width:0; }
+  .gs-top { display:grid; grid-template-columns:1.15fr .85fr; gap:16px; align-items:stretch; }
+
+  .gs-hero-card { background:rgba(8,14,10,.86); border:1px solid rgba(57,255,20,.28); border-radius:14px; padding:24px 26px; display:flex; flex-direction:column; justify-content:center; }
+  .gs-hero-title { font-family:'Philosopher',sans-serif; font-size:clamp(2.4rem,4.8vw,4.4rem); color:#39ff14; line-height:1; margin-bottom:12px; text-shadow:0 0 26px rgba(57,255,20,.28); text-align:center; }
+  .gs-badge-row { display:flex; justify-content:center; margin-bottom:14px; }
+  .gs-badge { display:inline-block; padding:6px 16px; border:1px solid #39ff14; border-radius:999px; color:#39ff14; font-size:.78rem; font-weight:700; background:rgba(0,0,0,.6); }
+  .gs-sub { font-size:.94rem; line-height:1.65; color:#e9f5ec; margin-bottom:16px; }
+  .gs-sub b { color:#39ff14; }
+  .gs-pills { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px; }
+  .gs-pill { border:1px solid rgba(57,255,20,.28); border-radius:999px; padding:5px 12px; font-size:.72rem; font-weight:600; color:#dff7e3; background:rgba(0,0,0,.45); }
+  .gs-pill b { color:#39ff14; }
+  .gs-cta { display:flex; gap:10px; flex-wrap:wrap; }
+
+  .gs-hero-picture { width:100%; height:100%; min-height:280px; overflow:hidden; }
+  .gs-hero-picture img { width:100%; height:100%; object-fit:cover; display:block; }
+
+  .gs-info-row { display:grid; grid-template-columns:1.25fr .95fr; gap:16px; }
+  .gs-info-card { background:rgba(8,14,10,.86); border:1px solid rgba(57,255,20,.26); border-radius:12px; padding:18px 20px; }
+  .gs-info-card h3 { font-family:'Philosopher',sans-serif; color:#39ff14; font-size:1.02rem; margin-bottom:6px; }
+  .gs-info-card p { font-size:.86rem; color:#d8e9dc; line-height:1.55; }
+  .gs-info-card b { color:#39ff14; }
+
+  /* QUIZ + MUMBLE + STATS (встроены в правую колонку под картинкой) */
+  .gs-quiz-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:16px; }
+  .hero-quiz-card { background:rgba(10,16,12,.9); border:1px solid rgba(57,255,20,.28); border-radius:12px; padding:1rem .8rem; text-align:center; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:.5rem; min-height:160px; transition:.25s; }
+  .hero-quiz-card:hover { border-color:#39ff14; transform:translateY(-4px); box-shadow:0 0 22px rgba(57,255,20,.18); }
+  .hero-quiz-card .icon { font-size:1.8rem; line-height:1; }
+  .hero-quiz-card h3 { font-size:.9rem; color:#39ff14; margin:0; font-family:'Philosopher',sans-serif; }
+  .hero-quiz-card p { color:#d7e8db; font-size:.74rem; opacity:.9; margin:0; line-height:1.3; }
+  .hero-quiz-card .action-text { margin-top:auto; color:#39ff14; font-weight:700; text-transform:uppercase; font-size:.66rem; letter-spacing:1px; }
+
+  .gs-mumble { width:100%; background:rgba(8,14,10,.92); border:1px solid rgba(57,255,20,.28); border-radius:12px; padding:12px 18px; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; margin-top:16px; }
+  .gs-mumble-info { display:flex; align-items:center; gap:14px; flex-wrap:wrap; font-size:.84rem; color:#e6f3e8; }
+  .gs-mumble-info strong { color:#39ff14; font-family:'Philosopher',sans-serif; }
+  .gs-mumble-info code { background:#000; padding:3px 8px; border-radius:6px; color:#39ff14; font-family:monospace; border:1px solid rgba(57,255,20,.28); }
+
+  .gs-stats { width:100%; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:16px; }
+  .hero-stat-tile { background:rgba(8,14,10,.92); border:1px solid var(--border-strong); border-radius:12px; padding:14px 10px; text-align:center; box-shadow:0 0 15px rgba(57,255,20,.12); }
+  .hero-stat-tile .num { font-family:'Philosopher',sans-serif; font-size:1.6rem; font-weight:700; color:#39ff14; line-height:1.1; text-shadow:0 0 10px #39ff14; }
+  .hero-stat-tile .num.small { font-size:.98rem; color:var(--warn); text-shadow:0 0 10px var(--warn); }
+  .hero-stat-tile .lbl { color:var(--muted); font-size:.64rem; text-transform:uppercase; letter-spacing:.06em; margin-top:5px; font-weight:600; }
+
+  /* WIDE SECTIONS */
+  main .gs-section { width:100%; padding:3.4rem 3vw; border-top:1px solid rgba(57,255,20,.18); }
+  main .gs-section.alt { background:rgba(4,8,5,.72); }
+  .gs-inner { width:100%; max-width:1540px; margin:0 auto; }
+  .gs-section h2 { font-family:'Philosopher',sans-serif; color:#39ff14; font-size:clamp(1.4rem,2.4vw,2rem); margin-bottom:.6rem; }
+  .gs-lead { color:#d4e6d8; opacity:.9; font-size:1rem; margin-bottom:1.3rem; max-width:980px; }
+  .gs-features { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; }
+  .gs-feature { background:rgba(10,16,12,.86); border:1px solid rgba(57,255,20,.28); border-radius:12px; padding:1.4rem; transition:.25s; }
+  .gs-feature:hover { border-color:#39ff14; transform:translateY(-3px); }
+  .gs-feature h3 { color:#39ff14; font-family:'Philosopher',sans-serif; font-size:1.06rem; margin-bottom:8px; }
+  .gs-feature p { color:#d8e9dc; font-size:.9rem; opacity:.92; line-height:1.5; }
+  .gs-tags { display:flex; flex-wrap:wrap; gap:8px; margin-top:1rem; }
+  .gs-tag { background:rgba(57,255,20,.12); border:1px solid rgba(57,255,20,.28); color:#dff7e3; padding:5px 11px; border-radius:999px; font-size:.76rem; font-weight:600; }
+  .gs-two-col { display:grid; grid-template-columns:1.15fr .85fr; gap:22px; }
+  .gs-list { margin:0; padding-left:1.1rem; color:#d8e9dc; font-size:.92rem; line-height:1.75; }
+  .gs-list li::marker { color:#39ff14; }
+
+  #public-gallery { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:15px; }
+  .gallery-item { border-radius:10px; overflow:hidden; cursor:pointer; border:1px solid rgba(57,255,20,.28); transition:.3s; }
+  .gallery-item:hover { border-color:#39ff14; }
+  .gallery-thumb { height:190px; overflow:hidden; }
+  .gallery-thumb img { width:100%; height:100%; object-fit:cover; transition:transform .4s; }
+  .gallery-item:hover .gallery-thumb img { transform:scale(1.05); }
+  .gallery-caption { padding:12px; background:#000; color:#fff; font-size:.9rem; text-align:center; font-weight:500; }
+
+  .party-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; }
+  .top-km-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; }
+  .search-bar-container { display:flex; gap:12px; margin-bottom:1.4rem; flex-wrap:wrap; }
+  .search-bar-container input { margin:0; flex:1; min-width:220px; }
+
+  .quiz-container { display:none; width:100%; margin-top:1rem; background:rgba(8,14,10,.95); border:1px solid #39ff14; border-radius:12px; padding:22px; }
+  .quiz-container.active { display:block; }
+  .quiz-step { display:none; }
+  .quiz-step.active { display:block; }
+  .quiz-options { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:20px; }
+  .quiz-option { background:#000; border:1px solid rgba(57,255,20,.28); padding:14px; text-align:center; border-radius:8px; cursor:pointer; font-weight:600; color:#fff; }
+  .quiz-option:hover { border-color:#39ff14; background:var(--accent-dim); }
+  .quiz-input-group { margin-bottom:18px; }
+  .quiz-nav { display:flex; justify-content:space-between; margin-top:18px; gap:10px; flex-wrap:wrap; }
+  .party-builder-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px; margin-bottom:18px; }
+  .builder-row { background:#000; padding:10px 14px; border-radius:8px; border:1px solid rgba(57,255,20,.28); display:flex; justify-content:space-between; align-items:center; }
+  .builder-controls { display:flex; align-items:center; gap:10px; }
+  .builder-controls button { background:var(--surface); border:1px solid rgba(57,255,20,.28); color:#fff; width:26px; height:26px; border-radius:6px; cursor:pointer; }
+  .mini-group-row { display:flex; align-items:center; gap:12px; margin-bottom:10px; flex-wrap:wrap; }
+  .mini-group-row select { margin:0; flex:1; }
+
+  .gs-footer { width:100%; padding:1.6rem 3vw; border-top:1px solid rgba(57,255,20,.28); color:var(--muted); font-size:.84rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+
+  /* MOBILE */
+  @media (max-width:1100px) {
+    .gs-layout { grid-template-columns:1fr; }
+    .gs-sidebar { border-right:none; border-bottom:1px solid rgba(57,255,20,.22); min-height:auto; padding:14px 14px 18px; }
+    .hero-events-list { max-height:300px; }
+    .gs-top { grid-template-columns:1fr; }
+    .gs-hero-picture { min-height:220px; order:-1; }
+    .gs-info-row { grid-template-columns:1fr; }
+    .gs-two-col { grid-template-columns:1fr; }
   }
-  #acid-drips::after {
-    background:
-      radial-gradient(ellipse at 80% 80%, rgba(255, 215, 0, 0.15) 0%, transparent 40%),
-      radial-gradient(ellipse at 20% 90%, rgba(204, 255, 0, 0.1) 0%, transparent 50%),
-      radial-gradient(ellipse at 60% 30%, rgba(255, 215, 0, 0.1) 0%, transparent 40%);
-    animation-duration: 20s; animation-direction: alternate-reverse;
-  }
-  @keyframes acidMove { 0% { transform: scale(1) translate(0, 0); } 100% { transform: scale(1.1) translate(-20px, 20px); } }
-
-  .theme-btn { display: inline-flex; align-items: center; gap: 8px; background: transparent; border: 1px solid var(--border-strong); color: var(--text); padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; transition: .2s; }
-  .theme-btn:hover { border-color: var(--accent); color: var(--accent); }
-  [data-theme="light"] .theme-btn { border-color: #ffd700; color: #ffd700; box-shadow: 0 0 10px rgba(204, 255, 0, 0.2); }
-  [data-theme="light"] .theme-btn:hover { background: #111; box-shadow: 0 0 15px #ccff00; }
-
-  .party-type-badge { display: inline-block; padding: 2px 8px; background: var(--accent-dim); border: 1px solid var(--border-strong); color: var(--accent); border-radius: 999px; font-size: 0.7rem; font-weight: 700; margin-left: 8px; text-transform: uppercase; vertical-align: middle; }
-  .party-filter-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.2rem; }
-  .party-card-body { max-height: 340px; overflow-y: auto; padding-right: 4px; }
-  .party-card-body .empty-msg { margin: 0; }
-
-  section[id], #join, #mumble { scroll-margin-top: 80px; }
-
-  /* HERO */
-  #hero {
-    position: relative;
-    padding: 70px 2rem 4rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
-    background: url('hero-bg.jpg') center center / cover no-repeat;
-  }
-  #hero::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: rgba(0,0,0,0.62);
-    z-index: 1;
-  }
-  #hero > * { position: relative; z-index: 2; }
-
-  /* События — ВНЕ hero, жёстко к левому верхнему углу */
-  #hero-events-wrap {
-    position: fixed !important;
-    top: 80px !important;
-    left: 8px !important;
-    z-index: 50;
-    width: 280px;
-    margin: 0 !important;
-    padding: 0 !important;
-    transform: none !important;
-  }
-  .hero-events-title { font-size: 0.95rem; margin-bottom: 0.5rem; color: var(--accent); display: flex; align-items: center; gap: 8px; text-shadow: 0 2px 4px #000; }
-  .hero-events-list { display: flex; flex-direction: column; gap: 8px; width: 100%; max-height: 45vh; overflow-y: auto; padding-right: 4px; }
-
-  /* ВАЖНО: у всех обёрток внутри hero — прозрачный фон */
-  .hero-inner,
-  .hero-quiz-grid,
-  .hero-top-actions,
-  .quiz-container {
-    background: transparent !important;
-    box-shadow: none !important;
-  }
-
-  .hero-inner { width: 100%; max-width: 860px; display: flex; flex-direction: column; align-items: center; padding: 0 1rem; }
-
-  .hero-title { font-size: clamp(2.6rem, 7vw, 4.8rem); color: var(--accent); text-align: center; text-shadow: 0 4px 20px rgba(0,0,0,0.95); margin: 0 0 0.4rem; line-height: 1.05; }
-  .hero-server-badge { display: inline-block; padding: 6px 16px; background: rgba(0,0,0,0.85); border: 1px solid var(--accent); border-radius: 999px; font-size: 0.8rem; font-weight: 600; color: var(--accent); margin-bottom: 0.8rem; }
-  .hero-sub { text-align: center; color: #e8f0eb; font-size: 0.98rem; line-height: 1.55; max-width: 760px; text-shadow: 0 2px 8px rgba(0,0,0,0.95); margin-bottom: 1rem; }
-
-  .hero-top-actions { width: 100%; max-width: 760px; display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 1rem; }
-  .hero-top-actions .btn { padding: 0.7rem 1.4rem; font-size: 0.9rem; }
-
-  .hero-quiz-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: 100%; max-width: 760px; }
-  .hero-quiz-card { background: rgba(17, 22, 19, 0.9); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 0.7rem; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 0.5rem; min-height: 180px; transition: border-color .25s, transform .25s, box-shadow .25s; }
-  .hero-quiz-card:hover { border-color: var(--accent); transform: translateY(-4px); box-shadow: 0 0 20px var(--accent-dim); }
-  .hero-quiz-card .icon { font-size: 2rem; line-height: 1; transition: transform .3s; }
-  .hero-quiz-card:hover .icon { transform: scale(1.12); }
-  .hero-quiz-card h3 { font-size: 0.95rem; color: var(--accent); margin: 0; font-family: 'Philosopher', sans-serif; }
-  .hero-quiz-card p { color: var(--text); font-size: 0.78rem; opacity: 0.85; margin: 0; line-height: 1.35; }
-  .hero-quiz-card .action-text { margin-top: auto; color: var(--accent); font-weight: 700; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 1px; opacity: 0.9; }
-
-  .hero-mumble { width: 100%; max-width: 760px; margin-top: 0.9rem; background: rgba(17, 22, 19, 0.9); border: 1px solid var(--border-strong); border-radius: 12px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
-  .hero-mumble-info { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; color: var(--text); font-size: 0.88rem; }
-  .hero-mumble-info strong { color: var(--accent); font-family: 'Philosopher', sans-serif; }
-  .hero-mumble-info code { background: #000; padding: 3px 8px; border-radius: 6px; color: var(--accent); font-family: monospace; border: 1px solid var(--border); }
-  .hero-mumble-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .hero-mumble-actions .btn { padding: 7px 14px; font-size: 0.82rem; }
-
-  .hero-stats { width: 100%; max-width: 760px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 0.9rem; }
-  .hero-stat-tile { background: rgba(17, 22, 19, 0.9); border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 14px 10px; text-align: center; box-shadow: 0 0 15px rgba(57,255,20,0.12); }
-  .hero-stat-tile .num { font-family: 'Philosopher', sans-serif; font-size: 1.8rem; font-weight: 700; color: var(--accent); line-height: 1.1; text-shadow: 0 0 10px var(--accent); }
-  .hero-stat-tile .num.small { font-size: 1.05rem; color: var(--warn); text-shadow: 0 0 10px var(--warn); }
-  .hero-stat-tile .lbl { color: var(--muted); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 5px; font-weight: 600; }
-
-  .quiz-container { margin-top: 0.9rem; width: 100%; max-width: 760px; }
-
-  @media (max-width: 1100px) {
-    #hero-events-wrap { position: static !important; width: 100%; max-width: 760px; margin: 0 auto 1rem !important; }
-  }
-  @media (max-width: 700px) {
-    .hero-top-actions { flex-direction: column; align-items: stretch; }
-    .hero-top-actions .btn { width: 100%; }
-    .hero-quiz-grid { grid-template-columns: 1fr; max-width: 340px; margin-left: auto; margin-right: auto; }
-    .hero-quiz-card { min-height: auto; padding: 0.9rem; flex-direction: row; text-align: left; align-items: center; gap: 0.8rem; }
-    .hero-quiz-card .icon { font-size: 1.8rem; flex-shrink: 0; }
-    .hero-quiz-card .card-text { display: flex; flex-direction: column; gap: 0.2rem; }
-    .hero-quiz-card .action-text { margin-top: 0; }
-    .hero-mumble { flex-direction: column; align-items: stretch; }
-    .hero-mumble-info { justify-content: center; }
-    .hero-mumble-actions { justify-content: center; }
-    .hero-stats { grid-template-columns: 1fr; }
-  }
-  @media (max-width: 900px) {
-    header .container { flex-wrap: wrap; height: auto; padding: 10px 1rem; }
-    .brand { order: 1; font-size: 1.2rem; }
-    .burger { order: 2; }
-    .header-actions { order: 3; width: 100%; justify-content: space-between; margin-top: 10px; gap: 5px; }
-    #user-buttons { display: flex !important; gap: 5px; }
-    #guest-buttons { display: flex !important; }
-    #user-buttons .btn, #guest-buttons .btn { padding: 6px 10px; font-size: 0.75rem; flex: 1; }
-    .theme-btn { padding: 4px 8px; font-size: 0.7rem; flex: 1; }
-    .online-badge { display: none; }
-    #main-nav { top: 100%; }
+  @media (max-width:820px) {
+    .gs-nav { position:fixed; top:64px; left:0; width:100%; background:rgba(4,8,5,.98); border-bottom:1px solid rgba(57,255,20,.28); flex-direction:column; align-items:flex-start; padding:18px 22px; gap:14px; display:none; }
+    .gs-nav.open { display:flex; }
+    .gs-burger { display:block; }
+    .gs-online { display:none; }
+    .gs-main { padding:14px 14px 32px; }
+    .gs-hero-card { padding:18px 16px; }
+    .gs-hero-title { font-size:2.2rem; }
+    .gs-cta .btn { width:100%; justify-content:center; text-align:center; }
+    .gs-quiz-grid { grid-template-columns:1fr; }
+    .hero-quiz-card { min-height:auto; flex-direction:row; text-align:left; align-items:center; padding:.9rem; }
+    .hero-quiz-card .icon { font-size:1.8rem; flex-shrink:0; }
+    .hero-quiz-card .action-text { margin-top:0; margin-left:auto; white-space:nowrap; }
+    .gs-mumble { flex-direction:column; align-items:stretch; }
+    .gs-mumble-info { justify-content:center; }
+    .gs-stats { grid-template-columns:1fr; }
   }
 </style>
 </head>
-<body>
+<body class="gs-home">
 
 <canvas id="matrix-bg"></canvas>
-<div id="acid-drips"></div>
 
-<header>
-  <div class="container">
-    <a href="#hero" class="brand"><img src="logo.png" alt="GangSquad logo" onerror="this.style.display='none'">GANGSQUAD</a>
-    <nav id="main-nav">
+<header class="gs-head">
+  <div class="gs-head-in">
+    <a href="#hero" class="gs-logo"><img src="logo.png" alt="GangSquad" onerror="this.style.display='none'">GANGSQUAD</a>
+    <nav class="gs-nav" id="main-nav">
       <a href="#about">О клане</a>
-      <a href="#epics">Эпики</a>
+      <a href="#bonuses">Бонусы КП</a>
       <a href="#parties">Паки</a>
       <a href="#gallery">Галерея</a>
       <a href="#mumble">Mumble</a>
       <a href="#join">Набор</a>
     </nav>
-    <div class="header-actions">
-      <span class="online-badge" id="online-badge"><span class="dot"></span> <span id="online-count">0</span> онлайн</span>
-      <button class="theme-btn" onclick="toggleTheme()" id="theme-toggle-btn">
-        <span id="theme-icon">🌿</span> <span id="theme-text">Neon Green</span>
-      </button>
-      <div id="guest-buttons" class="hidden"><button onclick="openAuth('login')" class="btn">Войти</button></div>
+    <div class="gs-acts">
+      <span class="gs-online" id="online-badge"><span class="dot"></span> <span id="online-count">0</span> онлайн</span>
+      <button class="theme-btn" onclick="toggleTheme()" id="theme-toggle-btn"><span id="theme-icon">🌿</span> <span id="theme-text">Neon Green</span></button>
+      <div id="guest-buttons" class="hidden"><button onclick="openAuth('login')" class="btn btn-small">Войти</button></div>
       <div id="user-buttons" class="hidden">
-        <a href="profile.html" class="btn btn-primary">Кабинет</a>
-        <button onclick="doLogout()" class="btn btn-danger">Выйти</button>
+        <a href="profile.html" class="btn btn-small btn-primary">Кабинет</a>
+        <button onclick="doLogout()" class="btn btn-small btn-danger">Выйти</button>
       </div>
+      <button class="gs-burger" id="burger" onclick="toggleNav()" aria-label="Меню" aria-expanded="false">☰</button>
     </div>
-    <button class="burger" id="burger" onclick="toggleNav()" aria-label="Меню" aria-expanded="false">☰</button>
   </div>
 </header>
 
-<!-- СОБЫТИЯ ВЫНЕСЕНЫ ИЗ HERO, ПРИБИТЫ К ЛЕВОМУ ВЕРХНЕМУ УГЛУ -->
-<div class="hero-events" id="hero-events-wrap">
-  <div class="hero-events-title">📅 Ближайшие события</div>
-  <div class="hero-events-list" id="hero-events-list">
-    <span class="skeleton" style="height:64px;margin-bottom:8px;"></span>
-    <span class="skeleton" style="height:64px;margin-bottom:8px;"></span>
-    <span class="skeleton" style="height:64px;"></span>
-  </div>
+<div class="gs-layout" id="hero">
+  <aside class="gs-sidebar">
+    <div class="hero-events-title">📅 Ближайшие события</div>
+    <div class="hero-events-list" id="hero-events-list">
+      <span class="skeleton" style="height:64px;margin-bottom:8px;"></span>
+      <span class="skeleton" style="height:64px;margin-bottom:8px;"></span>
+      <span class="skeleton" style="height:64px;"></span>
+    </div>
+    <div class="praim-card">
+      <h4>⏰ Прайм клана</h4>
+      <p><b>19:30–23:00 ± МСК</b><br>Сбор в Mumble за 15–20 минут до КМа.</p>
+    </div>
+  </aside>
+
+  <main class="gs-main">
+    <div class="gs-top">
+      <section class="gs-hero-card">
+        <h1 class="gs-hero-title">GANGSQUAD</h1>
+        <div class="gs-badge-row">
+          <span class="gs-badge">Scryde x50 · Топ-клан Биг Вар · Набор открыт</span>
+        </div>
+        <p class="gs-sub">
+          Организованный клан с праймом <b>19:30–23:00 МСК</b>, живым общением в Mumble и обязательным участием в осадах и эпиках.
+          Ходим на всех эпиков и все осады замков. Помогаем новичкам и ценим командную игру.
+        </p>
+        <div class="gs-pills">
+          <span class="gs-pill">Клан <b>11 лвл</b></span>
+          <span class="gs-pill">КХ <b>5 лвл (макс)</b></span>
+          <span class="gs-pill">Скиллы <b>фулл</b></span>
+          <span class="gs-pill">Замок <b>есть</b></span>
+          <span class="gs-pill">Налог <b>0%</b></span>
+          <span class="gs-pill">Эпики <b>все</b></span>
+          <span class="gs-pill">Осады <b>все</b></span>
+        </div>
+        <div class="gs-cta">
+          <button class="btn btn-primary" onclick="openApplyModal('Общая заявка')">📩 Быстрая заявка</button>
+          <a href="#bonuses" class="btn">🎁 Бонусы для КП</a>
+          <a href="#about" class="btn">🛡️ О клане</a>
+        </div>
+      </section>
+
+      <div class="gs-hero-picture">
+        <img src="hero-bg.jpg" alt="GangSquad">
+      </div>
+    </div>
+
+    <div class="gs-info-row">
+      <div class="gs-info-card">
+        <h3>🛡️ Клан-инфо</h3>
+        <p>Клан <b>11 уровня</b>, клан-холл <b>5 уровня (максимум)</b>, все клан-скиллы открыты. Есть замок, налог <b>0%</b>.</p>
+      </div>
+      <div class="gs-info-card">
+        <h3>⚔️ Биг Вар</h3>
+        <p>Топ-клан на Биг Варе. Всегда собираемся полным составом, играем слаженно и держим инициативу.</p>
+      </div>
+    </div>
+
+    <!-- QUIZ -->
+    <div class="gs-quiz-grid" id="join">
+      <div class="hero-quiz-card" role="button" tabindex="0" onclick="startQuiz('solo')">
+        <span class="icon">🗡️</span>
+        <div class="card-text"><h3>Я один (Соло)</h3><p>Ищу свой КП и хочу играть в сильной команде.</p></div>
+        <span class="action-text">Пройти тест →</span>
+      </div>
+      <div class="hero-quiz-card" role="button" tabindex="0" onclick="startQuiz('mini')">
+        <span class="icon">👥</span>
+        <div class="card-text"><h3>Нас 2–5 (Мини-группа)</h3><p>Мы друзья и хотим вступить вместе.</p></div>
+        <span class="action-text">Пройти тест →</span>
+      </div>
+      <div class="hero-quiz-card" role="button" tabindex="0" onclick="startQuiz('full')">
+        <span class="icon">🛡️</span>
+        <div class="card-text"><h3>Нас 6+ (Фулл-пак)</h3><p>У нас сформированный пак, хотим влиться в клан.</p></div>
+        <span class="action-text">Пройти тест →</span>
+      </div>
+    </div>
+
+    <div class="gs-mumble" id="mumble">
+      <div class="gs-mumble-info">
+        <strong>🎙️ Mumble</strong>
+        <span>Адрес: <code id="mumble-host"></code></span>
+        <span>Порт: <code id="mumble-port"></code></span>
+        <span>Пароль: <span id="mumble-pass"></span></span>
+      </div>
+      <div class="gs-mumble-actions" id="mumble-actions"></div>
+    </div>
+
+    <div class="gs-stats">
+      <div class="hero-stat-tile"><div class="num" id="stat-players">0</div><div class="lbl">Игроков в клане</div></div>
+      <div class="hero-stat-tile"><div class="num" id="stat-parties">0</div><div class="lbl">Паков (КП)</div></div>
+      <div class="hero-stat-tile"><div class="num small" id="stat-next-num">—</div><div class="lbl" id="stat-next-lbl">Ближайшее событие</div></div>
+    </div>
+
+    <div class="quiz-container" id="quiz-container">
+      <div class="quiz-step" id="quiz-step-solo-class">
+        <h3>Шаг 2: Твой класс</h3>
+        <div class="quiz-input-group">
+          <select id="solo-class"><option value="">Выберите класс...</option></select>
+        </div>
+        <div class="quiz-nav">
+          <button class="btn btn-small" onclick="closeQuiz()">Отмена</button>
+          <button class="btn btn-primary" onclick="quizSoloNext()">Далее →</button>
+        </div>
+      </div>
+
+      <div class="quiz-step" id="quiz-step-mini-count">
+        <h3>Сколько вас человек?</h3>
+        <div class="quiz-options" style="grid-template-columns: repeat(4, 1fr);">
+          <div class="quiz-option" onclick="setMiniCount(2)">2</div>
+          <div class="quiz-option" onclick="setMiniCount(3)">3</div>
+          <div class="quiz-option" onclick="setMiniCount(4)">4</div>
+          <div class="quiz-option" onclick="setMiniCount(5)">5</div>
+        </div>
+        <div class="quiz-nav"><button class="btn btn-small" onclick="closeQuiz()">Отмена</button></div>
+      </div>
+
+      <div class="quiz-step" id="quiz-step-mini-classes">
+        <h3>Укажите классы игроков</h3>
+        <div id="mini-players-container"></div>
+        <div class="quiz-nav">
+          <button class="btn btn-small" onclick="showStep('quiz-step-mini-count')">← Назад</button>
+          <button class="btn btn-primary" onclick="quizMiniNext()">Далее →</button>
+        </div>
+      </div>
+
+      <div class="quiz-step" id="quiz-step-full-type">
+        <h3>Какой у вас пак?</h3>
+        <div class="quiz-options" style="grid-template-columns: 1fr 1fr;">
+          <div class="quiz-option" onclick="setFullType('Пак Стопарей')">🛡️ Пак Стопарей</div>
+          <div class="quiz-option" onclick="setFullType('Пак ДД')">⚔️ Пак ДД</div>
+          <div class="quiz-option" onclick="setFullType('Пак Камаэлей')">🌀 Пак Камаэлей</div>
+          <div class="quiz-option" onclick="setFullType('Пак Анакимов')">🐾 Пак Анакимов</div>
+          <div class="quiz-option" onclick="setFullType('Пак Бардов/саппортов')">🎵 Пак Бардов/саппортов</div>
+          <div class="quiz-option" onclick="setFullType('Микс (универсальный)')">🎯 Микс (универсальный)</div>
+        </div>
+        <div class="quiz-nav"><button class="btn btn-small" onclick="closeQuiz()">Отмена</button></div>
+      </div>
+
+      <div class="quiz-step" id="quiz-step-full-comp">
+        <h3>Состав пака</h3>
+        <div class="party-builder-grid" id="party-builder-grid"></div>
+        <div class="quiz-nav">
+          <button class="btn btn-small" onclick="showStep('quiz-step-full-type')">← Назад</button>
+          <button class="btn btn-primary" onclick="quizFullCompNext()">Далее →</button>
+        </div>
+      </div>
+
+      <div class="quiz-step" id="quiz-step-online">
+        <h3>Ваш прайм-тайм</h3>
+        <div class="quiz-options">
+          <div class="quiz-option" onclick="quizNextOnline('Днём')">☀️ Днём</div>
+          <div class="quiz-option" onclick="quizNextOnline('Вечером (19:30-23:00)')">🌙 Вечером (19:30-23:00)</div>
+          <div class="quiz-option" onclick="quizNextOnline('Ночью')">🦉 Ночью</div>
+        </div>
+        <div class="quiz-nav">
+          <button class="btn btn-small" onclick="quizBackToPrev()">← Назад</button>
+          <button class="btn btn-small" onclick="closeQuiz()">Отмена</button>
+        </div>
+      </div>
+
+      <div class="quiz-step" id="quiz-step-final">
+        <div class="quiz-result">
+          <h3>Отлично! Остался последний шаг.</h3>
+          <p style="color: var(--muted); margin-bottom: 15px;">Выбери пак и введи свой ник в игре (или ники, если вас несколько).</p>
+          <div class="quiz-input-group">
+            <label for="quiz-party-select">Выберите пак</label>
+            <select id="quiz-party-select"><option value="">Выберите пак...</option></select>
+          </div>
+          <div class="quiz-input-group">
+            <label for="quiz-nick">Твой ник в игре</label>
+            <input type="text" id="quiz-nick" placeholder="Твой ник в игре...">
+          </div>
+          <button class="btn btn-primary" style="width: 100%;" onclick="finishQuiz()">📩 Отправить заявку</button>
+          <div class="quiz-nav" style="margin-top: 15px;"><button class="btn btn-small" onclick="showStep('quiz-step-online')">← Назад</button></div>
+        </div>
+      </div>
+    </div>
+  </main>
 </div>
 
+<main>
+  <section id="about" class="gs-section">
+    <div class="gs-inner">
+      <h2>🛡️ О клане GangSquad</h2>
+      <p class="gs-lead">Мы — активный топ-клан на Scryde x50. Держим Биг Вар, закрываем всех эпиков и все осады замков. Внутри — дисциплина, живое общение в Mumble и поддержка новичков.</p>
+      <div class="gs-features">
+        <div class="gs-feature"><h3>🏰 Клан 11 уровня</h3><p>Прокачанный клан, <b>клан-холл 5 уровня (максимум)</b>, все клановые скиллы открыты.</p></div>
+        <div class="gs-feature"><h3>🏯 Замок и налог 0%</h3><p>У клана есть замок. <b>Налог 0%</b> — весь фарм и доходы остаются у игроков и паков.</p></div>
+        <div class="gs-feature"><h3>⚔️ Биг Вар</h3><p>Топ-клан на Биг Варе. Всегда собираемся полным составом, играем слаженно и держим инициативу.</p></div>
+        <div class="gs-feature"><h3>🐉 Все эпики и осады</h3><p>Ходим на <b>всех эпических боссов</b> и <b>все осады замков</b>. Прайм: <b>19:30–23:00 ± МСК</b>.</p></div>
+        <div class="gs-feature"><h3>🎙️ Mumble и дисциплина</h3><p>Сбор в Mumble за <b>15–20 минут</b> до КМа. Координация, тактика, адекватный коллектив.</p></div>
+        <div class="gs-feature"><h3>🚀 Помощь новичкам</h3><p>Буст, подсказки по билдам, прокачка, экипировка и ввод в коллектив. Своих не бросаем.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="bonuses" class="gs-section alt">
+    <div class="gs-inner">
+      <h2>🎁 Бонусы для каждого КП</h2>
+      <p class="gs-lead">Если вступаешь в GangSquad — ты и твой пак получаете:</p>
+      <div class="gs-two-col">
+        <div class="gs-feature">
+          <h3>Что даём пакам и игрокам</h3>
+          <ul class="gs-list">
+            <li>Бонусы за участие в клановых мероприятиях (КМ, эпики, осады).</li>
+            <li>Система распределения дохода клана между паками.</li>
+            <li>Возможность стать хиро (сейчас в разработке, ищем мотивированных).</li>
+            <li>Замок клана + <b>налог 0%</b>.</li>
+            <li>Прокачанные клановые скиллы (фулл).</li>
+            <li>Клан-холл 5 уровня (максимальный).</li>
+            <li>Буст и помощь новичкам.</li>
+          </ul>
+          <div class="gs-tags">
+            <span class="gs-tag">💰 Доход между паками</span>
+            <span class="gs-tag">👑 Хиро</span>
+            <span class="gs-tag">🏰 Замок</span>
+            <span class="gs-tag">⚡ Фулл скиллы</span>
+            <span class="gs-tag">🏯 КХ 5 лвл</span>
+            <span class="gs-tag">🚀 Буст новичкам</span>
+          </div>
+        </div>
+        <div class="gs-feature">
+          <h3>Чем отличаемся и эмоции</h3>
+          <ul class="gs-list">
+            <li>Контент клана: делаем ролики и публикуем там, где играет Scryde.</li>
+            <li>Участие в жизни сервера: x100, x50, турниры, олимпиада — показываем, что клан живой.</li>
+            <li>Регулярный сбор зерга, чтобы под нашей «птицей» всегда бегало 100+ человек.</li>
+            <li>Прайм <b>19:30–23:00 ± МСК</b>, вход в Mumble за 15–20 минут до КМа.</li>
+            <li>Живое общение, мемы, движ и поддержка внутри коллектива.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="traffic" class="gs-section">
+    <div class="gs-inner">
+      <h2>🌐 Откуда к нам приходят игроки</h2>
+      <p class="gs-lead">Мы системно работаем с трафиком и привлекаем новых игроков в клан:</p>
+      <div class="gs-features">
+        <div class="gs-feature"><h3>📱 Социальные сети</h3><p>Регулярный контент, анонсы, ролики и активность в соцсетях.</p></div>
+        <div class="gs-feature"><h3>🎥 Блогеры</h3><p>Работаем с блогерами и медийными игроками вокруг Scryde.</p></div>
+        <div class="gs-feature"><h3>💬 Форумы</h3><p>Присутствие на форумах и площадках сообщества, живой фидбэк.</p></div>
+        <div class="gs-feature"><h3>🎮 Сама игра</h3><p>Активность в игре, осады, эпики, Биг Вар и постоянный набор.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="wall-of-fame" class="gs-section alt">
+    <div class="gs-inner">
+      <h2>🏆 Стена славы (последние ачивки)</h2>
+      <div class="wall-of-fame" id="wall-of-fame-list"><p class="empty-msg">Загрузка...</p></div>
+    </div>
+  </section>
+
+  <section id="activity" class="gs-section">
+    <div class="gs-inner">
+      <h2>⚡ Лента активности</h2>
+      <div class="activity-feed" id="activity-feed"><p class="empty-msg">Загрузка...</p></div>
+    </div>
+  </section>
+
+  <section id="top-km" class="gs-section alt">
+    <div class="gs-inner">
+      <h2>🏆 Лучшие бойцы (Топ-3 по КМ)</h2>
+      <div class="top-km-grid" id="top-km-grid"><p class="empty-msg">Загрузка...</p></div>
+    </div>
+  </section>
+
+  <section id="parties" class="gs-section">
+    <div class="gs-inner">
+      <h2>Составы паков (КП)</h2>
+      <p class="gs-lead">Сформированные паки клана. Подайте заявку в любой из них или найдите игрока.</p>
+      <div class="search-bar-container">
+        <input type="text" id="party-search" placeholder="🔍 Поиск по нику игрока или названию пака...">
+        <button class="btn btn-primary" onclick="toggleView()" id="view-toggle-btn">👥 Показать свободных агентов</button>
+      </div>
+      <div class="party-filter-tabs" id="party-filter-tabs"></div>
+      <div id="parties-list" class="party-grid"></div>
+      <div id="free-agents-container" class="hidden" style="margin-top: 1rem;">
+        <h3 style="margin-bottom: 1rem;">Свободные агенты (без пака)</h3>
+        <div id="free-agents-list" class="free-agents-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="gallery" class="gs-section alt">
+    <div class="gs-inner">
+      <h2>📸 Наша галерея</h2>
+      <p class="gs-lead">Яркие моменты из жизни клана: осады, замесы и убийства эпиков.</p>
+      <div id="public-gallery"></div>
+      <button class="btn btn-small" id="show-all-gallery-btn" style="margin-top: 15px; display: none;" onclick="loadAllGallery()">Показать все фото</button>
+    </div>
+  </section>
+
+  <section id="telegram" class="gs-section">
+    <div class="gs-inner">
+      <h2>Наш Telegram</h2>
+      <p class="gs-lead">Подписывайся, чтобы быть в курсе всех новостей и набора.</p>
+      <div class="tg-links">
+        <a href="https://t.me/GSrecruit" target="_blank" rel="noopener noreferrer" class="btn btn-primary">📢 Группа набора</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="gs-footer">
+  <span>© <span id="year"></span> GANGSQUAD · Scryde x50</span>
+  <span>Прайм 19:30–23:00 МСК · Сбор в Mumble за 15–20 минут</span>
+</footer>
+
+<!-- LIGHTBOX -->
 <div id="lightbox">
   <button class="lb-close" onclick="closeLightbox()">&times;</button>
   <img src="" alt="" id="lb-img">
@@ -199,6 +533,7 @@
 
 <button id="back-to-top" onclick="window.scrollTo({top:0, behavior:'smooth'})" title="Наверх" aria-label="Наверх">↑</button>
 
+<!-- AUTH MODAL -->
 <div class="modal-overlay" id="authModal">
   <div class="modal-box" style="max-width: 400px;">
     <button class="modal-close" onclick="closeAuth()" aria-label="Закрыть">&times;</button>
@@ -210,15 +545,7 @@
       <input type="password" id="login-pass" placeholder="Пароль" autocomplete="current-password">
       <button onclick="doLogin()" id="login-btn" class="btn btn-primary" style="width: 100%;">Войти</button>
       <div style="text-align: center; margin: 15px 0; color: var(--muted); font-size: 0.85rem;">или</div>
-      <button onclick="signInWithGoogle()" class="btn" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; background: #fff; color: #000;">
-        <svg width="18" height="18" viewBox="0 0 18 18">
-          <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"></path>
-          <path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"></path>
-          <path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"></path>
-          <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"></path>
-        </svg>
-        Войти через Google
-      </button>
+      <button onclick="signInWithGoogle()" class="btn" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; background: #fff; color: #000;">Войти через Google</button>
       <div class="auth-switch">Нет аккаунта? <a onclick="switchAuth('register')">Регистрация</a></div>
     </div>
     <div id="register-form" class="hidden">
@@ -229,293 +556,28 @@
       <input type="password" id="reg-pass" placeholder="Придумайте пароль" autocomplete="new-password">
       <button onclick="doRegister()" id="reg-btn" class="btn btn-primary" style="width: 100%;">Зарегистрироваться</button>
       <div style="text-align: center; margin: 15px 0; color: var(--muted); font-size: 0.85rem;">или</div>
-      <button onclick="signInWithGoogle()" class="btn" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; background: #fff; color: #000;">
-        <svg width="18" height="18" viewBox="0 0 18 18">
-          <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"></path>
-          <path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"></path>
-          <path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"></path>
-          <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"></path>
-        </svg>
-        Зарегистрироваться через Google
-      </button>
+      <button onclick="signInWithGoogle()" class="btn" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; background: #fff; color: #000;">Зарегистрироваться через Google</button>
       <div class="auth-switch">Уже есть аккаунт? <a onclick="switchAuth('login')">Войти</a></div>
     </div>
   </div>
 </div>
 
-<main>
-  <section id="hero">
-    <div class="hero-inner">
-      <h1 class="hero-title">GANGSQUAD</h1>
-      <div class="hero-server-badge">Scryde x50 · Активный клан · Набор открыт</div>
-      <p class="hero-sub">Организованный клан с чётким праймом, живым общением в Mumble и обязательным участием в осадах и эпиках. Помогаем новичкам и ценим командную игру.</p>
-
-      <div class="hero-top-actions">
-        <button class="btn btn-primary btn-glow" onclick="openApplyModal('Общая заявка')">📩 Быстрая заявка</button>
-        <a href="#epics" class="btn btn-primary btn-glow">⏱️ Таймеры эпиков</a>
-      </div>
-
-      <div class="hero-quiz-grid" id="join">
-        <div class="hero-quiz-card" role="button" tabindex="0" onclick="startQuiz('solo')">
-          <span class="icon">🗡️</span>
-          <div class="card-text"><h3>Я один (Соло)</h3><p>Ищу свой КП и хочу играть в сильной команде.</p></div>
-          <span class="action-text">Пройти тест →</span>
-        </div>
-        <div class="hero-quiz-card" role="button" tabindex="0" onclick="startQuiz('mini')">
-          <span class="icon">👥</span>
-          <div class="card-text"><h3>Нас 2–5 (Мини-группа)</h3><p>Мы друзья и хотим вступить вместе.</p></div>
-          <span class="action-text">Пройти тест →</span>
-        </div>
-        <div class="hero-quiz-card" role="button" tabindex="0" onclick="startQuiz('full')">
-          <span class="icon">🛡️</span>
-          <div class="card-text"><h3>Нас 6+ (Фулл-пак)</h3><p>У нас сформированный пак, хотим влиться в клан.</p></div>
-          <span class="action-text">Пройти тест →</span>
-        </div>
-      </div>
-
-      <div class="hero-mumble" id="mumble">
-        <div class="hero-mumble-info">
-          <strong>🎙️ Mumble</strong>
-          <span>Адрес: <code id="mumble-host"></code></span>
-          <span>Порт: <code id="mumble-port"></code></span>
-          <span>Пароль: <span id="mumble-pass"></span></span>
-        </div>
-        <div class="hero-mumble-actions" id="mumble-actions"></div>
-      </div>
-
-      <div class="hero-stats">
-        <div class="hero-stat-tile"><div class="num" id="stat-players">0</div><div class="lbl">Игроков в клане</div></div>
-        <div class="hero-stat-tile"><div class="num" id="stat-parties">0</div><div class="lbl">Паков (КП)</div></div>
-        <div class="hero-stat-tile"><div class="num small" id="stat-next-num">—</div><div class="lbl" id="stat-next-lbl">Ближайшее событие</div></div>
-      </div>
-
-      <div class="quiz-container" id="quiz-container">
-        <div class="quiz-step" id="quiz-step-solo-class">
-          <h3>Шаг 2: Твой класс</h3>
-          <div class="quiz-input-group">
-            <select id="solo-class">
-              <option value="">Выберите класс...</option>
-              <optgroup label="🛡️ Танки / Рыцари"><option value="Paladin">🛡️ Paladin</option><option value="Dark Avenger">🛡️ Dark Avenger</option><option value="Temple Knight">🛡️ Temple Knight</option><option value="Shillien Knight">🛡️ Shillien Knight</option><option value="Phoenix Knight">🛡️ Phoenix Knight</option><option value="Hell Knight">🛡️ Hell Knight</option><option value="Eva's Templar">🛡️ Eva's Templar</option><option value="Shillien Templar">🛡️ Shillien Templar</option></optgroup>
-              <optgroup label="⚔️ Воины"><option value="Gladiator">⚔️ Gladiator</option><option value="Warlord">⚔️ Warlord</option><option value="Destroyer">⚔️ Destroyer</option><option value="Tyrant">⚔️ Tyrant</option><option value="Duelist">⚔️ Duelist</option><option value="Dreadnought">⚔️ Dreadnought</option><option value="Titan">⚔️ Titan</option><option value="Grand Khavatari">⚔️ Grand Khavatari</option></optgroup>
-              <optgroup label="🗡️ Дагеры"><option value="Treasure Hunter">🗡️ Treasure Hunter</option><option value="Plains Walker">🗡️ Plains Walker</option><option value="Abyss Walker">🗡️ Abyss Walker</option><option value="Adventurer">🗡️ Adventurer</option><option value="Wind Rider">🗡️ Wind Rider</option><option value="Ghost Hunter">🗡️ Ghost Hunter</option></optgroup>
-              <optgroup label="🏹 Лучники"><option value="Hawkeye">🏹 Hawkeye</option><option value="Silver Ranger">🏹 Silver Ranger</option><option value="Phantom Ranger">🏹 Phantom Ranger</option><option value="Sagittarius">🏹 Sagittarius</option><option value="Moonlight Sentinel">🏹 Moonlight Sentinel</option><option value="Ghost Sentinel">🏹 Ghost Sentinel</option></optgroup>
-              <optgroup label="🪄 Маги"><option value="Sorcerer">🪄 Sorcerer</option><option value="Necromancer">🪄 Necromancer</option><option value="Spellsinger">🪄 Spellsinger</option><option value="Spellhowler">🪄 Spellhowler</option><option value="Archmage">🪄 Archmage</option><option value="Soultaker">🪄 Soultaker</option><option value="Mystic Muse">🪄 Mystic Muse</option><option value="Storm Screamer">🪄 Storm Screamer</option></optgroup>
-              <optgroup label="🐾 Призыватели"><option value="Warlock">🐾 Warlock</option><option value="Elemental Summoner">🐾 Elemental Summoner</option><option value="Phantom Summoner">🐾 Phantom Summoner</option><option value="Arcana Lord">🐾 Arcana Lord</option><option value="Elemental Master">🐾 Elemental Master</option><option value="Spectral Master">🐾 Spectral Master</option><option value="Anakim">🐾 Анаким</option></optgroup>
-              <optgroup label="✨ Хилы"><option value="Bishop">✨ Bishop</option><option value="Prophet">✨ Prophet</option><option value="Elven Elder">✨ Elven Elder</option><option value="Shillien Elder">✨ Shillien Elder</option><option value="Cardinal">✨ Cardinal</option><option value="Hierophant">✨ Hierophant</option><option value="Eva's Saint">✨ Eva's Saint</option><option value="Shillien Saint">✨ Shillien Saint</option></optgroup>
-              <optgroup label="🎵 Барды"><option value="Swordsinger">🎵 Swordsinger</option><option value="Bladedancer">🎵 Bladedancer</option><option value="Sword Muse">🎵 Sword Muse</option><option value="Spectral Dancer">🎵 Spectral Dancer</option></optgroup>
-              <optgroup label="🔥 Орки"><option value="Overlord">🔥 Overlord</option><option value="Warcryer">🔥 Warcryer</option><option value="Dominator">🔥 Dominator</option><option value="Doomcryer">🔥 Doomcryer</option></optgroup>
-              <optgroup label="⚒️ Гномы"><option value="Bounty Hunter">⚒️ Bounty Hunter</option><option value="Warsmith">⚒️ Warsmith</option><option value="Fortune Seeker">⚒️ Fortune Seeker</option><option value="Maestro">⚒️ Maestro</option></optgroup>
-              <optgroup label="🌀 Камаэли"><option value="Berserker">🌀 Berserker</option><option value="Soul Breaker">🌀 Soul Breaker</option><option value="Arbalester">🌀 Arbalester</option><option value="Inspector">🌀 Inspector</option><option value="Doombringer">🌀 Doombringer</option><option value="Soul Hound">🌀 Soul Hound</option><option value="Trickster">🌀 Trickster</option><option value="Judicator">🌀 Judicator</option></optgroup>
-            </select>
-          </div>
-          <div class="quiz-nav">
-            <button class="btn btn-small" onclick="closeQuiz()">Отмена</button>
-            <button class="btn btn-primary" onclick="quizSoloNext()">Далее →</button>
-          </div>
-        </div>
-
-        <div class="quiz-step" id="quiz-step-mini-count">
-          <h3>Сколько вас человек?</h3>
-          <div class="quiz-options" style="grid-template-columns: repeat(4, 1fr);">
-            <div class="quiz-option" onclick="setMiniCount(2)">2</div>
-            <div class="quiz-option" onclick="setMiniCount(3)">3</div>
-            <div class="quiz-option" onclick="setMiniCount(4)">4</div>
-            <div class="quiz-option" onclick="setMiniCount(5)">5</div>
-          </div>
-          <div class="quiz-nav">
-            <button class="btn btn-small" onclick="closeQuiz()">Отмена</button>
-          </div>
-        </div>
-
-        <div class="quiz-step" id="quiz-step-mini-classes">
-          <h3>Укажите классы игроков</h3>
-          <div id="mini-players-container"></div>
-          <div class="quiz-nav">
-            <button class="btn btn-small" onclick="showStep('quiz-step-mini-count')">← Назад</button>
-            <button class="btn btn-primary" onclick="quizMiniNext()">Далее →</button>
-          </div>
-        </div>
-
-        <div class="quiz-step" id="quiz-step-full-type">
-          <h3>Какой у вас пак?</h3>
-          <div class="quiz-options" style="grid-template-columns: 1fr 1fr;">
-            <div class="quiz-option" onclick="setFullType('Пак Стопарей')">🛡️ Пак Стопарей</div>
-            <div class="quiz-option" onclick="setFullType('Пак ДД')">⚔️ Пак ДД</div>
-            <div class="quiz-option" onclick="setFullType('Пак Камаэлей')">🌀 Пак Камаэлей</div>
-            <div class="quiz-option" onclick="setFullType('Пак Анакимов')">🐾 Пак Анакимов</div>
-            <div class="quiz-option" onclick="setFullType('Пак Бардов/саппортов')">🎵 Пак Бардов/саппортов</div>
-            <div class="quiz-option" onclick="setFullType('Микс (универсальный)')">🎯 Микс (универсальный)</div>
-          </div>
-          <div class="quiz-nav">
-            <button class="btn btn-small" onclick="closeQuiz()">Отмена</button>
-          </div>
-        </div>
-
-        <div class="quiz-step" id="quiz-step-full-comp">
-          <h3>Состав пака</h3>
-          <div class="party-builder-grid" id="party-builder-grid"></div>
-          <div class="quiz-nav">
-            <button class="btn btn-small" onclick="showStep('quiz-step-full-type')">← Назад</button>
-            <button class="btn btn-primary" onclick="quizFullCompNext()">Далее →</button>
-          </div>
-        </div>
-
-        <div class="quiz-step" id="quiz-step-online">
-          <h3>Ваш прайм-тайм</h3>
-          <div class="quiz-options">
-            <div class="quiz-option" onclick="quizNextOnline('Днём')">☀️ Днём</div>
-            <div class="quiz-option" onclick="quizNextOnline('Вечером (20:00-23:00)')">🌙 Вечером (20:00-23:00)</div>
-            <div class="quiz-option" onclick="quizNextOnline('Ночью')">🦉 Ночью</div>
-          </div>
-          <div class="quiz-nav">
-            <button class="btn btn-small" onclick="quizBackToPrev()">← Назад</button>
-            <button class="btn btn-small" onclick="closeQuiz()">Отмена</button>
-          </div>
-        </div>
-
-        <div class="quiz-step" id="quiz-step-final">
-          <div class="quiz-result">
-            <h3>Отлично! Остался последний шаг.</h3>
-            <p style="color: var(--muted); margin-bottom: 15px;">Выбери пак и введи свой ник в игре (или ники, если вас несколько).</p>
-            <div class="quiz-input-group">
-              <label for="quiz-party-select">Выберите пак</label>
-              <select id="quiz-party-select">
-                <option value="">Выберите пак...</option>
-              </select>
-            </div>
-            <div class="quiz-input-group">
-              <label for="quiz-nick">Твой ник в игре</label>
-              <input type="text" id="quiz-nick" placeholder="Твой ник в игре...">
-            </div>
-            <button class="btn btn-primary" style="width: 100%;" onclick="finishQuiz()">📩 Отправить заявку</button>
-            <div class="quiz-nav" style="margin-top: 15px;"><button class="btn btn-small" onclick="showStep('quiz-step-online')">← Назад</button></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="wall-of-fame" class="container">
-    <h2>🏆 Стена славы (последние ачивки)</h2>
-    <div class="wall-of-fame" id="wall-of-fame-list">
-      <p class="empty-msg">Загрузка...</p>
-    </div>
-  </section>
-
-  <section id="activity" class="container">
-    <h2>⚡ Лента активности</h2>
-    <div class="activity-feed" id="activity-feed">
-      <p class="empty-msg">Загрузка...</p>
-    </div>
-  </section>
-
-  <section id="top-km" class="container">
-    <h2>🏆 Лучшие бойцы (Топ-3 по КМ)</h2>
-    <div class="top-km-grid" id="top-km-grid">
-      <p class="empty-msg">Загрузка...</p>
-    </div>
-  </section>
-
-  <section id="about" class="container">
-    <h2>О клане</h2>
-    <div class="grid">
-      <div class="card"><h3>🤝 Помощь и развитие</h3><p>Поможем с освоением игры, подскажем по билдам, прокачке твинов и экипировке.</p></div>
-      <div class="card"><h3>⚔️ PvE и PvP</h3><p>Совместные походы на эпических боссов, фарм инстансов, Олимпиада и стычки за споты.</p></div>
-      <div class="card"><h3>🏰 Осады и КМы</h3><p>Обязательное участие в осадах замков, захвате КХ, эпиках и клановых мероприятиях (КМ).</p></div>
-      <div class="card"><h3>🎙️ Живое общение</h3><p>Организованный Mumble для координации на праймах, адекватный коллектив и взаимовыручка.</p></div>
-    </div>
-  </section>
-
-  <section id="epics" class="container">
-    <h2>Расписание боссов (МСК, GMT+3)</h2>
-    <p class="lead" style="margin-bottom: 0.6rem;">Таймеры обновляются автоматически. Босс считается живым 30 минут после респауна, затем становится убитым.</p>
-    <div class="legend">
-      <span><b style="color: var(--accent);">● ЖИВ</b> — босс сейчас на споте</span>
-      <span><b style="color: var(--warn);">● СКОРО</b> — респаун меньше чем через 30 минут</span>
-      <span><b style="color: #ff5a5a;">● УБИТ</b> — ждём респауна</span>
-    </div>
-    <div class="boss-columns">
-      <div>
-        <div class="boss-column-title">🐉 Эпические боссы</div>
-        <div class="table-container">
-          <table>
-            <thead><tr><th>Фото</th><th>Босс</th><th>Ур.</th><th>День</th><th>Респаун</th><th>Статус</th><th>Таймер</th></tr></thead>
-            <tbody id="boss-timer-body"></tbody>
-          </table>
-        </div>
-      </div>
-      <div>
-        <div class="boss-column-title daily">🦎 Ежедневные боссы</div>
-        <div class="table-container">
-          <table>
-            <thead><tr><th>Фото</th><th>Босс</th><th>Ур.</th><th>День</th><th>Респаун</th><th>Статус</th><th>Таймер</th></tr></thead>
-            <tbody id="daily-boss-timer-body"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="parties" class="container">
-    <h2>Составы паков (КП)</h2>
-    <p class="lead">Сформированные паки клана. Подайте заявку в любой из них или найдите игрока.</p>
-    <div class="search-bar-container">
-      <input type="text" id="party-search" placeholder="🔍 Поиск по нику игрока или названию пака...">
-      <button class="btn btn-primary" onclick="toggleView()" id="view-toggle-btn">👥 Показать свободных агентов</button>
-    </div>
-    <div class="party-filter-tabs" id="party-filter-tabs"></div>
-    <div id="parties-list" class="party-grid"></div>
-    <div id="free-agents-container" class="hidden" style="margin-top: 1rem;">
-      <h3 style="margin-bottom: 1rem;">Свободные агенты (без пака)</h3>
-      <div id="free-agents-list" class="free-agents-list"></div>
-    </div>
-  </section>
-
-  <section id="gallery" class="container">
-    <h2>📸 Наша галерея</h2>
-    <p class="lead">Яркие моменты из жизни клана: осады, замесы и убийства эпиков.</p>
-    <div id="public-gallery"></div>
-    <button class="btn btn-small" id="show-all-gallery-btn" style="margin-top: 15px; display: none;" onclick="loadAllGallery()">Показать все фото</button>
-  </section>
-
-  <section id="telegram" class="container tg-block">
-    <h2>Наш Telegram</h2>
-    <p class="lead">Подписывайся, чтобы быть в курсе всех новостей.</p>
-    <div class="tg-links">
-      <a href="https://t.me/GSrecruit" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="font-size: 1rem; padding: 14px 28px;">📢 Группа набора</a>
-    </div>
-  </section>
-</main>
-
+<!-- APPLY MODAL -->
 <div class="modal-overlay" id="applyPartyModal">
   <div class="modal-box">
     <button class="modal-close" onclick="closeApplyModal()" aria-label="Закрыть">&times;</button>
     <div class="modal-title">📩 Заявка в пак</div>
     <div class="modal-subtitle" id="apply-party-name">Название пака</div>
     <label for="apply-party-select">Выберите пак</label>
-    <select id="apply-party-select" style="width: 100%; padding: 12px; background: rgba(0,0,0,0.3); border: 1px solid var(--border); color: var(--text); border-radius: 6px; margin-bottom: 15px;">
-      <option value="">Выберите пак...</option>
-    </select>
+    <select id="apply-party-select"><option value="">Выберите пак...</option></select>
     <label for="apply-nick">Ник в игре</label>
     <input type="text" id="apply-nick" placeholder="Введите ваш ник...">
     <label for="apply-class">Класс</label>
-    <select id="apply-class" style="width: 100%; padding: 12px; background: rgba(0,0,0,0.3); border: 1px solid var(--border); color: var(--text); border-radius: 6px; margin-bottom: 15px;">
-      <option value="">Выберите класс...</option>
-      <optgroup label="🛡️ Танки / Рыцари"><option value="Paladin">🛡️ Paladin</option><option value="Dark Avenger">🛡️ Dark Avenger</option><option value="Temple Knight">🛡️ Temple Knight</option><option value="Shillien Knight">🛡️ Shillien Knight</option><option value="Phoenix Knight">🛡️ Phoenix Knight</option><option value="Hell Knight">🛡️ Hell Knight</option><option value="Eva's Templar">🛡️ Eva's Templar</option><option value="Shillien Templar">🛡️ Shillien Templar</option></optgroup>
-      <optgroup label="⚔️ Воины"><option value="Gladiator">⚔️ Gladiator</option><option value="Warlord">⚔️ Warlord</option><option value="Destroyer">⚔️ Destroyer</option><option value="Tyrant">⚔️ Tyrant</option><option value="Duelist">⚔️ Duelist</option><option value="Dreadnought">⚔️ Dreadnought</option><option value="Titan">⚔️ Titan</option><option value="Grand Khavatari">⚔️ Grand Khavatari</option></optgroup>
-      <optgroup label="🗡️ Дагеры"><option value="Treasure Hunter">🗡️ Treasure Hunter</option><option value="Plains Walker">🗡️ Plains Walker</option><option value="Abyss Walker">🗡️ Abyss Walker</option><option value="Adventurer">🗡️ Adventurer</option><option value="Wind Rider">🗡️ Wind Rider</option><option value="Ghost Hunter">🗡️ Ghost Hunter</option></optgroup>
-      <optgroup label="🏹 Лучники"><option value="Hawkeye">🏹 Hawkeye</option><option value="Silver Ranger">🏹 Silver Ranger</option><option value="Phantom Ranger">🏹 Phantom Ranger</option><option value="Sagittarius">🏹 Sagittarius</option><option value="Moonlight Sentinel">🏹 Moonlight Sentinel</option><option value="Ghost Sentinel">🏹 Ghost Sentinel</option></optgroup>
-      <optgroup label="🪄 Маги"><option value="Sorcerer">🪄 Sorcerer</option><option value="Necromancer">🪄 Necromancer</option><option value="Spellsinger">🪄 Spellsinger</option><option value="Spellhowler">🪄 Spellhowler</option><option value="Archmage">🪄 Archmage</option><option value="Soultaker">🪄 Soultaker</option><option value="Mystic Muse">🪄 Mystic Muse</option><option value="Storm Screamer">🪄 Storm Screamer</option></optgroup>
-      <optgroup label="🐾 Призыватели"><option value="Warlock">🐾 Warlock</option><option value="Elemental Summoner">🐾 Elemental Summoner</option><option value="Phantom Summoner">🐾 Phantom Summoner</option><option value="Arcana Lord">🐾 Arcana Lord</option><option value="Elemental Master">🐾 Elemental Master</option><option value="Spectral Master">🐾 Spectral Master</option><option value="Anakim">🐾 Анаким</option></optgroup>
-      <optgroup label="✨ Хилы"><option value="Bishop">✨ Bishop</option><option value="Prophet">✨ Prophet</option><option value="Elven Elder">✨ Elven Elder</option><option value="Shillien Elder">✨ Shillien Elder</option><option value="Cardinal">✨ Cardinal</option><option value="Hierophant">✨ Hierophant</option><option value="Eva's Saint">✨ Eva's Saint</option><option value="Shillien Saint">✨ Shillien Saint</option></optgroup>
-      <optgroup label="🎵 Барды"><option value="Swordsinger">🎵 Swordsinger</option><option value="Bladedancer">🎵 Bladedancer</option><option value="Sword Muse">🎵 Sword Muse</option><option value="Spectral Dancer">🎵 Spectral Dancer</option></optgroup>
-      <optgroup label="🔥 Орки"><option value="Overlord">🔥 Overlord</option><option value="Warcryer">🔥 Warcryer</option><option value="Dominator">🔥 Dominator</option><option value="Doomcryer">🔥 Doomcryer</option></optgroup>
-      <optgroup label="⚒️ Гномы"><option value="Bounty Hunter">⚒️ Bounty Hunter</option><option value="Warsmith">⚒️ Warsmith</option><option value="Fortune Seeker">⚒️ Fortune Seeker</option><option value="Maestro">⚒️ Maestro</option></optgroup>
-      <optgroup label="🌀 Камаэли"><option value="Berserker">🌀 Berserker</option><option value="Soul Breaker">🌀 Soul Breaker</option><option value="Arbalester">🌀 Arbalester</option><option value="Inspector">🌀 Inspector</option><option value="Doombringer">🌀 Doombringer</option><option value="Soul Hound">🌀 Soul Hound</option><option value="Trickster">🌀 Trickster</option><option value="Judicator">🌀 Judicator</option></optgroup>
-    </select>
+    <select id="apply-class"><option value="">Выберите класс...</option></select>
     <label for="apply-online">Время онлайна</label>
-    <select id="apply-online" style="width: 100%; padding: 12px; background: rgba(0,0,0,0.3); border: 1px solid var(--border); color: var(--text); border-radius: 6px; margin-bottom: 15px;">
+    <select id="apply-online">
       <option value="">Выберите интервал...</option>
+      <option value="19:30–23:00">19:30–23:00 (прайм)</option>
       <option value="00:00–03:00">00:00–03:00</option>
       <option value="03:00–06:00">03:00–06:00</option>
       <option value="06:00–09:00">06:00–09:00</option>
@@ -529,15 +591,8 @@
   </div>
 </div>
 
-<footer>
-  <div class="container">© <span id="year"></span> GANGSQUAD · Scryde x50</div>
-</footer>
-
 <script>
-  const TG_PL = 'major4ik2024';
-  const TG_ADMIN = 'Salutan4ik';
   const $ = (id) => document.getElementById(id);
-
   $('year').textContent = new Date().getFullYear();
 
   const PARTY_TYPES = [
@@ -572,10 +627,9 @@
       btn.querySelector('#theme-text').textContent = text;
     }
   }
-
   const originalToggleTheme = window.toggleTheme;
   window.toggleTheme = function() {
-    originalToggleTheme();
+    if (typeof originalToggleTheme === 'function') originalToggleTheme();
     updateThemeBtn();
   };
 
@@ -591,25 +645,6 @@
   window.addEventListener('scroll', () => {
     $('back-to-top').classList.toggle('visible', window.scrollY > 600);
   }, { passive: true });
-
-  function initNavSpy() {
-    if (!('IntersectionObserver' in window)) return;
-    const links = Array.from(document.querySelectorAll('#main-nav a'));
-    const byTarget = new Map();
-    links.forEach(a => {
-      const target = document.querySelector(a.getAttribute('href'));
-      if (target) byTarget.set(target, a);
-    });
-    const obs = new IntersectionObserver(entries => {
-      entries.forEach(en => {
-        if (!en.isIntersecting) return;
-        links.forEach(l => l.classList.remove('active'));
-        const link = byTarget.get(en.target);
-        if (link) link.classList.add('active');
-      });
-    }, { rootMargin: '-40% 0px -55% 0px' });
-    byTarget.forEach((a, section) => obs.observe(section));
-  }
 
   ['authModal', 'applyPartyModal'].forEach(id => {
     const el = $(id);
@@ -627,7 +662,6 @@
     $('mumble-port').textContent = MUMBLE.port;
     const passEl = $('mumble-pass');
     const actions = $('mumble-actions');
-
     if (!state || !state.loggedIn) {
       passEl.innerHTML = '<a onclick="openAuth(\'login\')" style="cursor:pointer;">войдите</a>';
       actions.innerHTML = '';
@@ -639,8 +673,7 @@
       return;
     }
     passEl.innerHTML = '<code>' + escapeHtml(state.pass) + '</code>';
-    actions.innerHTML =
-      `<a class="btn btn-primary" href="${escapeHtml(mumbleUrl(state.nick, state.pass))}">🎧 Подключиться</a>`;
+    actions.innerHTML = `<a class="btn btn-primary" href="${escapeHtml(mumbleUrl(state.nick, state.pass))}">🎧 Подключиться</a>`;
   }
 
   function openAuth(type) { $('authModal').classList.add('active'); switchAuth(type); }
@@ -654,8 +687,7 @@
     const email = $('login-email').value.trim();
     const pass = $('login-pass').value;
     if (!email || !pass) { showToast('Введите Email и пароль', 'error'); return; }
-    const btn = $('login-btn');
-    btn.disabled = true;
+    const btn = $('login-btn'); btn.disabled = true;
     const { error } = await supabaseClient.auth.signInWithPassword({ email, password: pass });
     btn.disabled = false;
     if (error) { showToast('Ошибка: ' + error.message, 'error'); return; }
@@ -666,8 +698,7 @@
     const email = $('reg-email').value.trim();
     const pass = $('reg-pass').value;
     if (!email || pass.length < 6) { showToast('Введите Email и пароль от 6 символов', 'error'); return; }
-    const btn = $('reg-btn');
-    btn.disabled = true;
+    const btn = $('reg-btn'); btn.disabled = true;
     const { error } = await supabaseClient.auth.signUp({ email, password: pass });
     btn.disabled = false;
     if (error) { showToast('Ошибка: ' + error.message, 'error'); return; }
@@ -677,10 +708,7 @@
 
   async function signInWithGoogle() {
     const redirectUrl = window.location.origin + window.location.pathname.replace(/\/[^/]*$/, '/profile.html');
-    const { data, error } = await supabaseClient.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: redirectUrl }
-    });
+    const { error } = await supabaseClient.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: redirectUrl } });
     if (error) showToast('Ошибка входа: ' + error.message, 'error');
   }
 
@@ -692,9 +720,7 @@
     $('guest-buttons').classList.toggle('hidden', loggedIn);
     $('user-buttons').classList.toggle('hidden', !loggedIn);
     $('user-buttons').style.display = loggedIn ? 'flex' : 'none';
-
     if (!loggedIn) { renderMumble({ loggedIn: false }); return; }
-
     try {
       const [setRes, profRes] = await Promise.all([
         supabaseClient.from('site_settings').select('value').eq('key', 'mumble_pass').maybeSingle(),
@@ -710,42 +736,24 @@
     }
   }
 
-  ['login-email', 'login-pass'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); }));
-  ['reg-email', 'reg-pass'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') doRegister(); }));
-
   let quizType = '';
   let quizData = {};
-
-  const CLASS_LIST = [
-    'Paladin', 'Dark Avenger', 'Temple Knight', 'Shillien Knight', 'Phoenix Knight', 'Hell Knight', 'Eva\'s Templar', 'Shillien Templar',
-    'Gladiator', 'Warlord', 'Destroyer', 'Tyrant', 'Duelist', 'Dreadnought', 'Titan', 'Grand Khavatari',
-    'Treasure Hunter', 'Plains Walker', 'Abyss Walker', 'Adventurer', 'Wind Rider', 'Ghost Hunter',
-    'Hawkeye', 'Silver Ranger', 'Phantom Ranger', 'Sagittarius', 'Moonlight Sentinel', 'Ghost Sentinel',
-    'Sorcerer', 'Necromancer', 'Spellsinger', 'Spellhowler', 'Archmage', 'Soultaker', 'Mystic Muse', 'Storm Screamer',
-    'Warlock', 'Elemental Summoner', 'Phantom Summoner', 'Arcana Lord', 'Elemental Master', 'Spectral Master', 'Anakim',
-    'Bishop', 'Prophet', 'Elven Elder', 'Shillien Elder', 'Cardinal', 'Hierophant', 'Eva\'s Saint', 'Shillien Saint',
-    'Swordsinger', 'Bladedancer', 'Sword Muse', 'Spectral Dancer',
-    'Overlord', 'Warcryer', 'Dominator', 'Doomcryer',
-    'Bounty Hunter', 'Warsmith', 'Fortune Seeker', 'Maestro',
-    'Berserker', 'Soul Breaker', 'Arbalester', 'Inspector', 'Doombringer', 'Soul Hound', 'Trickster', 'Judicator'
-  ];
-
+  const CLASS_LIST = ['Paladin','Dark Avenger','Temple Knight','Shillien Knight','Phoenix Knight','Hell Knight','Eva\'s Templar','Shillien Templar','Gladiator','Warlord','Destroyer','Tyrant','Duelist','Dreadnought','Titan','Grand Khavatari','Treasure Hunter','Plains Walker','Abyss Walker','Adventurer','Wind Rider','Ghost Hunter','Hawkeye','Silver Ranger','Phantom Ranger','Sagittarius','Moonlight Sentinel','Ghost Sentinel','Sorcerer','Necromancer','Spellsinger','Spellhowler','Archmage','Soultaker','Mystic Muse','Storm Screamer','Warlock','Elemental Summoner','Phantom Summoner','Arcana Lord','Elemental Master','Spectral Master','Anakim','Bishop','Prophet','Elven Elder','Shillien Elder','Cardinal','Hierophant','Eva\'s Saint','Shillien Saint','Swordsinger','Bladedancer','Sword Muse','Spectral Dancer','Overlord','Warcryer','Dominator','Doomcryer','Bounty Hunter','Warsmith','Fortune Seeker','Maestro','Berserker','Soul Breaker','Arbalester','Inspector','Doombringer','Soul Hound','Trickster','Judicator'];
   const COMP_CLASSES = [
-    { key: 'tank', label: '🛡️ Танк' },
-    { key: 'warrior', label: '⚔️ Воин' },
-    { key: 'archer', label: '🏹 Лучник' },
-    { key: 'dagger', label: '🗡️ Дагер' },
-    { key: 'mage', label: '🪄 Маг' },
-    { key: 'healer', label: '✨ Хил' },
-    { key: 'bard', label: '🎵 Бард' },
-    { key: 'kamael', label: '🌀 Камаэль' },
-    { key: 'summoner', label: '🐾 Саммонер' },
+    { key: 'tank', label: '🛡️ Танк' },{ key: 'warrior', label: '⚔️ Воин' },{ key: 'archer', label: '🏹 Лучник' },
+    { key: 'dagger', label: '🗡️ Дагер' },{ key: 'mage', label: '🪄 Маг' },{ key: 'healer', label: '✨ Хил' },
+    { key: 'bard', label: '🎵 Бард' },{ key: 'kamael', label: '🌀 Камаэль' },{ key: 'summoner', label: '🐾 Саммонер' },
     { key: 'anakim', label: '🐾 Анаким' }
   ];
 
+  (function fillSoloClassSelect(){
+    const sel = $('solo-class'); if (!sel) return;
+    sel.innerHTML = '<option value="">Выберите класс...</option>' +
+      CLASS_LIST.map(c => `<option value="${c}">${getClassIcon(c)} ${c}</option>`).join('');
+  })();
+
   function fillQuizPartySelect() {
-    const sel = $('quiz-party-select');
-    if (!sel) return;
+    const sel = $('quiz-party-select'); if (!sel) return;
     sel.innerHTML = '<option value="">Выберите пак...</option>' +
       (allParties || []).map(p => {
         const tLabel = partyTypeLabel(p);
@@ -780,28 +788,18 @@
 
   function setMiniCount(count) {
     quizData.miniCount = count;
-    const container = $('mini-players-container');
-    container.innerHTML = '';
+    const container = $('mini-players-container'); container.innerHTML = '';
     for (let i = 1; i <= count; i++) {
-      const row = document.createElement('div');
-      row.className = 'mini-group-row';
-      row.innerHTML = `<span>Игрок ${i}:</span>
-        <select class="mini-class-select" data-idx="${i-1}">
-          <option value="">Выберите класс...</option>
-          ${CLASS_LIST.map(c => `<option value="${c}">${getClassIcon(c)} ${c}</option>`).join('')}
-        </select>`;
+      const row = document.createElement('div'); row.className = 'mini-group-row';
+      row.innerHTML = `<span>Игрок ${i}:</span><select class="mini-class-select" data-idx="${i-1}"><option value="">Выберите класс...</option>${CLASS_LIST.map(c => `<option value="${c}">${getClassIcon(c)} ${c}</option>`).join('')}</select>`;
       container.appendChild(row);
     }
     showStep('quiz-step-mini-classes');
   }
 
   function quizMiniNext() {
-    const selects = document.querySelectorAll('.mini-class-select');
-    const classes = [];
-    for (const sel of selects) {
-      if (!sel.value) { showToast('Выберите класс для всех игроков', 'error'); return; }
-      classes.push(sel.value);
-    }
+    const selects = document.querySelectorAll('.mini-class-select'); const classes = [];
+    for (const sel of selects) { if (!sel.value) { showToast('Выберите класс для всех игроков', 'error'); return; } classes.push(sel.value); }
     quizData.miniClasses = classes;
     showStep('quiz-step-online');
   }
@@ -809,110 +807,51 @@
   function setFullType(type) {
     quizData.fullType = type;
     const container = $('party-builder-grid');
-    container.innerHTML = COMP_CLASSES.map(c => `
-      <div class="builder-row">
-        <label>${c.label}</label>
-        <div class="builder-controls">
-          <button onclick="compMinus('${c.key}')">−</button>
-          <span id="comp-val-${c.key}">0</span>
-          <button onclick="compPlus('${c.key}')">+</button>
-        </div>
-      </div>
-    `).join('');
+    container.innerHTML = COMP_CLASSES.map(c => `<div class="builder-row"><label>${c.label}</label><div class="builder-controls"><button onclick="compMinus('${c.key}')">−</button><span id="comp-val-${c.key}">0</span><button onclick="compPlus('${c.key}')">+</button></div></div>`).join('');
     COMP_CLASSES.forEach(c => { quizData.fullComp[c.key] = 0; });
     showStep('quiz-step-full-comp');
   }
-
-  function compPlus(key) {
-    quizData.fullComp[key] = (quizData.fullComp[key] || 0) + 1;
-    $(`comp-val-${key}`).textContent = quizData.fullComp[key];
-  }
-  function compMinus(key) {
-    if (quizData.fullComp[key] > 0) quizData.fullComp[key]--;
-    $(`comp-val-${key}`).textContent = quizData.fullComp[key];
-  }
-
-  function quizFullCompNext() {
-    const total = Object.values(quizData.fullComp).reduce((a, b) => a + b, 0);
-    if (total === 0) { showToast('Укажите хотя бы одного игрока в составе', 'error'); return; }
-    showStep('quiz-step-online');
-  }
-
-  function quizNextOnline(time) {
-    quizData.online = time;
-    showStep('quiz-step-final');
-  }
-
-  function quizBackToPrev() {
-    if (quizType === 'solo') showStep('quiz-step-solo-class');
-    else if (quizType === 'mini') showStep('quiz-step-mini-classes');
-    else if (quizType === 'full') showStep('quiz-step-full-comp');
-  }
+  function compPlus(key) { quizData.fullComp[key] = (quizData.fullComp[key] || 0) + 1; $(`comp-val-${key}`).textContent = quizData.fullComp[key]; }
+  function compMinus(key) { if (quizData.fullComp[key] > 0) quizData.fullComp[key]--; $(`comp-val-${key}`).textContent = quizData.fullComp[key]; }
+  function quizFullCompNext() { const total = Object.values(quizData.fullComp).reduce((a, b) => a + b, 0); if (total === 0) { showToast('Укажите хотя бы одного игрока в составе', 'error'); return; } showStep('quiz-step-online'); }
+  function quizNextOnline(time) { quizData.online = time; showStep('quiz-step-final'); }
+  function quizBackToPrev() { if (quizType === 'solo') showStep('quiz-step-solo-class'); else if (quizType === 'mini') showStep('quiz-step-mini-classes'); else if (quizType === 'full') showStep('quiz-step-full-comp'); }
 
   async function finishQuiz() {
     const nick = $('quiz-nick').value.trim();
     const partySelectVal = $('quiz-party-select').value;
     if (!nick) { showToast('Введите ник в игре', 'error'); return; }
     if (!partySelectVal) { showToast('Выберите пак из списка', 'error'); return; }
-    quizData.nick = nick;
-    quizData.partyId = Number(partySelectVal);
-
-    const className = quizType === 'solo'
-      ? quizData.soloClass
-      : quizType === 'mini'
-        ? (quizData.miniClasses || []).join(', ')
-        : (quizData.fullType || 'Микс');
-
-    const btn = document.querySelector('#quiz-step-final .btn-primary');
-    if (btn) btn.disabled = true;
-
-    const res = await submitApplication({
-      nickname: nick,
-      className: className,
-      partyId: quizData.partyId,
-      online: quizData.online
-    });
-
+    quizData.nick = nick; quizData.partyId = Number(partySelectVal);
+    const className = quizType === 'solo' ? quizData.soloClass : quizType === 'mini' ? (quizData.miniClasses || []).join(', ') : (quizData.fullType || 'Микс');
+    const btn = document.querySelector('#quiz-step-final .btn-primary'); if (btn) btn.disabled = true;
+    const res = await submitApplication({ nickname: nick, className, partyId: quizData.partyId, online: quizData.online });
     if (btn) btn.disabled = false;
-
-    if (!res.ok) {
-      showToast('Ошибка отправки: ' + (res.error || 'неизвестно'), 'error');
-      return;
-    }
-
-    $('quiz-nick').value = '';
-    $('quiz-party-select').value = '';
-    closeQuiz();
-    showToast('Заявка отправлена! ПЛ пака получит уведомление в Telegram.', 'success');
+    if (!res.ok) { showToast('Ошибка отправки: ' + (res.error || 'неизвестно'), 'error'); return; }
+    $('quiz-nick').value = ''; $('quiz-party-select').value = '';
+    closeQuiz(); showToast('Заявка отправлена! ПЛ пака получит уведомление в Telegram.', 'success');
   }
 
-  let currentApplyPartyName = '';
-  let currentApplyPartyId = null;
-
+  let currentApplyPartyName = ''; let currentApplyPartyId = null;
   function fillApplyPartySelect(selectedId) {
-    const sel = $('apply-party-select');
-    if (!sel) return;
+    const sel = $('apply-party-select'); if (!sel) return;
     sel.innerHTML = '<option value="">Выберите пак...</option>' +
-      (allParties || []).map(p => {
-        const tLabel = partyTypeLabel(p);
-        return `<option value="${p.id}" ${p.id === selectedId ? 'selected' : ''}>${escapeHtml(p.name)}${tLabel ? ' — ' + escapeHtml(tLabel) : ''}</option>`;
-      }).join('');
+      (allParties || []).map(p => { const tLabel = partyTypeLabel(p); return `<option value="${p.id}" ${p.id === selectedId ? 'selected' : ''}>${escapeHtml(p.name)}${tLabel ? ' — ' + escapeHtml(tLabel) : ''}</option>`; }).join('');
   }
-
   function openApplyModal(partyName, partyId) {
-    currentApplyPartyName = partyName || 'Общая заявка';
-    currentApplyPartyId = partyId || null;
+    currentApplyPartyName = partyName || 'Общая заявка'; currentApplyPartyId = partyId || null;
     $('apply-party-name').textContent = currentApplyPartyName;
     fillApplyPartySelect(currentApplyPartyId);
-    if (currentApplyPartyId) {
-      $('apply-party-select').value = String(currentApplyPartyId);
-    }
-    $('apply-nick').value = '';
-    $('apply-class').value = '';
-    $('apply-online').value = '';
+    if (currentApplyPartyId) $('apply-party-select').value = String(currentApplyPartyId);
+    $('apply-nick').value = ''; $('apply-class').value = ''; $('apply-online').value = '';
     $('applyPartyModal').classList.add('active');
   }
   function closeApplyModal() { $('applyPartyModal').classList.remove('active'); }
+
+  (function fillApplyClasses(){
+    const sel = $('apply-class'); if (!sel) return;
+    sel.innerHTML = '<option value="">Выберите класс...</option>' + CLASS_LIST.map(c => `<option value="${c}">${getClassIcon(c)} ${c}</option>`).join('');
+  })();
 
   async function sendApplyToTG(e) {
     if (e) e.preventDefault();
@@ -921,176 +860,75 @@
     const online = $('apply-online').value;
     const selectVal = $('apply-party-select').value;
     const partyId = selectVal ? Number(selectVal) : currentApplyPartyId;
-
     if (!nick) { showToast('Введите ник в игре', 'error'); return; }
     if (!cls) { showToast('Выберите класс', 'error'); return; }
     if (!partyId) { showToast('Выберите пак из списка', 'error'); return; }
     if (!online) { showToast('Выберите интервал онлайна', 'error'); return; }
-
-    const btn = $('apply-submit-btn');
-    if (btn) btn.disabled = true;
-
-    const res = await submitApplication({
-      nickname: nick,
-      className: cls,
-      partyId: partyId,
-      online: online
-    });
-
+    const btn = $('apply-submit-btn'); if (btn) btn.disabled = true;
+    const res = await submitApplication({ nickname: nick, className: cls, partyId, online });
     if (btn) btn.disabled = false;
-
-    if (!res.ok) {
-      showToast('Ошибка отправки: ' + (res.error || 'неизвестно'), 'error');
-      return;
-    }
-
-    closeApplyModal();
-    showToast('Заявка отправлена! ПЛ пака получит уведомление в Telegram.', 'success');
+    if (!res.ok) { showToast('Ошибка отправки: ' + (res.error || 'неизвестно'), 'error'); return; }
+    closeApplyModal(); showToast('Заявка отправлена! ПЛ пака получит уведомление в Telegram.', 'success');
   }
 
   async function autoGenerateEvents() {
     try {
       const { data: dbEvents, error } = await supabaseClient.from('events').select('id, title, event_date');
       if (error) throw error;
-
-      const now = Date.now();
-      const TWO_HOURS = 2 * 60 * 60 * 1000;
-      const eventsToInsert = [];
-
+      const now = Date.now(); const TWO_HOURS = 2 * 60 * 60 * 1000; const eventsToInsert = [];
       function checkBoss(boss, descPrefix) {
-        const nextRespawn = getNextRespawn(boss.day, boss.time);
-        const timeLeft = nextRespawn - now;
-
+        const nextRespawn = getNextRespawn(boss.day, boss.time); const timeLeft = nextRespawn - now;
         if (timeLeft > 0 && timeLeft <= TWO_HOURS) {
-          const exists = dbEvents.some(ev =>
-            ev.title === boss.name &&
-            Math.abs(new Date(ev.event_date).getTime() - nextRespawn) < 60000
-          );
-          if (!exists) {
-            eventsToInsert.push({
-              title: boss.name,
-              event_date: new Date(nextRespawn).toISOString(),
-              description: `${descPrefix} Респаун: ${boss.time} МСК.`,
-              boss_id: boss.id
-            });
-          }
+          const exists = dbEvents.some(ev => ev.title === boss.name && Math.abs(new Date(ev.event_date).getTime() - nextRespawn) < 60000);
+          if (!exists) eventsToInsert.push({ title: boss.name, event_date: new Date(nextRespawn).toISOString(), description: `${descPrefix} Респаун: ${boss.time} МСК.`, boss_id: boss.id });
         }
       }
-
       EPIC_BOSSES.forEach(b => checkBoss(b, 'Сбор в Mumble за 15 минут.'));
       DAILY_BOSSES.forEach(b => checkBoss(b, 'Сбор в Mumble.'));
-
-      if (eventsToInsert.length > 0) {
-        const { error: insError } = await supabaseClient.from('events').insert(eventsToInsert);
-        if (insError) throw insError;
-        console.log('Автоматически созданы события:', eventsToInsert.map(e => e.title).join(', '));
-      }
-    } catch (err) {
-      console.error('Ошибка автогенерации событий:', err);
-    }
+      if (eventsToInsert.length > 0) { const { error: insError } = await supabaseClient.from('events').insert(eventsToInsert); if (insError) throw insError; }
+    } catch (err) { console.error('Ошибка автогенерации событий:', err); }
   }
 
-  let eventsCache = [];
-  let eventsKey = '';
-  const dismissedEvents = new Set();
-  const HERO_EVENTS_LIMIT = 8;
+  let eventsCache = []; let eventsKey = ''; const dismissedEvents = new Set(); const HERO_EVENTS_LIMIT = 8;
 
   async function loadEventsBanner() {
     await autoGenerateEvents();
     try {
       const { data, error } = await supabaseClient.from('events').select('*').order('event_date', { ascending: true });
-      if (error) throw error;
-      eventsCache = data || [];
-    } catch (e) {
-      console.error('Ошибка загрузки событий:', e);
-      eventsCache = [];
-    }
-    eventsKey = '';
-    renderEvents();
+      if (error) throw error; eventsCache = data || [];
+    } catch (e) { console.error('Ошибка загрузки событий:', e); eventsCache = []; }
+    eventsKey = ''; renderEvents();
   }
 
-  function visibleHeroEvents() {
-    return getUpcomingEvents(eventsCache, { limit: HERO_EVENTS_LIMIT })
-      .filter(ev => !dismissedEvents.has(ev.id));
-  }
+  function visibleHeroEvents() { return getUpcomingEvents(eventsCache, { limit: HERO_EVENTS_LIMIT }).filter(ev => !dismissedEvents.has(ev.id)); }
 
   function renderEvents() {
-    const listEl = $('hero-events-list');
-    if (!listEl) return;
-    const list = visibleHeroEvents();
-    const key = list.map(ev => ev.id).join(',');
-
+    const listEl = $('hero-events-list'); if (!listEl) return;
+    const list = visibleHeroEvents(); const key = list.map(ev => ev.id).join(',');
     updateNextEventTile();
-
-    if (list.length === 0) {
-      listEl.innerHTML = '<p class="empty-msg" style="margin:0;">Пока нет запланированных событий.</p>';
-      eventsKey = '';
-      return;
-    }
-
+    if (list.length === 0) { listEl.innerHTML = '<p class="empty-msg" style="margin:0;">Пока нет запланированных событий.</p>'; eventsKey = ''; return; }
     if (key !== eventsKey) {
       eventsKey = key;
       listEl.innerHTML = list.map(ev => {
-        const title = ev.title || 'Событие';
-        const bossId = ev.boss_id || resolveBossId(title);
-        const ts = new Date(ev.event_date).getTime();
-        return `
-          <div class="event-mini-card" data-id="${ev.id}">
-            <div class="event-img">${bossImageHtml(bossId, title, 'boss-img', '⚔️')}</div>
-            <div class="event-body">
-              <div class="event-title" title="${escapeHtml(title)}">${escapeHtml(title)}</div>
-              <div class="event-date">${formatEventShort(ev.event_date)}</div>
-              <div class="event-timer" data-ts="${ts}"></div>
-            </div>
-            <button class="event-close" data-close="${ev.id}" title="Скрыть" aria-label="Скрыть">&times;</button>
-            <button class="share-btn" data-share="${ev.id}" title="Поделиться" aria-label="Поделиться">🔗</button>
-          </div>`;
+        const title = ev.title || 'Событие'; const bossId = ev.boss_id || resolveBossId(title); const ts = new Date(ev.event_date).getTime();
+        return `<div class="event-mini-card" data-id="${ev.id}"><div class="event-img">${bossImageHtml(bossId, title, 'boss-img', '⚔️')}</div><div class="event-body"><div class="event-title" title="${escapeHtml(title)}">${escapeHtml(title)}</div><div class="event-date">${formatEventShort(ev.event_date)}</div><div class="event-timer" data-ts="${ts}"></div></div><button class="event-close" data-close="${ev.id}" title="Скрыть" aria-label="Скрыть">&times;</button><button class="share-btn" data-share="${ev.id}" title="Поделиться" aria-label="Поделиться">🔗</button></div>`;
       }).join('');
     }
-
-    listEl.querySelectorAll('.event-timer').forEach(el => {
-      const t = eventTimerText(Number(el.dataset.ts));
-      el.textContent = t.text;
-      el.classList.toggle('alive', t.alive);
-    });
+    listEl.querySelectorAll('.event-timer').forEach(el => { const t = eventTimerText(Number(el.dataset.ts)); el.textContent = t.text; el.classList.toggle('alive', t.alive); });
   }
 
   $('hero-events-list').addEventListener('click', e => {
     const shareBtn = e.target.closest('[data-share]');
-    if (shareBtn) {
-      e.stopPropagation();
-      const ev = eventsCache.find(x => String(x.id) === shareBtn.dataset.share);
-      if (ev) shareToTelegram(ev.title, ev.description, window.location.href + '#epics');
-      return;
-    }
+    if (shareBtn) { e.stopPropagation(); const ev = eventsCache.find(x => String(x.id) === shareBtn.dataset.share); if (ev) shareToTelegram(ev.title, ev.description, window.location.href + '#bonuses'); return; }
     const closeBtn = e.target.closest('[data-close]');
-    if (closeBtn) {
-      e.stopPropagation();
-      dismissedEvents.add(Number(closeBtn.dataset.close));
-      eventsKey = '';
-      renderEvents();
-      return;
-    }
-    const card = e.target.closest('.event-mini-card');
-    if (!card) return;
-    const ev = eventsCache.find(x => String(x.id) === card.dataset.id);
-    if (!ev) return;
-    document.getElementById('epics').scrollIntoView({ behavior: 'smooth' });
+    if (closeBtn) { e.stopPropagation(); dismissedEvents.add(Number(closeBtn.dataset.close)); eventsKey = ''; renderEvents(); return; }
   });
 
   function updateNextEventTile() {
-    const num = $('stat-next-num');
-    const lbl = $('stat-next-lbl');
-    if (!num || !lbl) return;
+    const num = $('stat-next-num'); const lbl = $('stat-next-lbl'); if (!num || !lbl) return;
     const next = getUpcomingEvents(eventsCache, { limit: 1 })[0];
-    if (!next) {
-      num.textContent = 'нет событий';
-      lbl.textContent = 'Ближайшее событие';
-      return;
-    }
-    const t = eventTimerText(new Date(next.event_date).getTime());
-    num.textContent = t.text;
-    lbl.textContent = 'Ближайшее: ' + (next.title || 'Событие');
+    if (!next) { num.textContent = 'нет событий'; lbl.textContent = 'Ближайшее событие'; return; }
+    const t = eventTimerText(new Date(next.event_date).getTime()); num.textContent = t.text; lbl.textContent = 'Ближайшее: ' + (next.title || 'Событие');
   }
 
   function updatePartyStats() {
@@ -1098,73 +936,6 @@
     const partiesCount = allParties.length;
     animateValue('stat-players', 0, playersCount, 1000);
     animateValue('stat-parties', 0, partiesCount, 1000);
-  }
-
-  function bossStatusClass(state) { return state.isAlive ? 'alive' : (state.isSoon ? 'soon' : 'dead'); }
-  function bossRowClass(state) { return state.isAlive ? 'is-alive' : (state.isSoon ? 'is-soon' : ''); }
-
-  function buildBossRowHtml(boss) {
-    const state = computeBossState(boss);
-    const rd = new Date(state.respawnTime);
-    const dateFormatted = formatDateMsk(rd).split('-').reverse().slice(0, 2).join('.');
-    const cls = bossStatusClass(state);
-    return `<tr class="${bossRowClass(state)}">
-      <td data-label="Фото">${bossImageHtml(boss.id, boss.name, 'boss-img')}</td>
-      <td data-label="Босс"><span class="boss-name">${boss.icon} ${escapeHtml(boss.name)}</span></td>
-      <td data-label="Ур.">${boss.lvl}</td>
-      <td data-label="День">${DAY_NAMES[boss.day]}</td>
-      <td data-label="Респаун"><span class="respawn-time">${formatTimeMsk(rd)}</span> <span class="respawn-date">${dateFormatted}</span></td>
-      <td data-label="Статус"><span class="boss-status ${cls}">${state.statusText}</span></td>
-      <td data-label="Таймер"><span class="timer ${cls === 'dead' ? '' : cls}">${state.timerText}</span></td>
-    </tr>`;
-  }
-
-  function updateBossRow(boss, row) {
-    const state = computeBossState(boss);
-    const rd = new Date(state.respawnTime);
-    const cls = bossStatusClass(state);
-    row.classList.toggle('is-alive', state.isAlive);
-    row.classList.toggle('is-soon', !state.isAlive && state.isSoon);
-    const status = row.querySelector('.boss-status');
-    const timer = row.querySelector('.timer');
-    const time = row.querySelector('.respawn-time');
-    const date = row.querySelector('.respawn-date');
-    if (status) { status.textContent = state.statusText; status.className = 'boss-status ' + cls; }
-    if (timer) { timer.textContent = state.timerText; timer.className = 'timer ' + (cls === 'dead' ? '' : cls); }
-    if (time) time.textContent = formatTimeMsk(rd);
-    if (date) date.textContent = formatDateMsk(rd).split('-').reverse().slice(0, 2).join('.');
-  }
-
-  let bossTimerInterval = null;
-  function initBossTables() {
-    const groups = [
-      { id: 'boss-timer-body', list: EPIC_BOSSES },
-      { id: 'daily-boss-timer-body', list: DAILY_BOSSES }
-    ];
-    groups.forEach(g => {
-      const tbody = $(g.id);
-      if (!tbody) return;
-      tbody.innerHTML = g.list.map(buildBossRowHtml).join('');
-      g.rows = Array.from(tbody.querySelectorAll('tr'));
-    });
-
-    if (bossTimerInterval) clearInterval(bossTimerInterval);
-    bossTimerInterval = setInterval(() => {
-      groups.forEach(g => {
-        if (!g.rows) return;
-        g.list.forEach((boss, i) => { if (g.rows[i]) updateBossRow(boss, g.rows[i]); });
-      });
-    }, 1000);
-
-    setInterval(() => {
-      if (document.getElementById('hero-events-list')) {
-        document.querySelectorAll('.event-timer').forEach(el => {
-          const t = eventTimerText(Number(el.dataset.ts));
-          el.textContent = t.text;
-          el.classList.toggle('alive', t.alive);
-        });
-      }
-    }, 30000);
   }
 
   let allParties = [], allProfiles = [], mainClassByUser = {};
@@ -1186,328 +957,134 @@
         supabaseClient.from('profiles').select('id, ingame_name, username, party_id, role, km_visits'),
         supabaseClient.from('twinks').select('user_id, class, is_main')
       ]);
-      if (p.error) throw p.error;
-      if (pr.error) throw pr.error;
-      allParties = p.data || [];
-      allProfiles = pr.data || [];
-      mainClassByUser = {};
-      (tw.data || []).forEach(t => {
-        if (t.is_main || !mainClassByUser[t.user_id]) mainClassByUser[t.user_id] = t.class;
-      });
-      partiesLoaded = true;
-      updatePartyStats();
-      renderPartyFilterTabs();
-      renderParties();
-      renderTopKM();
-    } catch (e) {
-      console.error(e);
-      if (container) container.innerHTML = `<p class="grid-msg" style="color: var(--danger);">Ошибка загрузки паков: ${escapeHtml(e.message)}</p>`;
-    }
+      if (p.error) throw p.error; if (pr.error) throw pr.error;
+      allParties = p.data || []; allProfiles = pr.data || []; mainClassByUser = {};
+      (tw.data || []).forEach(t => { if (t.is_main || !mainClassByUser[t.user_id]) mainClassByUser[t.user_id] = t.class; });
+      partiesLoaded = true; updatePartyStats(); renderPartyFilterTabs(); renderParties(); renderTopKM();
+    } catch (e) { console.error(e); if (container) container.innerHTML = `<p class="grid-msg" style="color: var(--danger);">Ошибка загрузки паков: ${escapeHtml(e.message)}</p>`; }
   }
 
   function renderPartyFilterTabs() {
-    const wrap = $('party-filter-tabs');
-    if (!wrap) return;
-    const usedTypes = new Set();
-    (allParties || []).forEach(p => {
-      if (p.type) usedTypes.add(p.type);
-    });
+    const wrap = $('party-filter-tabs'); if (!wrap) return;
+    const usedTypes = new Set(); (allParties || []).forEach(p => { if (p.type) usedTypes.add(p.type); });
     const tabs = [{ value: 'all', label: 'Все' }];
-    PARTY_TYPES.forEach(t => {
-      if (usedTypes.has(t.value)) tabs.push({ value: t.value, label: t.label });
-    });
-    const hasUntyped = (allParties || []).some(p => !p.type);
-    if (hasUntyped) tabs.push({ value: '_none', label: 'Без типа' });
-
-    wrap.innerHTML = tabs.map(t => `
-      <button class="filter-btn ${currentPartyTypeFilter === t.value ? 'active' : ''}" data-partytypefilter="${escapeAttr(t.value)}">${escapeHtml(t.label)}</button>
-    `).join('');
-
-    wrap.querySelectorAll('[data-partytypefilter]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        currentPartyTypeFilter = btn.dataset.partytypefilter;
-        renderPartyFilterTabs();
-        renderParties();
-      });
-    });
+    PARTY_TYPES.forEach(t => { if (usedTypes.has(t.value)) tabs.push({ value: t.value, label: t.label }); });
+    const hasUntyped = (allParties || []).some(p => !p.type); if (hasUntyped) tabs.push({ value: '_none', label: 'Без типа' });
+    wrap.innerHTML = tabs.map(t => `<button class="filter-btn ${currentPartyTypeFilter === t.value ? 'active' : ''}" data-partytypefilter="${escapeAttr(t.value)}">${escapeHtml(t.label)}</button>`).join('');
+    wrap.querySelectorAll('[data-partytypefilter]').forEach(btn => { btn.addEventListener('click', () => { currentPartyTypeFilter = btn.dataset.partytypefilter; renderPartyFilterTabs(); renderParties(); }); });
   }
 
   function renderTopKM() {
-    const container = $('top-km-grid');
-    if (!container) return;
-    const sorted = allProfiles
-      .filter(p => p.km_visits > 0 && p.ingame_name)
-      .sort((a, b) => (b.km_visits || 0) - (a.km_visits || 0))
-      .slice(0, 3);
-
-    if (sorted.length === 0) {
-      container.innerHTML = '<p class="empty-msg">Пока нет данных по КМ.</p>';
-      return;
-    }
-    container.innerHTML = sorted.map((p, i) => `
-      <div class="top-km-card">
-        <div class="rank">#${i + 1}</div>
-        <div class="avatar">${getClassIcon(mainClassByUser[p.id]) || '❓'}</div>
-        <h4>${escapeHtml(getDisplayName(p))}</h4>
-        <div class="km-count">${p.km_visits} КМ</div>
-      </div>
-    `).join('');
+    const container = $('top-km-grid'); if (!container) return;
+    const sorted = allProfiles.filter(p => p.km_visits > 0 && p.ingame_name).sort((a, b) => (b.km_visits || 0) - (a.km_visits || 0)).slice(0, 3);
+    if (sorted.length === 0) { container.innerHTML = '<p class="empty-msg">Пока нет данных по КМ.</p>'; return; }
+    container.innerHTML = sorted.map((p, i) => `<div class="top-km-card"><div class="rank">#${i + 1}</div><div class="avatar">${getClassIcon(mainClassByUser[p.id]) || '❓'}</div><h4>${escapeHtml(getDisplayName(p))}</h4><div class="km-count">${p.km_visits} КМ</div></div>`).join('');
   }
 
-  function renderParties() {
-    if (!partiesLoaded) return;
-    const search = ($('party-search').value || '').toLowerCase().trim();
-    showFreeAgents ? renderFreeAgents(search) : renderPartyCards(search);
-  }
+  function renderParties() { if (!partiesLoaded) return; const search = ($('party-search').value || '').toLowerCase().trim(); showFreeAgents ? renderFreeAgents(search) : renderPartyCards(search); }
 
   function renderFreeAgents(search) {
-    const list = $('free-agents-list');
-    if (!list) return;
-    const agents = allProfiles.filter(a => !a.party_id && a.ingame_name && a.ingame_name.trim() !== '')
-      .filter(a => a.ingame_name.toLowerCase().includes(search));
+    const list = $('free-agents-list'); if (!list) return;
+    const agents = allProfiles.filter(a => !a.party_id && a.ingame_name && a.ingame_name.trim() !== '').filter(a => a.ingame_name.toLowerCase().includes(search));
     if (agents.length === 0) { list.innerHTML = '<p class="empty-msg" style="grid-column:1/-1;">Нет свободных агентов.</p>'; return; }
-    list.innerHTML = agents.map(a => {
-      const cls = mainClassByUser[a.id] || 'Класс не указан';
-      return `<div class="agent-card"><strong>${escapeHtml(a.ingame_name)}</strong><span>${getClassIcon(cls)} ${escapeHtml(cls)}</span></div>`;
-    }).join('');
+    list.innerHTML = agents.map(a => { const cls = mainClassByUser[a.id] || 'Класс не указан'; return `<div class="agent-card"><strong>${escapeHtml(a.ingame_name)}</strong><span>${getClassIcon(cls)} ${escapeHtml(cls)}</span></div>`; }).join('');
   }
 
   function renderPartyCards(search) {
-    const container = $('parties-list');
-    if (!container) return;
+    const container = $('parties-list'); if (!container) return;
     if (allParties.length === 0) { container.innerHTML = '<p class="grid-msg">Пока нет сформированных паков.</p>'; return; }
-
     const html = allParties.map(party => {
-      if (currentPartyTypeFilter !== 'all') {
-        if (currentPartyTypeFilter === '_none') {
-          if (party.type) return '';
-        } else {
-          if (party.type !== currentPartyTypeFilter) return '';
-        }
-      }
-
+      if (currentPartyTypeFilter !== 'all') { if (currentPartyTypeFilter === '_none') { if (party.type) return ''; } else { if (party.type !== currentPartyTypeFilter) return ''; } }
       const members = allProfiles.filter(p => p.party_id === party.id);
-      const match = !search || party.name.toLowerCase().includes(search) ||
-        members.some(m => getDisplayName(m).toLowerCase().includes(search));
+      const match = !search || party.name.toLowerCase().includes(search) || members.some(m => getDisplayName(m).toLowerCase().includes(search));
       if (!match) return '';
-
-      const membersHtml = members.length === 0
-        ? '<div class="empty-msg" style="margin:0;">Состав пока пуст.</div>'
-        : members.map(m => {
-            const cls = mainClassByUser[m.id] || 'Класс не указан';
-            return `<div class="party-member-row">
-              <span class="member-name">${escapeHtml(getDisplayName(m))}</span>
-              <span class="member-class">${getClassIcon(cls)} ${escapeHtml(cls)}</span>
-            </div>`;
-          }).join('');
-
+      const membersHtml = members.length === 0 ? '<div class="empty-msg" style="margin:0;">Состав пока пуст.</div>' : members.map(m => { const cls = mainClassByUser[m.id] || 'Класс не указан'; return `<div class="party-member-row"><span class="member-name">${escapeHtml(getDisplayName(m))}</span><span class="member-class">${getClassIcon(cls)} ${escapeHtml(cls)}</span></div>`; }).join('');
       const pl = party.pl_id ? allProfiles.find(p => p.id === party.pl_id) : null;
       const plText = party.pl_id ? 'ПЛ: ' + escapeHtml(pl ? getDisplayName(pl) : 'Неизвестен') : 'ПЛ не назначен';
       const typeLabel = partyTypeLabel(party);
-
-      return `
-        <div class="party-card-grid">
-          <div class="party-card-header">
-            <div><h3>🛡️ ${escapeHtml(party.name)}${typeLabel ? `<span class="party-type-badge">${escapeHtml(typeLabel)}</span>` : ''}</h3><span class="pl-name">${plText}</span></div>
-            <span class="party-count">${members.length} чел.</span>
-          </div>
-          <div class="party-card-body">${membersHtml}</div>
-          <div class="party-card-footer">
-            <button class="btn btn-small btn-primary" data-apply-party="${escapeAttr(party.name)}" data-apply-party-id="${party.id}">📩 Подать заявку</button>
-            <button class="share-btn" data-share-party="${escapeAttr(party.name)}" title="Поделиться" aria-label="Поделиться">🔗</button>
-          </div>
-        </div>`;
+      return `<div class="party-card-grid"><div class="party-card-header"><div><h3>🛡️ ${escapeHtml(party.name)}${typeLabel ? `<span class="party-type-badge">${escapeHtml(typeLabel)}</span>` : ''}</h3><span class="pl-name">${plText}</span></div><span class="party-count">${members.length} чел.</span></div><div class="party-card-body">${membersHtml}</div><div class="party-card-footer"><button class="btn btn-small btn-primary" data-apply-party="${escapeAttr(party.name)}" data-apply-party-id="${party.id}">📩 Подать заявку</button><button class="share-btn" data-share-party="${escapeAttr(party.name)}" title="Поделиться" aria-label="Поделиться">🔗</button></div></div>`;
     }).join('');
-
     container.innerHTML = html || '<p class="grid-msg">По вашему запросу ничего не найдено.</p>';
   }
 
   $('parties-list').addEventListener('click', e => {
     const shareBtn = e.target.closest('[data-share-party]');
-    if (shareBtn) {
-      const partyName = shareBtn.dataset.shareParty;
-      shareToTelegram('Пак ' + partyName, 'Смотри состав пака в GangSquad', window.location.href + '#parties');
-      return;
-    }
-    const btn = e.target.closest('[data-apply-party]');
-    if (!btn) return;
+    if (shareBtn) { shareToTelegram('Пак ' + shareBtn.dataset.shareParty, 'Смотри состав пака в GangSquad', window.location.href + '#parties'); return; }
+    const btn = e.target.closest('[data-apply-party]'); if (!btn) return;
     openApplyModal(btn.dataset.applyParty, Number(btn.dataset.applyPartyId));
   });
 
   $('party-search').addEventListener('input', debounce(renderParties, 200));
 
   async function loadPublicGallery() {
-    const container = $('public-gallery');
-    if (!container) return;
+    const container = $('public-gallery'); if (!container) return;
     const { data, error } = await supabaseClient.from('gallery').select('*').order('created_at', { ascending: false }).limit(4);
-    if (error || !data || data.length === 0) {
-      container.innerHTML = '<p class="grid-msg">В галерее пока нет фото.</p>';
-      $('show-all-gallery-btn').style.display = 'none';
-      return;
-    }
-    renderGalleryItems(data);
-    $('show-all-gallery-btn').style.display = 'inline-block';
+    if (error || !data || data.length === 0) { container.innerHTML = '<p class="grid-msg">В галерее пока нет фото.</p>'; $('show-all-gallery-btn').style.display = 'none'; return; }
+    renderGalleryItems(data); $('show-all-gallery-btn').style.display = 'inline-block';
   }
 
   async function loadAllGallery() {
-    const container = $('public-gallery');
-    if (!container) return;
+    const container = $('public-gallery'); if (!container) return;
     const { data, error } = await supabaseClient.from('gallery').select('*').order('created_at', { ascending: false });
-    if (error || !data) return;
-    renderGalleryItems(data);
-    $('show-all-gallery-btn').style.display = 'none';
+    if (error || !data) return; renderGalleryItems(data); $('show-all-gallery-btn').style.display = 'none';
   }
 
   function renderGalleryItems(items) {
-    const container = $('public-gallery');
-    if (!container) return;
-    container.innerHTML = items.map(img => {
-      return `
-        <div class="gallery-item" data-img="${escapeAttr(img.image_url)}" data-title="${escapeAttr(img.title)}">
-          <div class="gallery-thumb"><img src="${escapeHtml(img.image_url)}" alt="${escapeHtml(img.title)}" loading="lazy"></div>
-          <div class="gallery-caption"><strong>${escapeHtml(img.title)}</strong></div>
-        </div>`;
-    }).join('');
+    const container = $('public-gallery'); if (!container) return;
+    container.innerHTML = items.map(img => `<div class="gallery-item" data-img="${escapeAttr(img.image_url)}" data-title="${escapeAttr(img.title)}"><div class="gallery-thumb"><img src="${escapeHtml(img.image_url)}" alt="${escapeHtml(img.title)}" loading="lazy"></div><div class="gallery-caption"><strong>${escapeHtml(img.title)}</strong></div></div>`).join('');
   }
 
-  $('public-gallery').addEventListener('click', e => {
-    const item = e.target.closest('.gallery-item');
-    if (!item) return;
-    openLightbox(item.dataset.img, item.dataset.title);
-  });
-
-  function openLightbox(url, title) {
-    $('lb-img').src = url;
-    $('lb-caption').textContent = title;
-    $('lightbox').classList.add('active');
-  }
-  function closeLightbox() {
-    $('lightbox').classList.remove('active');
-  }
-  $('lightbox').addEventListener('click', e => {
-    if (e.target === $('lightbox') || e.target.classList.contains('lb-close')) closeLightbox();
-  });
+  $('public-gallery').addEventListener('click', e => { const item = e.target.closest('.gallery-item'); if (!item) return; openLightbox(item.dataset.img, item.dataset.title); });
+  function openLightbox(url, title) { $('lb-img').src = url; $('lb-caption').textContent = title; $('lightbox').classList.add('active'); }
+  function closeLightbox() { $('lightbox').classList.remove('active'); }
+  $('lightbox').addEventListener('click', e => { if (e.target === $('lightbox') || e.target.classList.contains('lb-close')) closeLightbox(); });
 
   async function loadActivityFeed() {
-    const feed = $('activity-feed');
-    if (!feed) return;
+    const feed = $('activity-feed'); if (!feed) return;
     try {
-      const { data, error } = await supabaseClient.from('audit_log')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .limit(5);
-
-      if (error || !data || data.length === 0) {
-        feed.innerHTML = '<p class="empty-msg">Сейчас все спокойно, готовимся к КМу.</p>';
-        return;
-      }
-
-      feed.innerHTML = data.map(item => `
-        <div class="activity-item">
-          <span class="time">${formatMsk(item.created_at, { timeStyle: 'short' })}</span>
-          <span class="text">${escapeHtml(item.actor_name || 'Система')}: ${escapeHtml(item.action)}</span>
-        </div>
-      `).join('');
-    } catch (e) {
-      feed.innerHTML = '<p class="empty-msg">Сейчас все спокойно, готовимся к КМу.</p>';
-    }
+      const { data, error } = await supabaseClient.from('audit_log').select('*').order('created_at', { ascending: false }).limit(5);
+      if (error || !data || data.length === 0) { feed.innerHTML = '<p class="empty-msg">Сейчас все спокойно, готовимся к КМу.</p>'; return; }
+      feed.innerHTML = data.map(item => `<div class="activity-item"><span class="time">${formatMsk(item.created_at, { timeStyle: 'short' })}</span><span class="text">${escapeHtml(item.actor_name || 'Система')}: ${escapeHtml(item.action)}</span></div>`).join('');
+    } catch (e) { feed.innerHTML = '<p class="empty-msg">Сейчас все спокойно, готовимся к КМу.</p>'; }
   }
 
   async function loadWallOfFame() {
-    const container = $('wall-of-fame-list');
-    if (!container) return;
-    const { data, error } = await supabaseClient.from('achievements')
-      .select('*')
-      .order('date_awarded', { ascending: false })
-      .limit(5);
-
-    if (error || !data || data.length === 0) {
-      container.innerHTML = '<p class="empty-msg">Пока нет ачивок.</p>';
-      return;
-    }
-
+    const container = $('wall-of-fame-list'); if (!container) return;
+    const { data, error } = await supabaseClient.from('achievements').select('*').order('date_awarded', { ascending: false }).limit(5);
+    if (error || !data || data.length === 0) { container.innerHTML = '<p class="empty-msg">Пока нет ачивок.</p>'; return; }
     const userIds = [...new Set(data.map(a => a.user_id))];
     const { data: profiles } = await supabaseClient.from('profiles').select('id, ingame_name, username').in('id', userIds);
-    const nameById = {};
-    (profiles || []).forEach(p => { nameById[p.id] = getDisplayName(p); });
-
-    container.innerHTML = data.map(a => `
-      <div class="fame-card">
-        <span class="icon">🏆</span>
-        <div class="info">
-          <strong>${escapeHtml(a.title)}</strong>
-          <span>${escapeHtml(nameById[a.user_id] || 'Неизвестный')} · ${a.date_awarded ? formatMsk(a.date_awarded, { dateStyle: 'medium' }) : ''}</span>
-        </div>
-      </div>
-    `).join('');
+    const nameById = {}; (profiles || []).forEach(p => { nameById[p.id] = getDisplayName(p); });
+    container.innerHTML = data.map(a => `<div class="fame-card"><span class="icon">🏆</span><div class="info"><strong>${escapeHtml(a.title)}</strong><span>${escapeHtml(nameById[a.user_id] || 'Неизвестный')} · ${a.date_awarded ? formatMsk(a.date_awarded, { dateStyle: 'medium' }) : ''}</span></div></div>`).join('');
   }
 
   let matrixInterval = null;
   function initMatrix() {
-    const canvas = $('matrix-bg');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-
-    let width = canvas.width = window.innerWidth;
-    let height = canvas.height = window.innerHeight;
-
-    const chars = "01アカサタナハマヤラワABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".split("");
-    const fontSize = 16;
-    const columns = width / fontSize;
-    const drops = [];
-
+    const canvas = $('matrix-bg'); if (!canvas) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { canvas.style.display = 'none'; return; }
+    const ctx = canvas.getContext('2d'); let width = canvas.width = window.innerWidth; let height = canvas.height = window.innerHeight;
+    const chars = "01アカサタナハマヤラワABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".split(""); const fontSize = 16; const columns = width / fontSize; const drops = [];
     for (let i = 0; i < columns; i++) drops[i] = 1;
-
     function draw() {
-      ctx.fillStyle = "rgba(10, 13, 11, 0.05)";
-      ctx.fillRect(0, 0, width, height);
-
-      ctx.fillStyle = "#39ff14";
-      ctx.font = fontSize + "px monospace";
-
-      for (let i = 0; i < drops.length; i++) {
-        const text = chars[Math.floor(Math.random() * chars.length)];
-        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
-
-        if (drops[i] * fontSize > height && Math.random() > 0.975) {
-          drops[i] = 0;
-        }
-        drops[i]++;
-      }
+      if (document.hidden) return;
+      ctx.fillStyle = "rgba(10, 13, 11, 0.05)"; ctx.fillRect(0, 0, width, height);
+      ctx.fillStyle = "#39ff14"; ctx.font = fontSize + "px monospace";
+      for (let i = 0; i < drops.length; i++) { const text = chars[Math.floor(Math.random() * chars.length)]; ctx.fillText(text, i * fontSize, drops[i] * fontSize); if (drops[i] * fontSize > height && Math.random() > 0.975) drops[i] = 0; drops[i]++; }
     }
-
     if (matrixInterval) clearInterval(matrixInterval);
     matrixInterval = setInterval(draw, 50);
-
-    window.addEventListener('resize', () => {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-      const newColumns = width / fontSize;
-      if (newColumns > drops.length) {
-        for (let i = drops.length; i < newColumns; i++) drops[i] = 1;
-      }
-    });
+    window.addEventListener('resize', () => { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; const newColumns = width / fontSize; if (newColumns > drops.length) for (let i = drops.length; i < newColumns; i++) drops[i] = 1; });
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    initTheme();
-    updateThemeBtn();
-
+    initTheme(); updateThemeBtn();
     $('parties-list').innerHTML = skeleton(3, 190);
     $('public-gallery').innerHTML = skeleton(4, 230);
     $('wall-of-fame-list').innerHTML = skeleton(2, 80);
-
-    initMatrix();
-    renderMumble({ loggedIn: false });
-    initBossTables();
-    initNavSpy();
-    checkAuthUI();
-    loadParties();
-    loadEventsBanner();
-    loadPublicGallery();
-    loadActivityFeed();
-    loadWallOfFame();
+    initMatrix(); renderMumble({ loggedIn: false }); checkAuthUI();
+    loadParties(); loadEventsBanner(); loadPublicGallery(); loadActivityFeed(); loadWallOfFame();
     setInterval(loadEventsBanner, 5 * 60 * 1000);
+    setInterval(() => { document.querySelectorAll('.event-timer').forEach(el => { const t = eventTimerText(Number(el.dataset.ts)); el.textContent = t.text; el.classList.toggle('alive', t.alive); }); }, 30000);
   });
 </script>
 </body>
