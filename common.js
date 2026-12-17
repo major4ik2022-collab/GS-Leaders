@@ -18,7 +18,7 @@ function escapeHtml(str) {
 }
 
 function escapeAttr(str) {
-  return escapeHtml(String(str ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
+  return escapeHtml(str);
 }
 
 // ---------- Debounce ----------
@@ -86,9 +86,7 @@ function formatMsk(input, opts = {}) {
   return d.toLocaleString('ru-RU', { ...defaultOpts, ...opts });
 }
 
-function formatDateOnlyMsk(input) {
-  return formatMsk(input, { dateStyle: 'medium', timeStyle: undefined });
-}
+function formatDateOnlyMsk(input) { return formatMsk(input, { dateStyle: 'medium', timeStyle: undefined }); }
 
 function formatTimeMsk(input) {
   if (!input) return '';
@@ -178,11 +176,8 @@ function downloadIcs(title, startIso, durationMin = 60, description = '') {
   const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = url;
-  a.download = 'event.ics';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
+  a.href = url; a.download = 'event.ics';
+  document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
@@ -207,10 +202,7 @@ function showToast(message, type = 'info') {
   `;
   document.body.appendChild(toast);
   setTimeout(() => toast.style.transform = 'translateX(0)', 10);
-  setTimeout(() => {
-    toast.style.transform = 'translateX(120%)';
-    setTimeout(() => toast.remove(), 300);
-  }, 3500);
+  setTimeout(() => { toast.style.transform = 'translateX(120%)'; setTimeout(() => toast.remove(), 300); }, 3500);
 }
 
 // ---------- Имя ----------
@@ -279,7 +271,7 @@ const ACHIEVEMENT_DEFAULTS = [
   { title: 'Железная посещаемость', description: 'Ни одного пропуска КМ за месяц' }
 ];
 
-// ---------- Боссы ----------
+// ---------- Боссы (используются только для авто-событий и картинок) ----------
 const DAY_NAMES = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
 const SOON_MIN = 30;
 
@@ -367,10 +359,8 @@ function bossImageHtml(id, alt, className = 'boss-img', fallbackEmoji = '⚔️'
 }
 
 // ============================================
-// НОВЫЕ ФИШКИ
+// ТЕМА
 // ============================================
-
-// 1. Тема
 function initTheme() {
   const saved = localStorage.getItem('theme') || 'dark';
   document.documentElement.setAttribute('data-theme', saved);
@@ -384,13 +374,13 @@ function toggleTheme() {
   showToast(`Тема: ${next === 'dark' ? 'Тёмная' : 'Светлая'}`, 'info');
 }
 
-// 2. Онлайн (Realtime)
+// ============================================
+// ОНЛАЙН (Realtime)
+// ============================================
 let presenceChannel = null;
 function initPresence(userId, userName) {
   if (!userId || presenceChannel) return;
-  presenceChannel = supabaseClient.channel('online-users', {
-    config: { presence: { key: userId } }
-  });
+  presenceChannel = supabaseClient.channel('online-users', { config: { presence: { key: userId } } });
   presenceChannel
     .on('presence', { event: 'sync' }, () => {
       const state = presenceChannel.presenceState();
@@ -405,7 +395,9 @@ function initPresence(userId, userName) {
     });
 }
 
-// 3. Анимированный счётчик
+// ============================================
+// СЧЁТЧИК
+// ============================================
 function animateValue(id, start, end, duration) {
   const obj = document.getElementById(id);
   if (!obj) return;
@@ -419,7 +411,9 @@ function animateValue(id, start, end, duration) {
   window.requestAnimationFrame(step);
 }
 
-// 4. Поделиться в Telegram
+// ============================================
+// ПОДЕЛИТЬСЯ
+// ============================================
 function shareToTelegram(title, text, url) {
   const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(url || window.location.href)}&text=${encodeURIComponent(title + '\n' + (text || ''))}`;
   window.open(shareUrl, '_blank', 'noopener');
@@ -428,11 +422,6 @@ function shareToTelegram(title, text, url) {
 // ============================================
 // ЗАЯВКИ В ПАКИ (через Telegram-бота)
 // ============================================
-
-/**
- * Отправляет заявку в пак через Edge Function telegram-bot.
- * Возвращает { ok: true, application_id } или { ok: false, error }.
- */
 async function submitApplication({ nickname, className, partyId, online }) {
   try {
     const res = await fetch(SUPABASE_URL + '/functions/v1/telegram-bot', {
@@ -453,5 +442,29 @@ async function submitApplication({ nickname, className, partyId, online }) {
   } catch (e) {
     console.error('submitApplication:', e);
     return { ok: false, error: e.message || 'Ошибка сети' };
+  }
+}
+
+// ============================================
+// СИНХРОНИЗАЦИЯ СТАТУСА ЗАЯВКИ В ТГ (с авторизацией)
+// ============================================
+async function syncApplicationInTG(appId) {
+  try {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    if (!session) return null;
+    const res = await fetch(SUPABASE_URL + '/functions/v1/telegram-bot', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${session.access_token}`
+      },
+      body: JSON.stringify({ sync_application: appId })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) console.warn('sync_application:', data);
+    return data;
+  } catch (e) {
+    console.warn('sync_application:', e);
+    return null;
   }
 }
