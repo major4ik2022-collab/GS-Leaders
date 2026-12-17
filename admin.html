@@ -6,9 +6,9 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Админ-панель — GangSquad</title>
 <link href="https://fonts.googleapis.com/css2?family=Philosopher:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20">
+<link rel="stylesheet" href="style.css?v=21">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="common.js?v=13"></script>
+<script src="common.js?v=16"></script>
 <style>
   body { padding: 20px; }
   .container { max-width: 1100px; margin: 0 auto; background: var(--surface); padding: 28px; border-radius: 12px; border: 1px solid var(--border-strong); }
@@ -481,6 +481,7 @@
   let currentAppFilter = 'pending';
 
   let applicationsChannel = null;
+  let _appsReloadDebounced = null;
 
   const PARTY_TYPES = [
     { value: 'amg_stop',  label: '🛡️ Stop' },
@@ -757,34 +758,19 @@
   }));
 
   async function syncApplicationInTG(appId) {
-    try {
-      const res = await fetch(SUPABASE_URL + '/functions/v1/telegram-bot', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sync_application: appId })
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) console.warn('sync_application:', data);
-      return data;
-    } catch (e) {
-      console.warn('sync_application:', e);
-      return null;
-    }
+    return await window.syncApplicationInTG(appId);
   }
 
   function initApplicationsRealtime() {
     if (applicationsChannel) return;
+    _appsReloadDebounced = debounce(() => loadApplicationsAdmin(), 400);
     applicationsChannel = supabaseClient
       .channel('applications-admin-channel')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'applications' }, (payload) => {
-        loadApplicationsAdmin();
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'applications' }, () => {
+        if (_appsReloadDebounced) _appsReloadDebounced();
       })
       .subscribe();
   }
-
-  // ============================================
-  // ДАЛЬШЕ — СТАРАЯ ЛОГИКА
-  // ============================================
 
   function setDefaultSalaryPeriod() {
     const input = document.getElementById('sal-month');
@@ -812,7 +798,7 @@
       { value: 'Ивент Олимпиады', label: '🎉 Ивент Олимпиады (Сб, 19:00 - 19:45)', time: '19:00', window: 0, days: [6], end: '19:45' }
     ]},
     { label: '🛡️ Клановые мероприятия', items: [
-      { value: 'КМ (Клановый Митинг)', label: '🛡️ КМ (Клановый Митинг)', time: '20:00', window: 0 },
+      { value: 'КМ (Клановый Митинг)', label: '🛡️ КМ (Клановый Митинг)', time: '19:30', window: 0 },
       { value: 'Фарм инстансов', label: '🕸️ Фарм инстансов', time: '20:00', window: 0 }
     ]}
   ];
@@ -1963,6 +1949,12 @@
     await supabaseClient.auth.signOut();
     window.location.href = 'index.html';
   }
+
+  window.addEventListener('beforeunload', () => {
+    if (applicationsChannel) {
+      try { supabaseClient.removeChannel(applicationsChannel); } catch (e) {}
+    }
+  });
 
   checkAdmin();
 </script>
