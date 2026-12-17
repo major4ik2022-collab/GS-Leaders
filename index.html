@@ -7,9 +7,9 @@
 <meta name="description" content="GANGSQUAD — топ-клан Scryde x50. Биг Вар, все эпики, осады замков, КХ 5 лвл, фулл скиллы, налог 0%. Прайм 19:30–23:00 МСК. Набор открыт.">
 <link rel="icon" type="image/png" href="logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Philosopher:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=104">
+<link rel="stylesheet" href="style.css?v=105">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="common.js?v=17"></script>
+<script src="common.js?v=18"></script>
 
 <!-- YANDEX METRIKA -->
 <script type="text/javascript">
@@ -82,7 +82,7 @@
     font-size: 1.3rem; cursor: pointer;
   }
 
-  /* LAYOUT — БЕЗ ОТСТУПОВ, ВПЛОТНУЮ К ХЕДЕРУ И ЛЕВОЙ СТЕНКЕ */
+  /* LAYOUT */
   .gs-layout {
     width: 100%;
     display: grid;
@@ -168,22 +168,19 @@
   .praim-card p { font-size: .76rem; color: #cfe3d4; line-height: 1.5; margin: 0; }
   .praim-card b { color: #39ff14; }
 
-  /* MAIN — ВПЛОТНУЮ К ВЕРХУ */
+  /* MAIN */
   .gs-main {
     padding: 8px 14px 30px 14px;
     display: flex; flex-direction: column; gap: 14px;
     min-width: 0;
     background: #050806;
   }
-
-  /* ВЕРХНИЙ РЯД: ТЕКСТ + КАРТИНКА, ВЫРОВНЕНЫ ПО ВЕРХУ */
   .gs-top {
     display: grid;
     grid-template-columns: 1.15fr .85fr;
     gap: 14px;
     align-items: stretch;
   }
-
   .gs-hero-card {
     background: #0a120d;
     border: 1px solid rgba(57,255,20,.35);
@@ -483,7 +480,6 @@
     background: #050806;
   }
 
-  /* MOBILE */
   @media (max-width: 1100px) {
     .gs-layout { grid-template-columns: 1fr; }
     .gs-sidebar {
@@ -825,7 +821,7 @@
       <h2>Составы паков (КП)</h2>
       <p class="gs-lead">Сформированные паки клана. Подайте заявку в любой из них или найдите игрока.</p>
       <div class="search-bar-container">
-        <input type="text" id="party-search" placeholder="🔍 Поиск по нику игрока или названию пака...">
+        <input type="text" id="party-search" name="party_search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="🔍 Поиск по нику игрока или названию пака...">
         <button class="btn btn-primary" onclick="toggleView()" id="view-toggle-btn">👥 Показать свободных агентов</button>
       </div>
       <div class="party-filter-tabs" id="party-filter-tabs"></div>
