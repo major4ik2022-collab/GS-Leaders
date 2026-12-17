@@ -7,9 +7,9 @@
 <meta name="description" content="GANGSQUAD — топ-клан Scryde x50. Биг Вар, все эпики, осады замков, КХ 5 лвл, фулл скиллы, налог 0%. Прайм 19:30–23:00 МСК. Набор открыт.">
 <link rel="icon" type="image/png" href="logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Philosopher:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=105">
+<link rel="stylesheet" href="style.css?v=106">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="common.js?v=18"></script>
+<script src="common.js?v=19"></script>
 
 <!-- Yandex.Metrika counter -->
 <script type="text/javascript">
@@ -70,14 +70,6 @@
     width: 7px; height: 7px; border-radius: 50%;
     background: #39ff14; box-shadow: 0 0 8px #39ff14;
   }
-  .theme-btn {
-    display: inline-flex; align-items: center; gap: 6px;
-    background: #050806; border: 1px solid rgba(57,255,20,.35);
-    color: #fff; padding: 7px 12px; border-radius: 8px;
-    cursor: pointer; font-size: .72rem; font-weight: 700;
-    text-transform: uppercase; white-space: nowrap;
-  }
-  .theme-btn:hover { border-color: #39ff14; color: #39ff14; }
   .gs-burger {
     display: none; background: #050806;
     border: 1px solid rgba(57,255,20,.35); color: #39ff14;
@@ -543,7 +535,6 @@
     </nav>
     <div class="gs-acts">
       <span class="gs-online" id="online-badge"><span class="dot"></span> <span id="online-count">0</span> онлайн</span>
-      <button class="theme-btn" onclick="toggleTheme()" id="theme-toggle-btn"><span id="theme-icon">🌿</span> <span id="theme-text">Neon Green</span></button>
       <div id="guest-buttons" class="hidden"><button onclick="openAuth('login')" class="btn btn-small">Войти</button></div>
       <div id="user-buttons" class="hidden">
         <a href="profile.html" class="btn btn-small btn-primary">Кабинет</a>
@@ -957,22 +948,6 @@
   }
 
   let currentPartyTypeFilter = 'all';
-
-  function updateThemeBtn() {
-    const current = document.documentElement.getAttribute('data-theme') || 'dark';
-    const icon = current === 'dark' ? '🌿' : '🧪';
-    const text = current === 'dark' ? 'Neon Green' : 'Acid Gold';
-    const btn = $('theme-toggle-btn');
-    if (btn) {
-      btn.querySelector('#theme-icon').textContent = icon;
-      btn.querySelector('#theme-text').textContent = text;
-    }
-  }
-  const originalToggleTheme = window.toggleTheme;
-  window.toggleTheme = function() {
-    if (typeof originalToggleTheme === 'function') originalToggleTheme();
-    updateThemeBtn();
-  };
 
   function toggleNav() {
     const open = $('main-nav').classList.toggle('open');
@@ -1400,7 +1375,6 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    initTheme(); updateThemeBtn();
     $('parties-list').innerHTML = skeleton(3, 190);
     $('public-gallery').innerHTML = skeleton(4, 230);
     $('wall-of-fame-list').innerHTML = skeleton(2, 80);
