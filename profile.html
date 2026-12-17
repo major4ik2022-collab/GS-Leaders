@@ -6,9 +6,9 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Личный кабинет — GangSquad</title>
 <link href="https://fonts.googleapis.com/css2?family=Philosopher:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20">
+<link rel="stylesheet" href="style.css?v=21">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="common.js?v=13"></script>
+<script src="common.js?v=16"></script>
 <style>
   body { padding: 20px; }
   .container { max-width: 1000px; margin: 0 auto; }
@@ -363,6 +363,7 @@
   let myPartyId = null;
 
   let applicationsChannel = null;
+  let _profAppsReloadDebounced = null;
 
   const $ = (id) => document.getElementById(id);
 
@@ -692,29 +693,16 @@
   });
 
   async function syncApplicationInTG(appId) {
-    try {
-      const res = await fetch(SUPABASE_URL + '/functions/v1/telegram-bot', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sync_application: appId })
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) console.warn('sync_application:', data);
-      return data;
-    } catch (e) {
-      console.warn('sync_application:', e);
-      return null;
-    }
+    return await window.syncApplicationInTG(appId);
   }
 
   function initApplicationsRealtime() {
     if (applicationsChannel) return;
+    _profAppsReloadDebounced = debounce(() => { if (isPL && myPartyId) loadApplicationsForPL(); }, 400);
     applicationsChannel = supabaseClient
       .channel('applications-profile-channel')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'applications' }, (payload) => {
-        if (isPL && myPartyId) {
-          loadApplicationsForPL();
-        }
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'applications' }, () => {
+        if (_profAppsReloadDebounced) _profAppsReloadDebounced();
       })
       .subscribe();
   }
@@ -824,6 +812,13 @@
       if (tgUser.linked_user_id && tgUser.linked_user_id !== currentUser.id) {
         throw new Error('Этот Telegram ID уже привязан к другому аккаунту. Обратитесь к админу.');
       }
+
+      const { data: profWithTg } = await supabaseClient.from('profiles')
+        .select('id')
+        .eq('telegram_id', tgId)
+        .neq('id', currentUser.id)
+        .maybeSingle();
+      if (profWithTg) throw new Error('Этот Telegram уже привязан к другому профилю.');
 
       await supabaseClient.from('telegram_users').update({ linked_user_id: currentUser.id }).eq('id', tgId);
       await supabaseClient.from('profiles').update({ telegram_id: tgId }).eq('id', currentUser.id);
@@ -1012,6 +1007,12 @@
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
       document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active'));
+    }
+  });
+
+  window.addEventListener('beforeunload', () => {
+    if (applicationsChannel) {
+      try { supabaseClient.removeChannel(applicationsChannel); } catch (e) {}
     }
   });
 
