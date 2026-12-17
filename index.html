@@ -422,8 +422,13 @@
   }
   .search-bar-container {
     display: flex; gap: 12px; margin-bottom: 1.4rem; flex-wrap: wrap;
+    align-items: center;
   }
-  .search-bar-container input { margin: 0; flex: 1; min-width: 220px; }
+  .search-bar-container form { flex: 1; min-width: 220px; display: flex; }
+  .search-bar-container input {
+    margin: 0; flex: 1; width: 100%;
+    -webkit-text-security: none;
+  }
 
   .quiz-container {
     display: none; width: 100%; margin-top: 1rem;
@@ -821,7 +826,9 @@
       <h2>Составы паков (КП)</h2>
       <p class="gs-lead">Сформированные паки клана. Подайте заявку в любой из них или найдите игрока.</p>
       <div class="search-bar-container">
-        <input type="text" id="party-search" name="party_search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="🔍 Поиск по нику игрока или названию пака...">
+        <form autocomplete="off" onsubmit="return false;">
+          <input type="search" id="party-search" name="gs_search_x9" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="🔍 Поиск по нику игрока или названию пака...">
+        </form>
         <button class="btn btn-primary" onclick="toggleView()" id="view-toggle-btn">👥 Показать свободных агентов</button>
       </div>
       <div class="party-filter-tabs" id="party-filter-tabs"></div>
@@ -874,7 +881,7 @@
     <div id="login-form">
       <div class="modal-title">Вход</div>
       <label for="login-email">Email</label>
-      <input type="email" id="login-email" placeholder="Ваш Email" autocomplete="email">
+      <input type="text" id="login-email" placeholder="Ваш Email" autocomplete="username" inputmode="email">
       <label for="login-pass">Пароль</label>
       <input type="password" id="login-pass" placeholder="Пароль" autocomplete="current-password">
       <button onclick="doLogin()" id="login-btn" class="btn btn-primary" style="width: 100%;">Войти</button>
@@ -885,7 +892,7 @@
     <div id="register-form" class="hidden">
       <div class="modal-title">Регистрация</div>
       <label for="reg-email">Email</label>
-      <input type="email" id="reg-email" placeholder="Введите Email" autocomplete="email">
+      <input type="text" id="reg-email" placeholder="Введите Email" autocomplete="username" inputmode="email">
       <label for="reg-pass">Пароль (минимум 6 символов)</label>
       <input type="password" id="reg-pass" placeholder="Придумайте пароль" autocomplete="new-password">
       <button onclick="doRegister()" id="reg-btn" class="btn btn-primary" style="width: 100%;">Зарегистрироваться</button>
