@@ -30,7 +30,6 @@
   body.gs-home { margin:0; background:#050806; color:#eaf5ec; font-family:'Inter',sans-serif; padding-top:64px; overflow-x:hidden; }
   a { text-decoration:none; color:inherit; }
 
-  /* HEADER */
   .gs-head { position:fixed; top:0; left:0; width:100%; height:64px; z-index:120; background:#050806; border-bottom:1px solid rgba(57,255,20,.35); }
   .gs-head-in { width:100%; height:64px; padding:0 14px; display:flex; align-items:center; justify-content:space-between; gap:14px; }
   .gs-logo { display:flex; align-items:center; gap:10px; font-family:'Philosopher',sans-serif; font-size:1.3rem; font-weight:700; color:#39ff14; text-transform:uppercase; white-space:nowrap; }
@@ -43,7 +42,6 @@
   .gs-online .dot { width:7px; height:7px; border-radius:50%; background:#39ff14; box-shadow:0 0 8px #39ff14; }
   .gs-burger { display:none; background:#050806; border:1px solid rgba(57,255,20,.35); color:#39ff14; width:40px; height:36px; border-radius:8px; font-size:1.3rem; cursor:pointer; }
 
-  /* LAYOUT */
   .gs-layout { width:100%; display:grid; grid-template-columns:270px 1fr; align-items:start; background:#050806; }
   .gs-sidebar { padding:8px 10px 20px 8px; background:#050806; border-right:1px solid rgba(57,255,20,.25); display:flex; flex-direction:column; min-height:calc(100vh - 64px); }
   .hero-events-title { color:#39ff14; font-size:.9rem; font-weight:600; display:flex; align-items:center; gap:7px; margin:0 0 8px 0; }
@@ -67,7 +65,6 @@
   .praim-card p { font-size:.76rem; color:#cfe3d4; line-height:1.5; margin:0; }
   .praim-card b { color:#39ff14; }
 
-  /* MAIN */
   .gs-main { padding:8px 14px 30px 14px; display:flex; flex-direction:column; gap:14px; min-width:0; background:#050806; }
   .gs-top { display:grid; grid-template-columns:1.15fr .85fr; gap:14px; align-items:stretch; }
   .gs-hero-card { background:#0a120d; border:1px solid rgba(57,255,20,.35); border-radius:14px; padding:22px 24px; display:flex; flex-direction:column; justify-content:center; min-height:280px; }
@@ -93,7 +90,6 @@
   .gs-info-card p { font-size:.86rem; color:#d8e9dc; line-height:1.55; margin:0; }
   .gs-info-card b { color:#39ff14; }
 
-  /* QUIZ */
   .gs-quiz-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
   .hero-quiz-card { background:#0a120d; border:1px solid rgba(57,255,20,.35); border-radius:12px; padding:1rem .8rem; text-align:center; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:.5rem; min-height:160px; transition:.25s; }
   .hero-quiz-card:hover { border-color:#39ff14; transform:translateY(-4px); box-shadow:0 0 22px rgba(57,255,20,.2); }
@@ -102,20 +98,17 @@
   .hero-quiz-card p { color:#d7e8db; font-size:.74rem; opacity:.9; margin:0; line-height:1.3; }
   .hero-quiz-card .action-text { margin-top:auto; color:#39ff14; font-weight:700; text-transform:uppercase; font-size:.66rem; letter-spacing:1px; }
 
-  /* MUMBLE */
   .gs-mumble { width:100%; background:#0a120d; border:1px solid rgba(57,255,20,.35); border-radius:12px; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; }
   .gs-mumble-info { display:flex; align-items:center; gap:14px; flex-wrap:wrap; font-size:.84rem; color:#e6f3e8; }
   .gs-mumble-info strong { color:#39ff14; font-family:'Philosopher',sans-serif; }
   .gs-mumble-info code { background:#000; padding:3px 8px; border-radius:6px; color:#39ff14; font-family:monospace; border:1px solid rgba(57,255,20,.35); }
 
-  /* STATS */
   .gs-stats { width:100%; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
   .hero-stat-tile { background:#0a120d; border:1px solid rgba(57,255,20,.4); border-radius:12px; padding:14px 10px; text-align:center; }
   .hero-stat-tile .num { font-family:'Philosopher',sans-serif; font-size:1.6rem; font-weight:700; color:#39ff14; line-height:1.1; text-shadow:0 0 10px #39ff14; }
   .hero-stat-tile .num.small { font-size:.98rem; color:#f39c12; text-shadow:0 0 10px #f39c12; }
   .hero-stat-tile .lbl { color:#93a89a; font-size:.64rem; text-transform:uppercase; letter-spacing:.06em; margin-top:5px; font-weight:600; }
 
-  /* WIDE SECTIONS */
   main .gs-section { width:100%; padding:3.2rem 3vw; border-top:1px solid rgba(57,255,20,.2); background:#050806; }
   main .gs-section.alt { background:#080d0a; }
   .gs-inner { width:100%; max-width:1540px; margin:0 auto; }
@@ -165,11 +158,9 @@
 
   .gs-footer { width:100%; padding:1.6rem 3vw; border-top:1px solid rgba(57,255,20,.35); color:#93a89a; font-size:.84rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; background:#050806; }
 
-  /* LOAD MORE */
   .load-more-btn { margin-top:14px; background:#0a120d; border:1px solid rgba(57,255,20,.35); color:#39ff14; padding:8px 16px; border-radius:8px; cursor:pointer; font-size:.8rem; font-weight:600; }
   .load-more-btn:hover { background:#39ff14; color:#000; }
 
-  /* LIGHTBOX NAV */
   #lightbox { position:fixed; inset:0; background:rgba(0,0,0,.95); z-index:2000; display:none; align-items:center; justify-content:center; flex-direction:column; }
   #lightbox.active { display:flex; }
   #lb-img { max-width:90vw; max-height:85vh; border-radius:10px; }
@@ -242,19 +233,19 @@
       <span class="skeleton" style="height:64px;"></span>
     </div>
     <div class="praim-card" id="praim-card">
-      <h4>⏰ Прайм клана</h4>
-      <p id="praim-text"><b>19:30–23:00 ± МСК</b><br>Сбор в Mumble за 15–20 минут до КМа.</p>
+      <h4 data-edit-key="praim_title">⏰ Прайм клана</h4>
+      <p data-edit-key="praim_text"><b>19:30–23:00 ± МСК</b><br>Сбор в Mumble за 15–20 минут до КМа.</p>
     </div>
   </aside>
 
   <main class="gs-main">
     <div class="gs-top">
       <section class="gs-hero-card">
-        <h1 class="gs-hero-title">GANGSQUAD</h1>
+        <h1 class="gs-hero-title" data-edit-key="hero_title">GANGSQUAD</h1>
         <div class="gs-badge-row">
-          <span class="gs-badge">Scryde x50 · Топ-клан Биг Вар · Набор открыт</span>
+          <span class="gs-badge" data-edit-key="hero_badge">Scryde x50 · Топ-клан Биг Вар · Набор открыт</span>
         </div>
-        <p class="gs-sub">
+        <p class="gs-sub" data-edit-key="hero_sub">
           Организованный клан с праймом <b id="prime-start-inline">19:30–23:00</b> МСК, живым общением в Mumble и обязательным участием в осадах и эпиках.
           Ходим на всех эпиков и все осады замков. Помогаем новичкам и ценим командную игру.
         </p>
@@ -268,9 +259,9 @@
           <span class="gs-pill">Осады <b>все</b></span>
         </div>
         <div class="gs-cta">
-          <button class="btn btn-primary" onclick="openApplyModal('Общая заявка')">📩 Быстрая заявка</button>
-          <a href="#bonuses" class="btn">🎁 Бонусы для КП</a>
-          <a href="#about" class="btn">🛡️ О клане</a>
+          <button class="btn btn-primary" data-edit-key="hero_cta_primary" onclick="openApplyModal('Общая заявка')">📩 Быстрая заявка</button>
+          <a href="#bonuses" class="btn" data-edit-key="hero_cta_bonuses">🎁 Бонусы для КП</a>
+          <a href="#about" class="btn" data-edit-key="hero_cta_about">🛡️ О клане</a>
         </div>
       </section>
 
@@ -281,12 +272,12 @@
 
     <div class="gs-info-row">
       <div class="gs-info-card">
-        <h3>🛡️ Клан-инфо</h3>
-        <p>Клан <b>11 уровня</b>, клан-холл <b>5 уровня (максимум)</b>, все клан-скиллы открыты. Есть замок, налог <b>0%</b>.</p>
+        <h3 data-edit-key="info_klan_title">🛡️ Клан-инфо</h3>
+        <p data-edit-key="info_klan_text">Клан <b>11 уровня</b>, клан-холл <b>5 уровня (максимум)</b>, все клан-скиллы открыты. Есть замок, налог <b>0%</b>.</p>
       </div>
       <div class="gs-info-card">
-        <h3>⚔️ Биг Вар</h3>
-        <p>Топ-клан на Биг Варе. Всегда собираемся полным составом, играем слаженно и держим инициативу.</p>
+        <h3 data-edit-key="info_bigwar_title">⚔️ Биг Вар</h3>
+        <p data-edit-key="info_bigwar_text">Топ-клан на Биг Варе. Всегда собираемся полным составом, играем слаженно и держим инициативу.</p>
       </div>
     </div>
 
@@ -414,8 +405,8 @@
 <main>
   <section id="about" class="gs-section">
     <div class="gs-inner">
-      <h2>🛡️ О клане GangSquad</h2>
-      <p class="gs-lead">Мы — активный топ-клан на Scryde x50. Держим Биг Вар, закрываем всех эпиков и все осады замков. Внутри — дисциплина, живое общение в Mumble и поддержка новичков.</p>
+      <h2 data-edit-key="about_title">🛡️ О клане GangSquad</h2>
+      <p class="gs-lead" data-edit-key="about_lead">Мы — активный топ-клан на Scryde x50. Держим Биг Вар, закрываем всех эпиков и все осады замков. Внутри — дисциплина, живое общение в Mumble и поддержка новичков.</p>
       <div class="gs-features">
         <div class="gs-feature"><h3>🏰 Клан 11 уровня</h3><p>Прокачанный клан, <b>клан-холл 5 уровня (максимум)</b>, все клановые скиллы открыты.</p></div>
         <div class="gs-feature"><h3>🏯 Замок и налог 0%</h3><p>У клана есть замок. <b>Налог 0%</b> — весь фарм и доходы остаются у игроков и паков.</p></div>
@@ -429,8 +420,8 @@
 
   <section id="bonuses" class="gs-section alt">
     <div class="gs-inner">
-      <h2>🎁 Бонусы для каждого КП</h2>
-      <p class="gs-lead">Если вступаешь в GangSquad — ты и твой пак получаете:</p>
+      <h2 data-edit-key="bonuses_title">🎁 Бонусы для каждого КП</h2>
+      <p class="gs-lead" data-edit-key="bonuses_lead">Если вступаешь в GangSquad — ты и твой пак получаете:</p>
       <div class="gs-two-col">
         <div class="gs-feature" id="bonuses-block">
           <h3>Что даём пакам и игрокам</h3>
@@ -468,8 +459,8 @@
 
   <section id="traffic" class="gs-section">
     <div class="gs-inner">
-      <h2>🌐 Откуда к нам приходят игроки</h2>
-      <p class="gs-lead">Мы системно работаем с трафиком и привлекаем новых игроков в клан:</p>
+      <h2 data-edit-key="traffic_title">🌐 Откуда к нам приходят игроки</h2>
+      <p class="gs-lead" data-edit-key="traffic_lead">Мы системно работаем с трафиком и привлекаем новых игроков в клан:</p>
       <div class="gs-features">
         <div class="gs-feature"><h3>📱 Социальные сети</h3><p>Регулярный контент, анонсы, ролики и активность в соцсетях.</p></div>
         <div class="gs-feature"><h3>🎥 Блогеры</h3><p>Работаем с блогерами и медийными игроками вокруг Scryde.</p></div>
@@ -542,11 +533,10 @@
 </main>
 
 <footer class="gs-footer">
-  <span>© <span id="year"></span> GANGSQUAD · Scryde x50</span>
-  <span>Прайм <span id="footer-prime">19:30–23:00</span> МСК · Сбор в Mumble за 15–20 минут</span>
+  <span>© <span id="year"></span> <span data-edit-key="footer_left">GANGSQUAD · Scryde x50</span></span>
+  <span data-edit-key="footer_right">Прайм 19:30–23:00 МСК · Сбор в Mumble за 15–20 минут</span>
 </footer>
 
-<!-- LIGHTBOX -->
 <div id="lightbox">
   <button class="lb-close" onclick="closeLightbox()">&times;</button>
   <button class="lb-nav prev" onclick="lightboxStep(-1)" aria-label="Предыдущее">‹</button>
@@ -557,7 +547,6 @@
 
 <button id="back-to-top" onclick="window.scrollTo({top:0, behavior:'smooth'})" title="Наверх" aria-label="Наверх">↑</button>
 
-<!-- AUTH MODAL -->
 <div class="modal-overlay" id="authModal">
   <div class="modal-box" style="max-width: 400px;">
     <button class="modal-close" onclick="closeAuth()" aria-label="Закрыть">&times;</button>
@@ -586,7 +575,6 @@
   </div>
 </div>
 
-<!-- APPLY MODAL -->
 <div class="modal-overlay" id="applyPartyModal">
   <div class="modal-box">
     <button class="modal-close" onclick="closeApplyModal()" aria-label="Закрыть">&times;</button>
@@ -1027,7 +1015,6 @@
 
   $('party-search').addEventListener('input', debounce(renderParties, 200));
 
-  // ---------- GALLERY (с датой + лайтбокс с навигацией) ----------
   let galleryItemsCache = [];
   let lightboxIndex = 0;
 
@@ -1088,7 +1075,6 @@
     _lbTouchX = null;
   }, { passive: true });
 
-  // ---------- WALL OF FAME (с «Показать ещё») ----------
   let wallOffset = 0, wallLimit = 5, wallLoading = false;
 
   async function loadWallOfFame(reset = true) {
@@ -1117,7 +1103,6 @@
   }
   function loadMoreWall() { loadWallOfFame(false); }
 
-  // ---------- ACTIVITY (с «Показать ещё») ----------
   let actOffset = 0, actLimit = 5, actLoading = false;
 
   async function loadActivityFeed(reset = true) {
@@ -1139,7 +1124,20 @@
   }
   function loadMoreActivity() { loadActivityFeed(false); }
 
-  // ---------- НАСТРОЙКИ (прайм, бонусы) ----------
+  // ---------- КОНТЕНТ ГЛАВНОЙ (редактируется с сайта) ----------
+  async function loadHomepageContent() {
+    try {
+      const { data, error } = await supabaseClient.from('homepage_content').select('key, value');
+      if (error || !data) return;
+      data.forEach(row => {
+        if (!row.value) return;
+        document.querySelectorAll(`[data-edit-key="${row.key}"]`).forEach(el => {
+          el.textContent = row.value;
+        });
+      });
+    } catch (e) { console.warn('homepage_content:', e); }
+  }
+
   async function loadSettings() {
     try {
       const { data, error } = await supabaseClient.from('site_settings').select('key, value').in('key', ['prime_start', 'prime_end', 'mumble_offset_min']);
@@ -1154,7 +1152,6 @@
         if (pt) pt.innerHTML = `<b>${range} ± МСК</b><br>Сбор в Mumble за ${offset} минут до КМа.`;
         const p1 = $('prime-start-inline'); if (p1) p1.textContent = range;
         const p2 = $('prime-inline-2'); if (p2) p2.textContent = `${range} ± МСК`;
-        const f = $('footer-prime'); if (f) f.textContent = range;
       }
     } catch (e) { console.warn('Настройки прайма:', e); }
     try {
@@ -1173,6 +1170,7 @@
     $('wall-of-fame-list').innerHTML = skeleton(2, 80);
     renderMumble({ loggedIn: false }); checkAuthUI();
     loadParties(); loadEventsBanner(); loadPublicGallery(); loadActivityFeed(); loadWallOfFame();
+    loadHomepageContent();
     loadSettings();
     setInterval(loadEventsBanner, 5 * 60 * 1000);
     setInterval(() => { document.querySelectorAll('.event-timer').forEach(el => { const t = eventTimerText(Number(el.dataset.ts)); el.textContent = t.text; el.classList.toggle('alive', t.alive); }); }, 30000);
