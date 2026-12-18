@@ -1,5 +1,5 @@
 // ============================================
-// ОБЩИЕ СКРИПТЫ ДЛЯ ВСЕХ СТРАНИЦ GANGSQUAD
+// ОБЩИЕ СКРИПТЫ ДЛЯ ВСЕХ СТРАНИЦ GANGSQUAD (v20)
 // ============================================
 
 const SUPABASE_URL = 'https://kvsnluhesrwyloxmlrkt.supabase.co';
@@ -16,18 +16,12 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 }
-
-function escapeAttr(str) {
-  return escapeHtml(str);
-}
+function escapeAttr(str) { return escapeHtml(str); }
 
 // ---------- Debounce ----------
 function debounce(fn, ms = 250) {
   let t;
-  const wrapped = (...args) => {
-    clearTimeout(t);
-    t = setTimeout(() => fn(...args), ms);
-  };
+  const wrapped = (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); };
   wrapped.cancel = () => { clearTimeout(t); t = null; };
   return wrapped;
 }
@@ -40,9 +34,7 @@ function skeleton(count = 3, height = 56) {
 }
 
 // ---------- Деньги ----------
-function formatMoney(n) {
-  return Number(n || 0).toLocaleString('ru-RU');
-}
+function formatMoney(n) { return Number(n || 0).toLocaleString('ru-RU'); }
 
 // ---------- Иконки классов ----------
 function getClassIcon(className) {
@@ -68,16 +60,11 @@ const MSK_OFFSET_MS = 3 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const WEEK_MS = 7 * DAY_MS;
 
-function getTodayMsk() { return formatDateMsk(new Date()); }
-
 function formatDateMsk(d) {
-  const parts = new Intl.DateTimeFormat('ru-RU', {
-    timeZone: 'Europe/Moscow', year: 'numeric', month: '2-digit', day: '2-digit'
-  }).formatToParts(d);
+  const parts = new Intl.DateTimeFormat('ru-RU', { timeZone: 'Europe/Moscow', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(d);
   const get = (t) => parts.find(p => p.type === t).value;
   return `${get('year')}-${get('month')}-${get('day')}`;
 }
-
 function formatMsk(input, opts = {}) {
   if (!input) return '';
   const d = input instanceof Date ? input : new Date(input);
@@ -85,16 +72,13 @@ function formatMsk(input, opts = {}) {
   const defaultOpts = { timeZone: 'Europe/Moscow', dateStyle: 'short', timeStyle: 'short' };
   return d.toLocaleString('ru-RU', { ...defaultOpts, ...opts });
 }
-
 function formatDateOnlyMsk(input) { return formatMsk(input, { dateStyle: 'medium', timeStyle: undefined }); }
-
 function formatTimeMsk(input) {
   if (!input) return '';
   const d = input instanceof Date ? input : new Date(input);
   if (isNaN(d.getTime())) return '';
   return d.toLocaleTimeString('ru-RU', { timeZone: 'Europe/Moscow', hour: '2-digit', minute: '2-digit' });
 }
-
 function formatEventShort(input) {
   if (!input) return '';
   const d = input instanceof Date ? input : new Date(input);
@@ -102,23 +86,17 @@ function formatEventShort(input) {
   const dateStr = formatDateMsk(d).split('-').reverse().slice(0, 2).join('.');
   return `${dateStr} · ${formatTimeMsk(d)} МСК`;
 }
-
 function mskLocalToIso(dateStr, timeStr) {
   const [y, mo, d] = dateStr.split('-').map(Number);
   const [h, mi] = timeStr.split(':').map(Number);
   return new Date(Date.UTC(y, mo - 1, d, h, mi, 0, 0) - MSK_OFFSET_MS).toISOString();
 }
-
 function isoToMskParts(isoStr) {
-  const parts = new Intl.DateTimeFormat('ru-RU', {
-    timeZone: 'Europe/Moscow', year: 'numeric', month: '2-digit', day: '2-digit',
-    hour: '2-digit', minute: '2-digit', hour12: false
-  }).formatToParts(new Date(isoStr));
+  const parts = new Intl.DateTimeFormat('ru-RU', { timeZone: 'Europe/Moscow', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date(isoStr));
   const get = (t) => parts.find(p => p.type === t).value;
   const hour = get('hour') === '24' ? '00' : get('hour');
   return { date: `${get('year')}-${get('month')}-${get('day')}`, time: `${hour}:${get('minute')}` };
 }
-
 function formatCountdown(ms) {
   if (ms < 0) ms = 0;
   const d = Math.floor(ms / DAY_MS);
@@ -134,11 +112,8 @@ function formatCountdown(ms) {
 // ---------- События ----------
 function eventTimerText(ts) {
   const diff = Number(ts) - Date.now();
-  return diff <= 0
-    ? { text: 'ИДЁТ СЕЙЧАС', alive: true }
-    : { text: 'через ' + formatCountdown(diff), alive: false };
+  return diff <= 0 ? { text: 'ИДЁТ СЕЙЧАС', alive: true } : { text: 'через ' + formatCountdown(diff), alive: false };
 }
-
 function getUpcomingEvents(events, opts = {}) {
   if (!Array.isArray(events)) return [];
   const now = Date.now();
@@ -228,10 +203,7 @@ function nameCountsMap(profiles) {
   const key = profiles.length + '|' + (profiles[0]?.id || '') + '|' + (profiles[profiles.length - 1]?.id || '');
   if (_nameCountsCache.key === key) return _nameCountsCache.map;
   const map = {};
-  for (const p of profiles) {
-    const k = getDisplayName(p).toLowerCase();
-    map[k] = (map[k] || 0) + 1;
-  }
+  for (const p of profiles) { const k = getDisplayName(p).toLowerCase(); map[k] = (map[k] || 0) + 1; }
   _nameCountsCache = { key, map };
   return map;
 }
@@ -250,9 +222,7 @@ async function logAction(action, details) {
       actor_id: _auditActor.id, actor_name: _auditActor.name, action, details: details || null
     }]);
     if (error) console.warn('Журнал действий:', error.message);
-  } catch (e) {
-    console.warn('Журнал действий:', e);
-  }
+  } catch (e) { console.warn('Журнал действий:', e); }
 }
 
 // ---------- Mumble ----------
@@ -271,7 +241,7 @@ const ACHIEVEMENT_DEFAULTS = [
   { title: 'Железная посещаемость', description: 'Ни одного пропуска КМ за месяц' }
 ];
 
-// ---------- Боссы (используются только для авто-событий и картинок) ----------
+// ---------- Боссы ----------
 const DAY_NAMES = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
 const SOON_MIN = 30;
 
@@ -300,26 +270,6 @@ function getNextRespawn(day, timeStr) {
   t -= MSK_OFFSET_MS;
   if (t <= Date.now()) t += WEEK_MS;
   return t;
-}
-
-function computeBossState(boss) {
-  const now = Date.now();
-  const next = getNextRespawn(boss.day, boss.time);
-  const prev = next - WEEK_MS;
-  const aliveEnd = prev + boss.aliveMin * 60000;
-
-  if (now >= prev && now <= aliveEnd) {
-    const left = Math.floor((aliveEnd - now) / 1000);
-    return { isAlive: true, isSoon: false, statusText: '🔴 ЖИВ', timerText: `${Math.floor(left / 60)}м ${left % 60}с`, respawnTime: prev };
-  }
-  const isSoon = (next - now) <= SOON_MIN * 60000;
-  return {
-    isAlive: false,
-    isSoon,
-    statusText: isSoon ? '⏳ СКОРО' : '☠️ УБИТ',
-    timerText: formatCountdown(next - now),
-    respawnTime: next
-  };
 }
 
 function resolveBossId(title) {
@@ -356,22 +306,6 @@ function bossImageHtml(id, alt, className = 'boss-img', fallbackEmoji = '⚔️'
     onerror="if(!this.dataset.step){this.dataset.step='1';this.src='${safeId}.png';}
              else if(this.dataset.step==='1'){this.dataset.step='2';this.src='${safeId}.webp';}
              else{this.outerHTML='<div class=\\'${fbClass}\\'>${fallbackEmoji}</div>';}">`;
-}
-
-// ============================================
-// ТЕМА
-// ============================================
-function initTheme() {
-  const saved = localStorage.getItem('theme') || 'dark';
-  document.documentElement.setAttribute('data-theme', saved);
-}
-
-function toggleTheme() {
-  const current = document.documentElement.getAttribute('data-theme');
-  const next = current === 'dark' ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', next);
-  localStorage.setItem('theme', next);
-  showToast(`Тема: ${next === 'dark' ? 'Тёмная' : 'Светлая'}`, 'info');
 }
 
 // ============================================
@@ -420,6 +354,18 @@ function shareToTelegram(title, text, url) {
 }
 
 // ============================================
+// ЦЕЛИ ЯНДЕКС.МЕТРИКИ
+// ============================================
+const YM_COUNTER_ID = 115170520;
+function trackGoal(goalName, params) {
+  try {
+    if (typeof window.ym === 'function') {
+      window.ym(YM_COUNTER_ID, 'reachGoal', goalName, params || {});
+    }
+  } catch (e) { console.warn('YM reachGoal:', e); }
+}
+
+// ============================================
 // ЗАЯВКИ В ПАКИ (через Telegram-бота)
 // ============================================
 async function submitApplication({ nickname, className, partyId, online }) {
@@ -437,11 +383,14 @@ async function submitApplication({ nickname, className, partyId, online }) {
       })
     });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) return { ok: false, error: data.error || ('HTTP ' + res.status) };
+    if (!res.ok) {
+      const msg = data.error || ('HTTP ' + res.status);
+      return { ok: false, error: msg };
+    }
     return { ok: true, application_id: data.application_id };
   } catch (e) {
     console.error('submitApplication:', e);
-    return { ok: false, error: e.message || 'Ошибка сети' };
+    return { ok: false, error: 'Бот временно недоступен. Попробуйте позже или напишите в Telegram.' };
   }
 }
 
