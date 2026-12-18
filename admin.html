@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Philosopher:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=21">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="common.js?v=16"></script>
+<script src="common.js?v=20"></script>
 <style>
   body { padding: 20px; }
   .container { max-width: 1100px; margin: 0 auto; background: var(--surface); padding: 28px; border-radius: 12px; border: 1px solid var(--border-strong); }
@@ -210,6 +210,31 @@
       </form>
 
       <p class="hint" style="margin-top: 15px;">💡 Бот: <a href="https://t.me/GangSquadAlertBot" target="_blank">@GangSquadAlertBot</a>. Игроки должны нажать /start, чтобы получать уведомления.</p>
+    </div>
+
+    <div class="admin-section">
+      <h2>⚙️ Настройки главной страницы</h2>
+
+      <h3>Прайм клана</h3>
+      <div class="form-row">
+        <div><label for="set-prime-start">Начало (МСК)</label><input type="time" id="set-prime-start" value="19:30"></div>
+        <div><label for="set-prime-end">Конец (МСК)</label><input type="time" id="set-prime-end" value="23:00"></div>
+        <div><label for="set-mumble-offset">Сбор за (мин. до КМа)</label><input type="text" id="set-mumble-offset" placeholder="15-20" maxlength="20"></div>
+        <div style="display:flex; align-items:flex-end;"><button class="btn btn-primary" onclick="savePrimeSettings()" style="width:100%; margin-bottom:15px;">💾 Сохранить прайм</button></div>
+      </div>
+
+      <h3 style="margin-top:24px;">Бонусы для КП</h3>
+      <p class="hint" style="margin-bottom:10px;">Эти пункты показываются на главной в блоке «Бонусы для КП». Можно добавлять, скрывать и удалять.</p>
+      <div id="bonuses-admin-list">Загрузка...</div>
+      <form id="add-bonus-form" onsubmit="addBonus(event)" style="margin-top:12px;">
+        <div class="form-row">
+          <div style="flex:1;"><label for="bonus-title">Заголовок</label><input type="text" id="bonus-title" placeholder="Например: Доход между паками" maxlength="120" required></div>
+          <div style="flex:1;"><label for="bonus-desc">Описание (необязательно)</label><input type="text" id="bonus-desc" placeholder="Кратко" maxlength="200"></div>
+          <div style="max-width:100px;"><label for="bonus-icon">Иконка</label><input type="text" id="bonus-icon" value="🎁" maxlength="4"></div>
+          <div style="max-width:120px;"><label for="bonus-order">Порядок</label><input type="number" id="bonus-order" value="100" min="1"></div>
+          <div style="display:flex; align-items:flex-end;"><button type="submit" class="btn btn-primary" style="width:100%; margin-bottom:15px;">➕ Добавить</button></div>
+        </div>
+      </form>
     </div>
 
     <div class="admin-section">
@@ -772,6 +797,84 @@
       .subscribe();
   }
 
+  async function loadPrimeSettings() {
+    try {
+      const { data } = await supabaseClient.from('site_settings').select('key, value').in('key', ['prime_start', 'prime_end', 'mumble_offset_min']);
+      const map = {}; (data || []).forEach(r => { map[r.key] = r.value; });
+      if ($('set-prime-start') && map.prime_start) $('set-prime-start').value = map.prime_start;
+      if ($('set-prime-end') && map.prime_end) $('set-prime-end').value = map.prime_end;
+      if ($('set-mumble-offset')) $('set-mumble-offset').value = map.mumble_offset_min || '15-20';
+    } catch (e) { console.warn('loadPrimeSettings:', e); }
+  }
+
+  async function savePrimeSettings() {
+    if (!requireManage()) return;
+    const start = $('set-prime-start').value || '19:30';
+    const end = $('set-prime-end').value || '23:00';
+    const offset = $('set-mumble-offset').value.trim() || '15-20';
+    try {
+      for (const [key, value] of [['prime_start', start], ['prime_end', end], ['mumble_offset_min', offset]]) {
+        const { error } = await supabaseClient.from('site_settings').upsert([{ key, value }], { onConflict: 'key' });
+        if (error) throw error;
+      }
+      showToast('Прайм сохранён', 'success');
+      logAction('Изменены настройки прайма', `${start}–${end}, сбор за ${offset} мин`);
+    } catch (e) { showToast('Ошибка: ' + e.message, 'error'); }
+  }
+
+  async function loadBonusesAdmin() {
+    const wrap = $('bonuses-admin-list'); if (!wrap) return;
+    wrap.innerHTML = '<p class="empty-msg">Загрузка...</p>';
+    const { data, error } = await supabaseClient.from('klan_bonuses').select('*').order('sort_order', { ascending: true });
+    if (error) { wrap.innerHTML = `<p class="empty-msg" style="color:var(--danger);">Ошибка: ${escapeHtml(error.message)}</p>`; return; }
+    if (!data || !data.length) { wrap.innerHTML = '<p class="empty-msg">Пока нет бонусов.</p>'; return; }
+    wrap.innerHTML = data.map(b => `
+      <div class="party-admin-item">
+        <div><strong>${escapeHtml(b.icon || '🎁')} ${escapeHtml(b.title)}</strong>
+          ${b.description ? `<span class="id-tag">${escapeHtml(b.description)}</span>` : ''}
+          <span class="id-tag">#${b.sort_order}</span>
+          ${b.active ? '' : '<span class="dup-tag">скрыт</span>'}
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-small" onclick="toggleBonus(${b.id}, ${!b.active})">${b.active ? 'Скрыть' : 'Показать'}</button>
+          <button class="btn btn-small btn-danger" onclick="deleteBonus(${b.id})">Удалить</button>
+        </div>
+      </div>`).join('');
+  }
+
+  async function addBonus(e) {
+    e.preventDefault();
+    if (!requireManage()) return;
+    const title = $('bonus-title').value.trim();
+    const description = $('bonus-desc').value.trim() || null;
+    const icon = $('bonus-icon').value.trim() || '🎁';
+    const sort_order = parseInt($('bonus-order').value, 10) || 100;
+    if (!title) { showToast('Введите заголовок', 'error'); return; }
+    const { error } = await supabaseClient.from('klan_bonuses').insert([{ title, description, icon, sort_order, active: true, category: 'bonus' }]);
+    if (error) { showToast('Ошибка: ' + error.message, 'error'); return; }
+    $('add-bonus-form').reset();
+    $('bonus-icon').value = '🎁'; $('bonus-order').value = 100;
+    showToast('Бонус добавлен', 'success');
+    logAction('Добавлен бонус', title);
+    loadBonusesAdmin();
+  }
+
+  async function toggleBonus(id, active) {
+    if (!requireManage()) return;
+    const { error } = await supabaseClient.from('klan_bonuses').update({ active }).eq('id', id);
+    if (error) { showToast('Ошибка: ' + error.message, 'error'); return; }
+    loadBonusesAdmin();
+  }
+
+  async function deleteBonus(id) {
+    if (!requireManage()) return;
+    if (!confirm('Удалить бонус?')) return;
+    const { error } = await supabaseClient.from('klan_bonuses').delete().eq('id', id);
+    if (error) { showToast('Ошибка: ' + error.message, 'error'); return; }
+    showToast('Бонус удалён', 'success');
+    loadBonusesAdmin();
+  }
+
   function setDefaultSalaryPeriod() {
     const input = document.getElementById('sal-month');
     if (!input || input.value) return;
@@ -961,6 +1064,8 @@
       loadGalleryAdmin();
       loadApplicationsAdmin();
       initApplicationsRealtime();
+      loadPrimeSettings();
+      loadBonusesAdmin();
       if (currentRole === 'admin') {
         $('audit-section').style.display = 'block';
         loadAuditLog();
