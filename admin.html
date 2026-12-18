@@ -131,6 +131,9 @@
   }
   .box-header h2 { margin: 0; border: none; padding: 0; }
 
+  .homepage-editor-section { margin-bottom: 18px; padding: 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+  .homepage-editor-section h3 { margin-top: 0; color: var(--accent); }
+
   @media (max-width: 800px) {
     body { padding: 10px; }
     .container { padding: 16px; }
@@ -235,6 +238,10 @@
           <div style="display:flex; align-items:flex-end;"><button type="submit" class="btn btn-primary" style="width:100%; margin-bottom:15px;">➕ Добавить</button></div>
         </div>
       </form>
+
+      <h3 style="margin-top:24px;">Редактор главной страницы</h3>
+      <p class="hint" style="margin-bottom:10px;">Меняйте тексты карточек на главной. Изменения появятся сразу после сохранения (обновите главную с Ctrl+F5).</p>
+      <div id="homepage-editor">Загрузка...</div>
     </div>
 
     <div class="admin-section">
@@ -875,6 +882,72 @@
     loadBonusesAdmin();
   }
 
+  // ====== РЕДАКТОР ГЛАВНОЙ СТРАНИЦЫ ======
+  const HOMEPAGE_SECTIONS = {
+    hero: '🏠 Шапка (Hero)',
+    praim: '⏰ Прайм',
+    info: '🛡️ Карточки «Клан-инфо» и «Биг Вар»',
+    about: '📖 Секция «О клане»',
+    bonuses: '🎁 Секция «Бонусы»',
+    traffic: '🌐 Секция «Трафик»',
+    footer: '🔻 Футер'
+  };
+
+  async function loadHomepageEditor() {
+    const wrap = $('homepage-editor'); if (!wrap) return;
+    wrap.innerHTML = '<p class="empty-msg">Загрузка...</p>';
+    const { data, error } = await supabaseClient.from('homepage_content').select('*').order('section').order('key');
+    if (error) { wrap.innerHTML = `<p class="empty-msg" style="color:var(--danger);">Ошибка: ${escapeHtml(error.message)}</p>`; return; }
+    if (!data || !data.length) { wrap.innerHTML = '<p class="empty-msg">Нет редактируемых полей.</p>'; return; }
+
+    const bySection = {};
+    data.forEach(row => {
+      const sec = row.section || 'other';
+      (bySection[sec] = bySection[sec] || []).push(row);
+    });
+
+    const order = ['hero', 'praim', 'info', 'about', 'bonuses', 'traffic', 'footer'];
+    let html = '';
+    order.concat(Object.keys(bySection).filter(s => !order.includes(s))).forEach(sec => {
+      if (!bySection[sec]) return;
+      html += `<div class="homepage-editor-section"><h3>${escapeHtml(HOMEPAGE_SECTIONS[sec] || sec)}</h3>`;
+      bySection[sec].forEach(row => {
+        const label = row.label || row.key;
+        html += `<label for="hp-${escapeAttr(row.key)}">${escapeHtml(label)}</label>`;
+        if ((row.value || '').length > 80) {
+          html += `<textarea id="hp-${escapeAttr(row.key)}" data-hp-key="${escapeAttr(row.key)}" rows="3" style="resize:vertical;">${escapeHtml(row.value || '')}</textarea>`;
+        } else {
+          html += `<input type="text" id="hp-${escapeAttr(row.key)}" data-hp-key="${escapeAttr(row.key)}" value="${escapeAttr(row.value || '')}">`;
+        }
+      });
+      html += '</div>';
+    });
+    html += `<button class="btn btn-primary" onclick="saveHomepageContent()">💾 Сохранить изменения главной</button>`;
+    wrap.innerHTML = html;
+  }
+
+  async function saveHomepageContent() {
+    if (!requireManage()) return;
+    const inputs = document.querySelectorAll('#homepage-editor [data-hp-key]');
+    if (!inputs.length) { showToast('Нечего сохранять', 'info'); return; }
+    const updates = [];
+    inputs.forEach(el => {
+      const key = el.dataset.hpKey;
+      const value = el.value;
+      updates.push({ key, value });
+    });
+    try {
+      for (const row of updates) {
+        const { error } = await supabaseClient.from('homepage_content').update({ value: row.value, updated_at: new Date().toISOString() }).eq('key', row.key);
+        if (error) throw error;
+      }
+      showToast('Главная обновлена', 'success');
+      logAction('Изменены тексты главной', `${updates.length} полей`);
+    } catch (e) {
+      showToast('Ошибка: ' + e.message, 'error');
+    }
+  }
+
   function setDefaultSalaryPeriod() {
     const input = document.getElementById('sal-month');
     if (!input || input.value) return;
@@ -1066,6 +1139,7 @@
       initApplicationsRealtime();
       loadPrimeSettings();
       loadBonusesAdmin();
+      loadHomepageEditor();
       if (currentRole === 'admin') {
         $('audit-section').style.display = 'block';
         loadAuditLog();
